@@ -1,10 +1,10 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\AccessRequestsController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\PlansController;
 use App\Http\Controllers\Admin\UsersController;
+use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified', 'approved', 'admin'])
     ->prefix('admin')
