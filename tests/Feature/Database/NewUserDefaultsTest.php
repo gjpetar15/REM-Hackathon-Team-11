@@ -23,6 +23,7 @@ class NewUserDefaultsTest extends TestCase
             'email' => 'sneaky@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',
+            'privacy' => 'on',
             'role' => 'admin',
             'account_status' => 'approved',
             'public_alias' => '1',

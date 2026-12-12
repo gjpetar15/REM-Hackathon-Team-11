@@ -24,7 +24,9 @@ class AccountStatusController extends Controller
         }
 
         return Inertia::render('auth/account-pending', [
+            'name' => $user->name,
             'email' => $user->email,
+            'requestedAt' => $user->created_at?->toIso8601String(),
         ]);
     }
 
