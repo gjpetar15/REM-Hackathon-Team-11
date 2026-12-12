@@ -81,9 +81,17 @@ export function ProjectCard({ project }: Props) {
                 </span>
             </div>
 
-            <div className="grid gap-3 p-4">
+            {/* grid-cols-1 = minmax(0, 1fr): the column may never grow wider
+                than the card. A plain "grid" sizes its column to the widest
+                content, and the browser measures the truncated category at
+                its full length, so long names pushed the figures, the
+                progress value and the button out of view. */}
+            <div className="grid grid-cols-1 gap-3 p-4">
                 <div className="flex items-center justify-between gap-2">
-                    <span className="max-w-[62%] truncate rounded-full bg-ivory-100 px-3 py-1 text-xs font-medium text-ink-700">
+                    <span
+                        title={project.category}
+                        className="min-w-0 truncate rounded-full bg-ivory-100 px-3 py-1 text-xs font-medium text-ink-700"
+                    >
                         {project.category}
                     </span>
                     <span className="flex shrink-0 items-center gap-1.5">
