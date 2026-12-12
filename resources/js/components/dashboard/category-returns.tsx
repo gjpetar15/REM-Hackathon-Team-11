@@ -1,5 +1,5 @@
-import { categoryIcon } from '@/components/dashboard/category-style';
 import { SectionCard } from '@/components/dashboard/section-card';
+import { CategoryIcon } from '@/components/shared/category-icon';
 import { FigureLabel } from '@/components/shared/figure-label';
 import { useFormat } from '@/hooks/use-format';
 import { useTranslation } from '@/lib/i18n';
@@ -43,7 +43,6 @@ export function CategoryReturns({
             ) : (
                 <ul className="grid grid-cols-[minmax(0,1fr)] gap-4">
                     {rows.map((row) => {
-                        const Icon = categoryIcon(row.slug);
                         const value = row.historicalReturnPct;
 
                         return (
@@ -52,8 +51,9 @@ export function CategoryReturns({
                                 className="grid grid-cols-[minmax(0,1fr)] gap-2"
                             >
                                 <div className="flex items-center gap-3 text-sm">
-                                    <Icon
-                                        aria-hidden
+                                    <CategoryIcon
+                                        icon={row.icon}
+                                        slug={row.slug}
                                         className="size-4 shrink-0 text-ink-500"
                                     />
                                     <span className="min-w-0 flex-1 truncate text-ink-900">

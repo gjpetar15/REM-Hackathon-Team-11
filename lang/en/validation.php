@@ -200,6 +200,10 @@ return [
     'attributes' => [
         'phone' => 'phone',
         'privacy' => 'privacy policy',
+        'total_capital_eur' => 'total capital',
+        'allocations' => 'allocation',
+        'allocations.*.category_id' => 'category',
+        'allocations.*.percent' => 'percentage',
     ],
 
 ];

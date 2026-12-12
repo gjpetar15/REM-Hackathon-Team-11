@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { ArrowRight, Wallet } from 'lucide-react';
-import { segmentColour } from '@/components/dashboard/category-style';
+import { segmentColour } from '@/components/dashboard/allocation-colours';
 import { Disclaimer } from '@/components/shared/disclaimer';
 import { FigureLabel } from '@/components/shared/figure-label';
 import { PlanStatusChip } from '@/components/shared/plan-status-chip';

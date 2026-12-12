@@ -87,6 +87,7 @@ class DashboardController extends Controller
             'allocations' => array_map(fn (PlanAllocation $allocation): array => [
                 'categoryId' => $allocation->category_id,
                 'slug' => $allocation->category->slug,
+                'icon' => $allocation->category->icon,
                 'name' => $allocation->category->localized('name'),
                 'percent' => (float) $allocation->percent,
                 'amountEur' => $amounts[$allocation->category_id]['amountEur'],

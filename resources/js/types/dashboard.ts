@@ -1,12 +1,13 @@
 import type { FigureType } from '@/components/shared/figure-label';
+import type { PlanStatus } from '@/components/shared/plan-status-chip';
 
 /** Props of pages/dashboard.tsx, as built by DashboardController. */
-
-export type PlanStatus = 'draft' | 'submitted' | 'reviewed';
 
 export type DashboardAllocation = {
     categoryId: number;
     slug: string;
+    /** Icon name stored on the category (admin), else null. */
+    icon: string | null;
     name: string;
     percent: number;
     amountEur: number;

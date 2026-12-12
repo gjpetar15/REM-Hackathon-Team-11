@@ -134,6 +134,8 @@ return [
         'locale' => 'јазик',
         'total_capital_eur' => 'вкупен капитал',
         'allocations' => 'распределба',
+        'allocations.*.category_id' => 'категорија',
+        'allocations.*.percent' => 'процент',
         'password_confirmation' => 'потврда на лозинка',
         'current_password' => 'моментална лозинка',
     ],
