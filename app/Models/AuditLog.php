@@ -15,6 +15,7 @@ use Illuminate\Support\Carbon;
  *
  * @property int $id
  * @property int|null $actor_id
+ * @property-read User|null $actor
  * @property string $auditable_type
  * @property int $auditable_id
  * @property AuditAction $action

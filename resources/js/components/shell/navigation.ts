@@ -2,6 +2,7 @@ import type { InertiaLinkProps } from '@inertiajs/react';
 import {
     BarChart3,
     Building2,
+    ClipboardCheck,
     ClipboardList,
     FolderKanban,
     History,
@@ -19,6 +20,7 @@ import { dashboard } from '@/routes';
 import { index as adminAccessRequests } from '@/routes/admin/access-requests';
 import { index as adminAuditLog } from '@/routes/admin/audit-log';
 import { index as adminCategories } from '@/routes/admin/categories';
+import { index as adminPlans } from '@/routes/admin/plans';
 import { index as adminProjects } from '@/routes/admin/projects';
 import { index as adminUpdates } from '@/routes/admin/updates';
 import { index as adminUsers } from '@/routes/admin/users';
@@ -85,9 +87,15 @@ export const adminNavItems: ShellNavItem[] = [
     },
     {
         key: 'users',
-        labelKey: 'Users & plans',
+        labelKey: 'Users',
         href: adminUsers(),
         icon: Users,
+    },
+    {
+        key: 'plans',
+        labelKey: 'Plan reviews',
+        href: adminPlans(),
+        icon: ClipboardCheck,
     },
     {
         key: 'categories',

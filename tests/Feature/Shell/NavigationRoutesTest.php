@@ -36,9 +36,10 @@ class NavigationRoutesTest extends TestCase
     public static function adminRoutes(): array
     {
         return [
-            'overview' => ['admin.index', 'admin/index'],
+            'overview' => ['admin.index', 'admin/access-requests/index'],
             'access requests' => ['admin.access-requests.index', 'admin/access-requests/index'],
             'users & plans' => ['admin.users.index', 'admin/users/index'],
+            'plan reviews' => ['admin.plans.index', 'admin/plans/index'],
             'categories' => ['admin.categories.index', 'admin/categories/index'],
             'projects' => ['admin.projects.index', 'admin/projects/index'],
             'updates' => ['admin.updates.index', 'admin/updates/index'],

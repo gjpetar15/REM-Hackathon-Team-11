@@ -2,6 +2,8 @@
 
 namespace App\Policies;
 
+use App\Enums\AccountStatus;
+use App\Enums\Role;
 use App\Models\User;
 
 /**
@@ -30,6 +32,9 @@ class UserPolicy
 
     public function changeRole(User $user, User $model): bool
     {
-        return $user->isAdmin() && ! $user->is($model);
+        return $user->isAdmin()
+            && ! $user->is($model)
+            && $model->account_status === AccountStatus::Approved
+            && in_array($model->role, [Role::Admin, Role::Investor], true);
     }
 }
