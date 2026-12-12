@@ -83,6 +83,16 @@ class SubmitInvestmentPlanTest extends TestCase
         $this->submit($investor, $plan);
     }
 
+    public function test_capital_above_the_supported_maximum_is_rejected(): void
+    {
+        $investor = User::factory()->create();
+        $plan = $this->planFor($investor, 100_000_001, [100]);
+
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('valid capital amount');
+        $this->submit($investor, $plan);
+    }
+
     public function test_a_plan_without_categories_is_rejected(): void
     {
         $investor = User::factory()->create();

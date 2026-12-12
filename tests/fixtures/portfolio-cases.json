@@ -1,0 +1,66 @@
+{
+    "videoExample": {
+        "capital": 200000,
+        "allocations": [
+            { "categoryId": "rental", "percent": 20 },
+            { "categoryId": "renovation", "percent": 35 },
+            { "categoryId": "construction", "percent": 35 },
+            { "categoryId": "furnishing", "percent": 10 }
+        ],
+        "categories": [
+            { "categoryId": "rental", "historicalReturnPct": 15 },
+            { "categoryId": "renovation", "historicalReturnPct": 25 },
+            { "categoryId": "construction", "historicalReturnPct": 35 },
+            { "categoryId": "furnishing", "historicalReturnPct": 32 }
+        ],
+        "amounts": [40000.0, 70000.0, 70000.0, 20000.0],
+        "weightedReturn": 27.2
+    },
+    "statusExamples": [
+        {
+            "allocations": [
+                { "categoryId": "one", "percent": 100 },
+                { "categoryId": "two", "percent": 15 }
+            ],
+            "expected": { "state": "over", "diff": 15 }
+        },
+        {
+            "allocations": [{ "categoryId": "one", "percent": 90 }],
+            "expected": { "state": "under", "diff": 10 }
+        },
+        {
+            "allocations": [{ "categoryId": "one", "percent": 100 }],
+            "expected": { "state": "exact", "diff": 0.0 }
+        }
+    ],
+    "decimalAllocations": [
+        { "categoryId": "one", "percent": 33.33 },
+        { "categoryId": "two", "percent": 33.33 },
+        { "categoryId": "three", "percent": 33.34 }
+    ],
+    "invalidCapitals": [-1, 100000001],
+    "invalidPercentages": [-0.01, 100.01],
+    "projects": [
+        {
+            "status": "active",
+            "investedAmountEur": 100000,
+            "targetValueEur": 125000
+        },
+        {
+            "status": "completed",
+            "investedAmountEur": 50000,
+            "targetValueEur": 60000
+        },
+        {
+            "status": "active",
+            "investedAmountEur": 25000,
+            "targetValueEur": null
+        }
+    ],
+    "projectsSummary": {
+        "activeCount": 2,
+        "completedCount": 1,
+        "profitEur": 35000.0,
+        "simulated": true
+    }
+}
