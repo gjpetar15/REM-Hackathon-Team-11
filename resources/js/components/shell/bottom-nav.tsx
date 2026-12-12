@@ -21,7 +21,7 @@ export function BottomNav({ items, label }: Props) {
             className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
         >
             <ul
-                className="grid"
+                className="grid gap-1 px-2 py-1.5"
                 style={{
                     gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))`,
                 }}
@@ -36,19 +36,13 @@ export function BottomNav({ items, label }: Props) {
                                 prefetch
                                 aria-current={active ? 'page' : undefined}
                                 className={cn(
-                                    'relative flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[0.6875rem] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset',
+                                    'flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[0.6875rem] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                                     active
-                                        ? 'text-navy-900 before:absolute before:inset-x-4 before:top-0 before:h-0.5 before:rounded-full before:bg-champagne-500'
+                                        ? 'bg-ivory-200 text-navy-900'
                                         : 'text-ink-500 hover:text-navy-900',
                                 )}
                             >
-                                <item.icon
-                                    aria-hidden
-                                    className={cn(
-                                        'size-5',
-                                        active && 'text-champagne-700',
-                                    )}
-                                />
+                                <item.icon aria-hidden className="size-5" />
                                 <span className="max-w-full truncate">
                                     {t(item.labelKey)}
                                 </span>

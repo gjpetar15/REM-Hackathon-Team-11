@@ -97,7 +97,6 @@
     "Reset your password": "Ресетирајте ја вашата лозинка",
     "Welcome, :name": "Добредојдовте, :name",
     "Skip to content": "Скокни до содржината",
-    "DEMO · Simulated data": "ДЕМО · Симулирани податоци",
     "All figures in the portal are simulated until real REM data is loaded.": "Сите бројки во порталот се симулирани додека не се внесат вистинските податоци на REM.",
     "Notifications": "Известувања",
     "Notifications are coming soon": "Известувањата наскоро",
@@ -107,7 +106,7 @@
     "Home": "Почетна",
     "Investments": "Инвестиции",
     "Projects": "Проекти",
-    "Analytics": "Аналитика",
+    "Analytics": "Анализи",
     "Profile": "Профил",
     "Admin navigation": "Админ навигација",
     "Admin panel": "Админ панел",
@@ -142,5 +141,11 @@
     "Enter a valid capital amount up to €100,000,000.": "Внесете валиден износ на капитал до 100.000.000 €.",
     "No investments yet": "Сè уште нема инвестиции",
     "Construction progress": "Напредок на изградбата",
-    "Total capital": "Вкупен капитал"
+    "Total capital": "Вкупен капитал",
+    "DEMO": "ДЕМО",
+    "Simulated data": "Симулациски податоци",
+    "Simulated data for the presentation. No transactions are made.": "Симулациски податоци за презентација. Не се извршуваат трансакции.",
+    "Administrator": "Администратор",
+    "Visible investor": "Видлив инвеститор",
+    "Anonymous investor": "Анонимен инвеститор"
 }

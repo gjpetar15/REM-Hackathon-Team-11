@@ -28,7 +28,7 @@ export type AuthLayoutProps = {
 export type PageLayoutProps = {
     /** Page title as English source text; the layout translates it with t(). */
     titleKey?: string;
-    /** An already translated title (e.g. a project name); wins over titleKey. */
+    /** An already translated title (e.g. a project name), for pages without a titleKey. */
     title?: string;
     /** Subtitle, used by the auth layout. */
     description?: string;

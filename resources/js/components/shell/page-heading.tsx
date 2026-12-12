@@ -9,7 +9,9 @@ type Props = Pick<PageLayoutProps, 'title' | 'titleKey'> & {
 /** Page title the layouts render from the page's layout props. */
 export function PageHeading({ title, titleKey, eyebrow }: Props) {
     const { t } = useTranslation();
-    const text = title ?? (titleKey ? t(titleKey) : undefined);
+    // The page's own titleKey wins over setLayoutProps() titles left over
+    // from a previous page (e.g. the login screen's).
+    const text = titleKey ? t(titleKey) : title;
 
     if (!text && !eyebrow) {
         return null;
