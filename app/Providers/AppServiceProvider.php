@@ -2,8 +2,14 @@
 
 namespace App\Providers;
 
+use App\Models\Category;
+use App\Models\InvestmentPlan;
+use App\Models\Project;
+use App\Models\ProjectUpdate;
+use App\Models\User;
 use App\Support\SupabaseSecurity;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -33,6 +39,15 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(MigrationsEnded::class, function (): void {
             SupabaseSecurity::enableRowLevelSecurity();
         });
+
+        // Short, stable names in audit_logs.auditable_type instead of class names.
+        Relation::morphMap([
+            'user' => User::class,
+            'category' => Category::class,
+            'project' => Project::class,
+            'project_update' => ProjectUpdate::class,
+            'investment_plan' => InvestmentPlan::class,
+        ]);
     }
 
     /**

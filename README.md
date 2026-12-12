@@ -55,13 +55,13 @@ repeatable with `php artisan db:seed`.
 
 All demo accounts use the password `Demo-Only-2026!`:
 
-| Account | Email | State |
-| ------- | ----- | ----- |
-| Admin | `admin@rem-invest.test` | Approved admin |
-| Investor with no plan | `investor.empty@rem-invest.test` | Approved |
-| Investor with draft plan | `investor.draft@rem-invest.test` | Approved |
-| Investor with submitted plan | `investor.submitted@rem-invest.test` | Approved |
-| Pending investor | `investor.pending.one@rem-invest.test` | Pending approval |
+| Account                      | Email                                  | State            |
+| ---------------------------- | -------------------------------------- | ---------------- |
+| Admin                        | `admin@rem-invest.test`                | Approved admin   |
+| Investor with no plan        | `investor.empty@rem-invest.test`       | Approved         |
+| Investor with draft plan     | `investor.draft@rem-invest.test`       | Approved         |
+| Investor with submitted plan | `investor.submitted@rem-invest.test`   | Approved         |
+| Pending investor             | `investor.pending.one@rem-invest.test` | Pending approval |
 
 These are local demo credentials only; never use them in production.
 
@@ -89,6 +89,15 @@ The bundled images are architectural/interior photographs sourced from
 | `npm run check:fix`   | Lint and format the frontend                             |
 | `npm run types:check` | TypeScript type check                                    |
 | `composer ci:check`   | Everything CI runs: run it before opening a pull request |
+
+## Translations (MK + EN)
+
+Macedonian is the default language; the МК | EN switch saves the choice per session and per user.
+
+- **Frontend:** `const { t } = useTranslation();` then `t('Sign in')`, using the English text as the key (`resources/js/lib/i18n.ts`).
+- **Backend:** `__('Sign in')`, as usual in Laravel.
+- **Every new string** goes into `lang/mk.json` with its Macedonian translation. English needs nothing. `TranslationsTest` fails and lists any string that is missing.
+- Validation and auth messages live in `lang/mk/*.php`.
 
 ## Working on the shared Supabase database
 

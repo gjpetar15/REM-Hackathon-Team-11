@@ -2,13 +2,16 @@
 
 namespace Database\Seeders;
 
-use App\Models\InvestmentCategory;
+use App\Enums\AccountStatus;
+use App\Enums\PlanStatus;
+use App\Enums\Role;
+use App\Enums\UpdateKind;
+use App\Models\Category;
 use App\Models\InvestmentPlan;
-use App\Models\InvestmentPlanAllocation;
 use App\Models\Project;
-use App\Models\ProjectUpdate;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
@@ -48,17 +51,17 @@ class DemoContentSeeder extends Seeder
         $imageDisk = config('filesystems.default') === 's3' ? 's3' : 'public';
         $imagePaths = $this->uploadProjectImages($imageDisk);
 
-        DB::transaction(function () use ($imageDisk, $imagePaths): void {
+        DB::transaction(function () use ($imagePaths): void {
             $categories = [];
 
             foreach (self::CATEGORIES as $index => $category) {
-                $categories[$category['slug']] = InvestmentCategory::updateOrCreate(
+                $categories[$category['slug']] = Category::updateOrCreate(
                     ['slug' => $category['slug']],
                     [
                         'name_mk' => $category['name_mk'],
                         'name_en' => $category['name_en'],
-                        'historical_return' => $category['historical_return'],
-                        'figure_type' => self::FIGURE_TYPE,
+                        'historical_return_pct' => $category['historical_return'],
+                        'return_figure_type' => self::FIGURE_TYPE,
                         'sort_order' => $index + 1,
                     ],
                 );
@@ -75,11 +78,23 @@ class DemoContentSeeder extends Seeder
                 $projects[$slug] = Project::updateOrCreate(
                     ['slug' => $slug],
                     [
-                        ...$project,
-                        'investment_category_id' => $categories[$category]->id,
-                        'image_path' => $imagePaths[$image],
-                        'image_disk' => $imageDisk,
+                        'name' => $project['name'],
+                        'category_id' => $categories[$category]->id,
+                        'location' => $project['location'],
+                        'summary_mk' => $project['name'],
+                        'summary_en' => $project['name'],
+                        'status' => $project['status'],
+                        'invested_amount_eur' => $project['invested_amount'],
+                        'target_value_eur' => $project['target_value'],
+                        'target_return_pct' => $project['target_return'],
+                        'realized_return_pct' => $project['realized_return'] ?? null,
+                        'progress_pct' => $project['progress'] ?? 100,
+                        'stage' => $project['stage'],
+                        'cover_image_path' => $imagePaths[$image],
                         'figure_type' => self::FIGURE_TYPE,
+                        'started_on' => now()->subMonths(6),
+                        'completed_on' => $project['status'] === 'completed' ? now()->subMonth() : null,
+                        'is_published' => true,
                     ],
                 );
             }
@@ -138,55 +153,57 @@ class DemoContentSeeder extends Seeder
         $users = [
             'admin@rem-invest.test' => [
                 'name' => 'REM Demo Admin',
-                'role' => 'admin',
-                'approval_status' => 'approved',
+                'role' => Role::Admin,
+                'account_status' => AccountStatus::Approved,
             ],
             'investor.empty@rem-invest.test' => [
                 'name' => 'Elena Petrova',
-                'role' => 'investor',
-                'approval_status' => 'approved',
+                'role' => Role::Investor,
+                'account_status' => AccountStatus::Approved,
             ],
             'investor.draft@rem-invest.test' => [
                 'name' => 'Marko Stojanov',
-                'role' => 'investor',
-                'approval_status' => 'approved',
+                'role' => Role::Investor,
+                'account_status' => AccountStatus::Approved,
             ],
             'investor.submitted@rem-invest.test' => [
                 'name' => 'Ana Dimitrova',
-                'role' => 'investor',
-                'approval_status' => 'approved',
+                'role' => Role::Investor,
+                'account_status' => AccountStatus::Approved,
             ],
             'investor.pending.one@rem-invest.test' => [
                 'name' => 'Demo Pending One',
-                'role' => 'investor',
-                'approval_status' => 'pending',
+                'role' => Role::Investor,
+                'account_status' => AccountStatus::Pending,
             ],
             'investor.pending.two@rem-invest.test' => [
                 'name' => 'Demo Pending Two',
-                'role' => 'investor',
-                'approval_status' => 'pending',
+                'role' => Role::Investor,
+                'account_status' => AccountStatus::Pending,
             ],
             'investor.rejected@rem-invest.test' => [
                 'name' => 'Demo Rejected Investor',
-                'role' => 'investor',
-                'approval_status' => 'rejected',
+                'role' => Role::Investor,
+                'account_status' => AccountStatus::Rejected,
                 'status_note' => 'This demo application was declined because the submitted profile could not be verified.',
             ],
         ];
         $result = [];
 
         foreach ($users as $email => $attributes) {
-            $status = $attributes['approval_status'];
-            $result[$email] = User::updateOrCreate(
-                ['email' => $email],
-                [
-                    ...$attributes,
-                    'email_verified_at' => now(),
-                    'approved_at' => $status === 'approved' ? now() : null,
-                    'status_note' => $attributes['status_note'] ?? null,
-                    'password' => $password,
-                ],
-            );
+            $user = User::query()->firstOrNew(['email' => $email]);
+            $user->forceFill([
+                ...$attributes,
+                'email_verified_at' => now(),
+                'status_changed_at' => $attributes['account_status'] === AccountStatus::Pending ? null : now(),
+                'status_changed_by' => null,
+                'status_note' => $attributes['status_note'] ?? null,
+                'privacy_accepted_at' => now(),
+                'password' => $password,
+                'public_alias' => $user->public_alias ?? User::generatePublicAlias(),
+            ]);
+            $user->saveQuietly();
+            $result[$email] = $user;
         }
 
         return $result;
@@ -194,34 +211,26 @@ class DemoContentSeeder extends Seeder
 
     /**
      * @param  array<string, User>  $users
-     * @param  array<string, InvestmentCategory>  $categories
+     * @param  array<string, Category>  $categories
      */
     private function seedPlans(array $users, array $categories): void
     {
-        $draft = InvestmentPlan::updateOrCreate(
-            ['user_id' => $users['investor.draft@rem-invest.test']->id],
-            [
-                'status' => 'draft',
-                'amount' => 100000,
-                'weighted_return' => null,
-                'submitted_at' => null,
-                'figure_type' => self::FIGURE_TYPE,
-            ],
+        $draft = $this->seedPlan(
+            $users['investor.draft@rem-invest.test'],
+            PlanStatus::Draft,
+            100000,
+            null,
         );
         $this->syncAllocations($draft, $categories, [
             ['category' => 'rental-resale', 'percentage' => 40],
             ['category' => 'renovation', 'percentage' => 60],
         ]);
 
-        $submitted = InvestmentPlan::updateOrCreate(
-            ['user_id' => $users['investor.submitted@rem-invest.test']->id],
-            [
-                'status' => 'submitted',
-                'amount' => 200000,
-                'weighted_return' => 27.2,
-                'submitted_at' => now()->subDays(2),
-                'figure_type' => self::FIGURE_TYPE,
-            ],
+        $submitted = $this->seedPlan(
+            $users['investor.submitted@rem-invest.test'],
+            PlanStatus::Submitted,
+            200000,
+            now()->subDays(2),
         );
         $this->syncAllocations($submitted, $categories, [
             ['category' => 'rental-resale', 'percentage' => 20],
@@ -232,7 +241,26 @@ class DemoContentSeeder extends Seeder
     }
 
     /**
-     * @param  array<string, InvestmentCategory>  $categories
+     * @param  array<string, Category>  $categories
+     */
+    private function seedPlan(User $investor, PlanStatus $status, int $capital, ?Carbon $submittedAt): InvestmentPlan
+    {
+        $plan = $investor->investmentPlan()->firstOrNew();
+        $plan->forceFill([
+            'total_capital_eur' => $capital,
+            'status' => $status,
+            'submitted_at' => $submittedAt,
+            'reviewed_at' => null,
+            'reviewed_by' => null,
+            'admin_note' => null,
+        ]);
+        $plan->saveQuietly();
+
+        return $plan;
+    }
+
+    /**
+     * @param  array<string, Category>  $categories
      * @param  list<array{category: string, percentage: int}>  $allocations
      */
     private function syncAllocations(InvestmentPlan $plan, array $categories, array $allocations): void
@@ -242,13 +270,9 @@ class DemoContentSeeder extends Seeder
         foreach ($allocations as $allocation) {
             $category = $categories[$allocation['category']];
 
-            InvestmentPlanAllocation::create([
-                'investment_plan_id' => $plan->id,
-                'investment_category_id' => $category->id,
-                'allocation_percentage' => $allocation['percentage'],
-                'amount' => $plan->amount * $allocation['percentage'] / 100,
-                'historical_return' => $category->historical_return,
-                'figure_type' => self::FIGURE_TYPE,
+            $plan->allocations()->create([
+                'category_id' => $category->id,
+                'percent' => $allocation['percentage'],
             ]);
         }
     }
@@ -259,25 +283,23 @@ class DemoContentSeeder extends Seeder
     private function seedProjectUpdates(array $projects): void
     {
         $updates = [
-            ['project' => 'central-flip-01', 'message' => 'Central Flip 01 — sold, realized return +29.4%.', 'days_ago' => 1],
-            ['project' => 'diamond-residence-18', 'message' => 'Diamond Residence 18 — renovation reached 72%.', 'days_ago' => 1],
-            ['project' => 'grand-river-apartments', 'message' => 'Grand River Apartments — occupancy reached 85%.', 'days_ago' => 2],
-            ['project' => 'sky-city-suites', 'message' => 'Sky City Suites — furnishing and fit-out reached 58%.', 'days_ago' => 3],
-            ['project' => 'urban-living-development', 'message' => 'Urban Living Development — construction reached 36%.', 'days_ago' => 4],
-            ['project' => 'balkan-growth-portfolio', 'message' => 'Balkan Growth Portfolio — quarterly review completed at +12.5%.', 'days_ago' => 5],
-            ['project' => 'hospitality-growth', 'message' => 'Hospitality Growth — operating milestones reached 45%.', 'days_ago' => 6],
-            ['project' => 'old-bazaar-residence', 'message' => 'Old Bazaar Residence — income-return stage completed.', 'days_ago' => 7],
+            ['project' => 'central-flip-01', 'message' => 'Central Flip 01 — sold, realized return +29.4%.', 'kind' => UpdateKind::Sold, 'days_ago' => 1],
+            ['project' => 'diamond-residence-18', 'message' => 'Diamond Residence 18 — renovation reached 72%.', 'kind' => UpdateKind::Progress, 'days_ago' => 1],
+            ['project' => 'grand-river-apartments', 'message' => 'Grand River Apartments — occupancy reached 85%.', 'kind' => UpdateKind::Progress, 'days_ago' => 2],
+            ['project' => 'sky-city-suites', 'message' => 'Sky City Suites — furnishing and fit-out reached 58%.', 'kind' => UpdateKind::Progress, 'days_ago' => 3],
+            ['project' => 'urban-living-development', 'message' => 'Urban Living Development — construction reached 36%.', 'kind' => UpdateKind::Progress, 'days_ago' => 4],
+            ['project' => 'balkan-growth-portfolio', 'message' => 'Balkan Growth Portfolio — quarterly review completed at +12.5%.', 'kind' => UpdateKind::News, 'days_ago' => 5],
+            ['project' => 'hospitality-growth', 'message' => 'Hospitality Growth — operating milestones reached 45%.', 'kind' => UpdateKind::Progress, 'days_ago' => 6],
+            ['project' => 'old-bazaar-residence', 'message' => 'Old Bazaar Residence — income-return stage completed.', 'kind' => UpdateKind::Milestone, 'days_ago' => 7],
         ];
 
         foreach ($updates as $update) {
-            ProjectUpdate::updateOrCreate(
+            $projects[$update['project']]->updates()->updateOrCreate(
+                ['title_en' => $update['message']],
                 [
-                    'project_id' => $projects[$update['project']]->id,
-                    'message' => $update['message'],
-                ],
-                [
-                    'occurred_at' => now()->subDays($update['days_ago']),
-                    'figure_type' => self::FIGURE_TYPE,
+                    'title_mk' => $update['message'],
+                    'kind' => $update['kind'],
+                    'published_at' => now()->subDays($update['days_ago']),
                 ],
             );
         }
