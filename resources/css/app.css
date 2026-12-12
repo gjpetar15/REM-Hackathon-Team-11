@@ -1,0 +1,179 @@
+@import 'tailwindcss';
+
+@import 'tw-animate-css';
+
+@source '../views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+    /* REM INVEST typography (Figma: Foundations → Typography).
+       Inter for all UI text and numbers, Playfair Display for page titles. */
+    --font-sans:
+        'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+
+    /* REM INVEST brand palette, copied from the Figma variables ("REM / Color").
+       Use these through Tailwind classes (bg-navy-900, text-champagne-700, ...),
+       never as hard-coded hex values in components. Emerald is reserved for
+       positive performance figures. Swap the values here when the official
+       REM brand guidelines arrive. */
+    --color-navy-900: #0f1b2d;
+    --color-navy-800: #172539;
+    --color-navy-700: #22324a;
+    --color-navy-600: #34465f;
+    --color-navy-100: #e6eaf0;
+    --color-ivory-50: #fbf8f3;
+    --color-ivory-100: #f5f0e8;
+    --color-ivory-200: #ece5d9;
+    --color-champagne-700: #8c6a32;
+    --color-champagne-500: #c6a66b;
+    --color-champagne-300: #e2cfa6;
+    --color-champagne-100: #f6eedd;
+    --color-emerald-700: #17624a;
+    --color-emerald-600: #1e7a5c;
+    --color-emerald-300: #7fc2a6;
+    --color-emerald-100: #e2f1ea;
+    --color-warning-600: #b7832f;
+    --color-warning-100: #faf0dc;
+    --color-danger-600: #b4473c;
+    --color-danger-100: #f8e6e3;
+    --color-ink-900: #111827;
+    --color-ink-700: #374151;
+    --color-ink-500: #6b7280;
+    --color-ink-400: #9aa1ac;
+    --color-line: #e6e0d5;
+    --color-line-strong: #d4cbbc;
+
+    --radius-lg: var(--radius);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-sm: calc(var(--radius) - 4px);
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+}
+
+/* Semantic colours used by the shadcn/ui components, mapped onto the REM
+   palette so the starter kit screens already follow the Figma look. */
+:root {
+    --background: var(--color-ivory-50);
+    --foreground: var(--color-ink-900);
+    --card: #ffffff;
+    --card-foreground: var(--color-ink-900);
+    --popover: #ffffff;
+    --popover-foreground: var(--color-ink-900);
+    --primary: var(--color-navy-900);
+    --primary-foreground: #ffffff;
+    --secondary: var(--color-ivory-100);
+    --secondary-foreground: var(--color-navy-900);
+    --muted: var(--color-ivory-100);
+    --muted-foreground: var(--color-ink-500);
+    --accent: var(--color-champagne-100);
+    --accent-foreground: var(--color-navy-900);
+    --destructive: var(--color-danger-600);
+    --destructive-foreground: var(--color-danger-600);
+    --border: var(--color-line);
+    --input: var(--color-line);
+    --ring: var(--color-champagne-500);
+    --chart-1: var(--color-emerald-600);
+    --chart-2: var(--color-champagne-500);
+    --chart-3: var(--color-navy-600);
+    --chart-4: var(--color-emerald-300);
+    --chart-5: var(--color-champagne-300);
+    --radius: 0.75rem;
+    --sidebar: var(--color-navy-900);
+    --sidebar-foreground: var(--color-navy-100);
+    --sidebar-primary: var(--color-champagne-500);
+    --sidebar-primary-foreground: var(--color-navy-900);
+    --sidebar-accent: var(--color-navy-700);
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: var(--color-navy-700);
+    --sidebar-ring: var(--color-champagne-500);
+}
+
+.dark {
+    --background: oklch(0.145 0 0);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.145 0 0);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.145 0 0);
+    --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.985 0 0);
+    --primary-foreground: oklch(0.205 0 0);
+    --secondary: oklch(0.269 0 0);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.269 0 0);
+    --muted-foreground: oklch(0.708 0 0);
+    --accent: oklch(0.269 0 0);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.396 0.141 25.723);
+    --destructive-foreground: oklch(0.637 0.237 25.331);
+    --border: oklch(0.269 0 0);
+    --input: oklch(0.269 0 0);
+    --ring: oklch(0.439 0 0);
+    --chart-1: oklch(0.488 0.243 264.376);
+    --chart-2: oklch(0.696 0.17 162.48);
+    --chart-3: oklch(0.769 0.188 70.08);
+    --chart-4: oklch(0.627 0.265 303.9);
+    --chart-5: oklch(0.645 0.246 16.439);
+    --sidebar: oklch(0.205 0 0);
+    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.985 0 0);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: oklch(0.269 0 0);
+    --sidebar-ring: oklch(0.439 0 0);
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+
+    body {
+        @apply bg-background text-foreground;
+    }
+}
