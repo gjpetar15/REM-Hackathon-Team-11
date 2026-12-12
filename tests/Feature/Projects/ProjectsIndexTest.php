@@ -125,10 +125,13 @@ class ProjectsIndexTest extends TestCase
                 ->etc());
     }
 
-    public function test_project_detail_destination_is_available_for_the_following_feature(): void
+    public function test_the_project_card_link_opens_the_project_detail_page(): void
     {
+        // Task 11 replaced the route stub: the detail page needs a real, published project.
+        $project = Project::factory()->create(['slug' => 'diamond-residence-18']);
+
         $this->actingAs(User::factory()->create())
-            ->get(route('projects.show', 'diamond-residence-18'))
+            ->get(route('projects.show', $project->slug))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page->component('projects/show'));
     }
