@@ -139,11 +139,18 @@ class Project extends Model
         return array_values(array_map(self::imageUrl(...), $paths));
     }
 
+    public static function imageDiskForPath(string $path): string
+    {
+        if (str_starts_with($path, 'admin-project-images/')) {
+            return 's3';
+        }
+
+        return config('filesystems.default') === 's3' ? 's3' : 'public';
+    }
+
     private static function imageUrl(string $path): string
     {
-        $disk = config('filesystems.default') === 's3' ? 's3' : 'public';
-
-        return Storage::disk($disk)->url($path);
+        return Storage::disk(self::imageDiskForPath($path))->url($path);
     }
 
     /**

@@ -79,6 +79,11 @@ The bundled images are architectural/interior photographs sourced from
 [equities](https://images.unsplash.com/photo-1511818966892-d7d671e672a2), and
 [businesses](https://images.unsplash.com/photo-1517248135467-4c7edcad34c4).
 
+## Presentation and release
+
+The [demo runbook](docs/demo-runbook.md) contains the five-minute presentation
+script, smoke-test checklist, recording checklist, and deployment prerequisites.
+
 ## Everyday commands
 
 | Command               | What it does                                             |

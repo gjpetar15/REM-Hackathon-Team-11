@@ -2,7 +2,10 @@
 
 use App\Http\Controllers\Admin\AccessRequestsController;
 use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\CategoriesController;
 use App\Http\Controllers\Admin\PlansController;
+use App\Http\Controllers\Admin\ProjectsController;
+use App\Http\Controllers\Admin\ProjectUpdatesController;
 use App\Http\Controllers\Admin\UsersController;
 use Illuminate\Support\Facades\Route;
 
@@ -23,8 +26,27 @@ Route::middleware(['auth', 'verified', 'approved', 'admin'])
         Route::get('plans/{plan}', [PlansController::class, 'show'])->name('plans.show');
         Route::patch('plans/{plan}/review', [PlansController::class, 'review'])->name('plans.review');
 
-        Route::inertia('categories', 'admin/categories/index')->name('categories.index');
-        Route::inertia('projects', 'admin/projects/index')->name('projects.index');
-        Route::inertia('updates', 'admin/updates/index')->name('updates.index');
+        Route::get('categories', [CategoriesController::class, 'index'])->name('categories.index');
+        Route::get('categories/create', [CategoriesController::class, 'create'])->name('categories.create');
+        Route::post('categories', [CategoriesController::class, 'store'])->name('categories.store');
+        Route::get('categories/{category}/edit', [CategoriesController::class, 'edit'])->name('categories.edit');
+        Route::put('categories/{category}', [CategoriesController::class, 'update'])->name('categories.update');
+
+        Route::get('projects', [ProjectsController::class, 'index'])->name('projects.index');
+        Route::get('projects/create', [ProjectsController::class, 'create'])->name('projects.create');
+        Route::post('projects', [ProjectsController::class, 'store'])->name('projects.store');
+        Route::get('projects/{project}/edit', [ProjectsController::class, 'edit'])->name('projects.edit');
+        Route::put('projects/{project}', [ProjectsController::class, 'update'])->name('projects.update');
+        Route::patch('projects/{project}/publish', [ProjectsController::class, 'togglePublished'])->name('projects.publish');
+        Route::patch('projects/{project}/complete', [ProjectsController::class, 'complete'])->name('projects.complete');
+
+        Route::get('updates', [ProjectUpdatesController::class, 'index'])->name('updates.index');
+        Route::scopeBindings()->group(function () {
+            Route::get('projects/{project}/updates/create', [ProjectUpdatesController::class, 'create'])->name('updates.create');
+            Route::post('projects/{project}/updates', [ProjectUpdatesController::class, 'store'])->name('updates.store');
+            Route::get('projects/{project}/updates/{update}/edit', [ProjectUpdatesController::class, 'edit'])->name('updates.edit');
+            Route::put('projects/{project}/updates/{update}', [ProjectUpdatesController::class, 'update'])->name('updates.update');
+            Route::delete('projects/{project}/updates/{update}', [ProjectUpdatesController::class, 'destroy'])->name('updates.destroy');
+        });
         Route::get('audit-log', [AuditLogController::class, 'index'])->name('audit-log.index');
     });
