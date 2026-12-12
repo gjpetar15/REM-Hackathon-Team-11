@@ -40,6 +40,45 @@ composer dev                  # app on http://localhost:8000
 
 **No database access yet?** Set `DB_CONNECTION=sqlite` in `.env`, run `touch database/database.sqlite` and `php artisan migrate`, and you can work offline.
 
+## Demo dataset
+
+To load the simulated demo content into a local development database:
+
+```bash
+php artisan migrate:fresh --seed
+```
+
+This creates six investment categories, 13 projects, project activity, and demo
+accounts with empty, draft, submitted, pending, and rejected states. Every
+financial figure is explicitly labelled `simulated`. The seed data is
+repeatable with `php artisan db:seed`.
+
+All demo accounts use the password `Demo-Only-2026!`:
+
+| Account                      | Email                                  | State            |
+| ---------------------------- | -------------------------------------- | ---------------- |
+| Admin                        | `admin@rem-invest.test`                | Approved admin   |
+| Investor with no plan        | `investor.empty@rem-invest.test`       | Approved         |
+| Investor with draft plan     | `investor.draft@rem-invest.test`       | Approved         |
+| Investor with submitted plan | `investor.submitted@rem-invest.test`   | Approved         |
+| Pending investor             | `investor.pending.one@rem-invest.test` | Pending approval |
+
+These are local demo credentials only; never use them in production.
+
+The bundled project photos are from Unsplash under the [Unsplash License](https://unsplash.com/license).
+With `FILESYSTEM_DISK=s3` and valid Supabase S3 credentials configured, seeding
+uploads them to the configured `project-images` bucket. Without S3 configuration,
+they are written to Laravel's local public disk; run `php artisan storage:link`
+to serve those local copies.
+
+The bundled images are architectural/interior photographs sourced from
+[rental/resale](https://images.unsplash.com/photo-1600607687939-ce8a6c25118c),
+[renovation](https://images.unsplash.com/photo-1600585154340-be6161a56a0c),
+[furnishing](https://images.unsplash.com/photo-1600607687920-4e2a09cf159d),
+[construction](https://images.unsplash.com/photo-1486406146926-c627a92ad1ab),
+[equities](https://images.unsplash.com/photo-1511818966892-d7d671e672a2), and
+[businesses](https://images.unsplash.com/photo-1517248135467-4c7edcad34c4).
+
 ## Everyday commands
 
 | Command               | What it does                                             |
@@ -62,7 +101,7 @@ Macedonian is the default language; the МК | EN switch saves the choice per se
 
 ## Working on the shared Supabase database
 
-- The whole team shares **one** database. **Never run `php artisan migrate:fresh` or `db:wipe` against it.** Only the owner of the seed task (task 04) resets it, and announces it first.
+- The whole team shares **one** database. **Never run `php artisan migrate:fresh` or `db:wipe` against it.** Only the owner of a task that explicitly requires a reset may run it, and they must announce it first. Use `php artisan db:seed` only when intentionally adding or refreshing the demo dataset.
 - Change the schema **only through Laravel migrations** in `database/migrations`, never by hand in the Supabase dashboard.
 - Each new migration is a new file. Don't edit a migration that is already on `main`.
 - **Security is automatic:** the first migration removes the public Supabase Data API's access to our tables, and every migration run switches on row-level security for new tables (`app/Support/SupabaseSecurity.php`). Laravel connects as the database owner, so neither step affects the app. Authorization lives in Laravel (policies, middleware, form requests).
