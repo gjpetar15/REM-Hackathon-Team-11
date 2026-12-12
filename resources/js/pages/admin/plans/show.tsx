@@ -41,7 +41,7 @@ export default function AdminPlanShow({
 
     const submitReview = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        form.patch(reviewPlan(plan.id), { preserveScroll: true });
+        form.patch(reviewPlan(plan.id).url(), { preserveScroll: true });
     };
 
     return (
