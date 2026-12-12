@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
-import { useLocale } from '@/hooks/use-translation';
 import {
     formatDate,
     formatEUR,
     formatNumber,
     formatPercent,
 } from '@/lib/format';
+import { useTranslation } from '@/lib/i18n';
 import type {
     DateStyle,
     FormatEurOptions,
@@ -21,7 +21,7 @@ type NumericInput = number | string | null | undefined;
  *   formatEUR(plan.total_capital_eur);   // "200.000 €" / "€200,000"
  */
 export function useFormat() {
-    const locale = useLocale();
+    const { locale } = useTranslation();
 
     return useMemo(
         () => ({

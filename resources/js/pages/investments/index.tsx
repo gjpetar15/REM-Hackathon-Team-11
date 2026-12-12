@@ -1,6 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { ComingSoon } from '@/components/shell/coming-soon';
-import { useTranslation } from '@/hooks/use-translation';
+import { useTranslation } from '@/lib/i18n';
 import type { PageLayoutProps } from '@/types';
 
 // Route stub (task 06): the investor's plan and allocations.
@@ -10,12 +10,12 @@ export default function InvestmentsIndex() {
 
     return (
         <>
-            <Head title={t('shell.nav.investments')} />
+            <Head title={t('Investments')} />
             <ComingSoon />
         </>
     );
 }
 
 InvestmentsIndex.layout = {
-    titleKey: 'shell.nav.investments',
+    titleKey: 'Investments',
 } satisfies PageLayoutProps;

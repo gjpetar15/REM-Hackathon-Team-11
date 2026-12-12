@@ -1,5 +1,5 @@
 import { Skeleton } from '@/components/ui/skeleton';
-import { useTranslation } from '@/hooks/use-translation';
+import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 type Props = {
@@ -36,7 +36,7 @@ export function LoadingSkeleton({
                 className,
             )}
         >
-            <span className="sr-only">{t('components.loading')}</span>
+            <span className="sr-only">{t('Loading…')}</span>
 
             {variant === 'card' && (
                 <div className="grid gap-3 rounded-lg border border-line bg-card p-4">

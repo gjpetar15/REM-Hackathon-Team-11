@@ -1,6 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { ComingSoon } from '@/components/shell/coming-soon';
-import { useTranslation } from '@/hooks/use-translation';
+import { useTranslation } from '@/lib/i18n';
 import type { PageLayoutProps } from '@/types';
 
 // Route stub (task 06): approve or decline sign-ups (task 14).
@@ -10,12 +10,12 @@ export default function AdminAccessRequestsIndex() {
 
     return (
         <>
-            <Head title={t('shell.admin.accessRequests')} />
+            <Head title={t('Access requests')} />
             <ComingSoon />
         </>
     );
 }
 
 AdminAccessRequestsIndex.layout = {
-    titleKey: 'shell.admin.accessRequests',
+    titleKey: 'Access requests',
 } satisfies PageLayoutProps;

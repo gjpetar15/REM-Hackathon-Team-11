@@ -1,6 +1,6 @@
 import { AlertTriangle, RotateCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useTranslation } from '@/hooks/use-translation';
+import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 type Props = {
@@ -27,10 +27,13 @@ export function ErrorState({ title, description, onRetry, className }: Props) {
         >
             <AlertTriangle aria-hidden className="size-6 text-danger-600" />
             <h2 className="text-base font-semibold text-navy-900">
-                {title ?? t('components.error.title')}
+                {title ?? t('Something went wrong')}
             </h2>
             <p className="max-w-md text-sm text-ink-700">
-                {description ?? t('components.error.description')}
+                {description ??
+                    t(
+                        'The data could not be loaded. Please try again in a moment.',
+                    )}
             </p>
             {onRetry && (
                 <Button
@@ -39,7 +42,7 @@ export function ErrorState({ title, description, onRetry, className }: Props) {
                     className="mt-2 min-h-11"
                 >
                     <RotateCw aria-hidden />
-                    {t('components.error.retry')}
+                    {t('Try again')}
                 </Button>
             )}
         </div>

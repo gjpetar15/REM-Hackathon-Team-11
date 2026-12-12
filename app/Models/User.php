@@ -117,8 +117,8 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     }
 
     /**
-     * Emails and notifications go out in the investor's own language,
-     * also when they are sent from a queue or by an admin (task 06).
+     * Emails (verification, password reset, notifications) go out in the
+     * user's own language, even when they are queued.
      */
     public function preferredLocale(): string
     {

@@ -10,11 +10,18 @@ import {
     InputOTPSlot,
 } from '@/components/ui/input-otp';
 import { OTP_MAX_LENGTH } from '@/hooks/use-two-factor-auth';
+import {
+    authInputClass,
+    authLinkClass,
+    authPrimaryButtonClass,
+} from '@/components/auth/styles';
+import { useTranslation } from '@/lib/i18n';
 import { store } from '@/routes/two-factor/login';
 
 export default function TwoFactorChallenge() {
     const [showRecoveryInput, setShowRecoveryInput] = useState<boolean>(false);
     const [code, setCode] = useState<string>('');
+    const { t } = useTranslation();
 
     const authConfigContent = useMemo<{
         title: string;
@@ -23,20 +30,20 @@ export default function TwoFactorChallenge() {
     }>(() => {
         if (showRecoveryInput) {
             return {
-                title: 'Recovery code',
-                description:
-                    'Please confirm access to your account by entering one of your emergency recovery codes.',
-                toggleText: 'login using an authentication code',
+                title: t('Recovery code'),
+                description: t(
+                    'Confirm access to your account with one of your recovery codes.',
+                ),
+                toggleText: t('Use an authentication code instead'),
             };
         }
 
         return {
-            title: 'Authentication code',
-            description:
-                'Enter the authentication code provided by your authenticator application.',
-            toggleText: 'login using a recovery code',
+            title: t('Authentication code'),
+            description: t('Enter the code from your authenticator app.'),
+            toggleText: t('Use a recovery code instead'),
         };
-    }, [showRecoveryInput]);
+    }, [showRecoveryInput, t]);
 
     setLayoutProps({
         title: authConfigContent.title,
@@ -51,7 +58,7 @@ export default function TwoFactorChallenge() {
 
     return (
         <>
-            <Head title="Two-factor authentication" />
+            <Head title={t('Two-factor authentication')} />
 
             <div className="space-y-6">
                 <Form
@@ -67,7 +74,8 @@ export default function TwoFactorChallenge() {
                                     <Input
                                         name="recovery_code"
                                         type="text"
-                                        placeholder="Enter recovery code"
+                                        placeholder={t('Enter recovery code')}
+                                        className={authInputClass}
                                         autoFocus={showRecoveryInput}
                                         required
                                     />
@@ -106,17 +114,16 @@ export default function TwoFactorChallenge() {
 
                             <Button
                                 type="submit"
-                                className="w-full"
+                                className={authPrimaryButtonClass}
                                 disabled={processing}
                             >
-                                Continue
+                                {t('Continue')}
                             </Button>
 
-                            <div className="text-center text-sm text-muted-foreground">
-                                <span>or you can </span>
+                            <div className="text-center text-sm">
                                 <button
                                     type="button"
-                                    className="cursor-pointer text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
+                                    className={`cursor-pointer ${authLinkClass}`}
                                     onClick={() =>
                                         toggleRecoveryMode(clearErrors)
                                     }

@@ -1,4 +1,4 @@
-import { useTranslation } from '@/hooks/use-translation';
+import { useTranslation } from '@/lib/i18n';
 import type { PageLayoutProps } from '@/types';
 
 type Props = Pick<PageLayoutProps, 'title' | 'titleKey'> & {

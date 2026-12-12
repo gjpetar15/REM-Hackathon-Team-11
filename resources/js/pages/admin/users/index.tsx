@@ -1,6 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { ComingSoon } from '@/components/shell/coming-soon';
-import { useTranslation } from '@/hooks/use-translation';
+import { useTranslation } from '@/lib/i18n';
 import type { PageLayoutProps } from '@/types';
 
 // Route stub (task 06): users and investment plans (task 14).
@@ -10,12 +10,12 @@ export default function AdminUsersIndex() {
 
     return (
         <>
-            <Head title={t('shell.admin.users')} />
+            <Head title={t('Users & plans')} />
             <ComingSoon />
         </>
     );
 }
 
 AdminUsersIndex.layout = {
-    titleKey: 'shell.admin.users',
+    titleKey: 'Users & plans',
 } satisfies PageLayoutProps;

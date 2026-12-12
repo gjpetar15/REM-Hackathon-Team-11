@@ -1,4 +1,4 @@
-import type { Locale } from '@/i18n';
+import type { Locale } from '@/lib/i18n';
 import type { Auth } from '@/types/auth';
 import type { AdminNav, PageLayoutProps } from '@/types/ui';
 
@@ -13,8 +13,9 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             auth: Auth;
-            sidebarOpen: boolean;
             locale: Locale;
+            translations: Record<string, string>;
+            sidebarOpen: boolean;
             demoMode: boolean;
             adminNav: AdminNav | null;
             [key: string]: unknown;

@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import type { TranslationKey } from '@/i18n';
 import type { BreadcrumbItem } from '@/types/navigation';
 
 export type AppLayoutProps = {
@@ -24,11 +23,11 @@ export type AuthLayoutProps = {
 /**
  * Props a page passes to the investor / admin layout (task 06):
  *
- *   Investments.layout = { titleKey: 'shell.nav.investments' } satisfies PageLayoutProps;
+ *   Investments.layout = { titleKey: 'Investments' } satisfies PageLayoutProps;
  */
 export type PageLayoutProps = {
-    /** Translation key of the page title shown by the layout. */
-    titleKey?: TranslationKey;
+    /** Page title as English source text; the layout translates it with t(). */
+    titleKey?: string;
     /** An already translated title (e.g. a project name); wins over titleKey. */
     title?: string;
     /** Subtitle, used by the auth layout. */

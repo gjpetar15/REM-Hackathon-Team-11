@@ -14,7 +14,6 @@ import {
     Wallet,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import type { TranslationKey } from '@/i18n';
 import { toUrl } from '@/lib/utils';
 import { dashboard } from '@/routes';
 import { index as adminAccessRequests } from '@/routes/admin/access-requests';
@@ -30,7 +29,8 @@ import { index as projects } from '@/routes/projects';
 
 export type ShellNavItem = {
     key: string;
-    labelKey: TranslationKey;
+    /** English source text, translated with t() (Macedonian in lang/mk.json). */
+    labelKey: string;
     href: NonNullable<InertiaLinkProps['href']>;
     icon: LucideIcon;
     /** Other URL prefixes that mark this item active (e.g. /settings for Profile). */
@@ -43,32 +43,32 @@ export type ShellNavItem = {
 export const investorNavItems: ShellNavItem[] = [
     {
         key: 'home',
-        labelKey: 'shell.nav.home',
+        labelKey: 'Home',
         href: dashboard(),
         icon: Home,
         exact: true,
     },
     {
         key: 'investments',
-        labelKey: 'shell.nav.investments',
+        labelKey: 'Investments',
         href: investments(),
         icon: Wallet,
     },
     {
         key: 'projects',
-        labelKey: 'shell.nav.projects',
+        labelKey: 'Projects',
         href: projects(),
         icon: Building2,
     },
     {
         key: 'analytics',
-        labelKey: 'shell.nav.analytics',
+        labelKey: 'Analytics',
         href: analytics(),
         icon: BarChart3,
     },
     {
         key: 'profile',
-        labelKey: 'shell.nav.profile',
+        labelKey: 'Profile',
         href: profile(),
         icon: User,
         alsoActiveOn: ['/settings'],
@@ -79,37 +79,37 @@ export const investorNavItems: ShellNavItem[] = [
 export const adminNavItems: ShellNavItem[] = [
     {
         key: 'accessRequests',
-        labelKey: 'shell.admin.accessRequests',
+        labelKey: 'Access requests',
         href: adminAccessRequests(),
         icon: UserCheck,
     },
     {
         key: 'users',
-        labelKey: 'shell.admin.users',
+        labelKey: 'Users & plans',
         href: adminUsers(),
         icon: Users,
     },
     {
         key: 'categories',
-        labelKey: 'shell.admin.categories',
+        labelKey: 'Categories',
         href: adminCategories(),
         icon: Tags,
     },
     {
         key: 'projects',
-        labelKey: 'shell.admin.projects',
+        labelKey: 'Projects',
         href: adminProjects(),
         icon: FolderKanban,
     },
     {
         key: 'updates',
-        labelKey: 'shell.admin.updates',
+        labelKey: 'Updates',
         href: adminUpdates(),
         icon: Megaphone,
     },
     {
         key: 'auditLog',
-        labelKey: 'shell.admin.auditLog',
+        labelKey: 'Audit log',
         href: adminAuditLog(),
         icon: History,
     },

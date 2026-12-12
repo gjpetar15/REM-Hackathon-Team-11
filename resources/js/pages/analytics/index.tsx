@@ -1,6 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { ComingSoon } from '@/components/shell/coming-soon';
-import { useTranslation } from '@/hooks/use-translation';
+import { useTranslation } from '@/lib/i18n';
 import type { PageLayoutProps } from '@/types';
 
 // Route stub (task 06): portfolio analytics and charts.
@@ -10,12 +10,12 @@ export default function AnalyticsIndex() {
 
     return (
         <>
-            <Head title={t('shell.nav.analytics')} />
+            <Head title={t('Analytics')} />
             <ComingSoon />
         </>
     );
 }
 
 AnalyticsIndex.layout = {
-    titleKey: 'shell.nav.analytics',
+    titleKey: 'Analytics',
 } satisfies PageLayoutProps;

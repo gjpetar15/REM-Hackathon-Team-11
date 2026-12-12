@@ -3,10 +3,10 @@ import type { InertiaLinkProps } from '@inertiajs/react';
 import { Bell } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { DemoBadge } from '@/components/shell/demo-badge';
-import { LanguageSwitch } from '@/components/shell/language-switch';
+import LanguageSwitch from '@/components/language-switch';
 import { RemLogo } from '@/components/shell/rem-logo';
 import { useInitials } from '@/hooks/use-initials';
-import { useTranslation } from '@/hooks/use-translation';
+import { useTranslation } from '@/lib/i18n';
 import { show as profile } from '@/routes/profile';
 
 type Props = {
@@ -51,18 +51,16 @@ export function ShellHeader({ subtitle, homeHref, leading }: Props) {
                 </div>
 
                 <div className="ml-auto flex items-center gap-1 sm:gap-2">
-                    <LanguageSwitch />
+                    <LanguageSwitch tone="light" />
 
                     <button
                         type="button"
                         aria-disabled="true"
-                        title={t('shell.notificationsSoon')}
+                        title={t('Notifications are coming soon')}
                         className={iconButton}
                     >
                         <Bell aria-hidden className="size-5" />
-                        <span className="sr-only">
-                            {t('shell.notifications')}
-                        </span>
+                        <span className="sr-only">{t('Notifications')}</span>
                     </button>
 
                     {auth.user && (
@@ -77,7 +75,7 @@ export function ShellHeader({ subtitle, homeHref, leading }: Props) {
                                 {getInitials(auth.user.name)}
                             </span>
                             <span className="sr-only">
-                                {t('shell.openProfile')}
+                                {t('Open your profile')}
                             </span>
                         </Link>
                     )}

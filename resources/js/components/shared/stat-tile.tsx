@@ -24,7 +24,7 @@ type Props = {
  * One key figure: capital, return, number of projects...
  *
  *   <StatTile
- *       label={t('home.totalCapital')}
+ *       label={t('Total capital')}
  *       value={formatEUR(plan.total_capital_eur)}
  *       figureType="actual"
  *   />

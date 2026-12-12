@@ -1,7 +1,7 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { ChevronRight } from 'lucide-react';
 import { adminNavItems } from '@/components/shell/navigation';
-import { useTranslation } from '@/hooks/use-translation';
+import { useTranslation } from '@/lib/i18n';
 import type { PageLayoutProps } from '@/types';
 
 // Entry point of the admin area, protected by the "admin" middleware (task 03).
@@ -13,7 +13,7 @@ export default function AdminIndex() {
 
     return (
         <>
-            <Head title={t('shell.admin.title')} />
+            <Head title={t('Admin panel')} />
 
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {adminNavItems.map((item) => {
@@ -37,7 +37,7 @@ export default function AdminIndex() {
                                     </span>
                                     {pending > 0 && (
                                         <span className="text-xs font-medium text-champagne-700">
-                                            {t('shell.admin.pendingCount', {
+                                            {t(':count pending', {
                                                 count: pending,
                                             })}
                                         </span>
@@ -57,5 +57,5 @@ export default function AdminIndex() {
 }
 
 AdminIndex.layout = {
-    titleKey: 'shell.admin.overview',
+    titleKey: 'Overview',
 } satisfies PageLayoutProps;

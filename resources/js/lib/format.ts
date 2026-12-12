@@ -22,7 +22,7 @@
  * The space in "200.000 €" is a no-break space (U+00A0), so the amount
  * never wraps away from its currency sign.
  */
-import type { Locale } from '@/i18n';
+import type { Locale } from '@/lib/i18n';
 
 export const EMPTY_VALUE = '—';
 

@@ -1,6 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { ComingSoon } from '@/components/shell/coming-soon';
-import { useTranslation } from '@/hooks/use-translation';
+import { useTranslation } from '@/lib/i18n';
 import type { PageLayoutProps } from '@/types';
 
 // Route stub (task 06): who changed what (audit_logs).
@@ -10,12 +10,12 @@ export default function AdminAuditLogIndex() {
 
     return (
         <>
-            <Head title={t('shell.admin.auditLog')} />
+            <Head title={t('Audit log')} />
             <ComingSoon />
         </>
     );
 }
 
 AdminAuditLogIndex.layout = {
-    titleKey: 'shell.admin.auditLog',
+    titleKey: 'Audit log',
 } satisfies PageLayoutProps;

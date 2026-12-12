@@ -10,9 +10,9 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { BrainsterCredit } from '@/components/shell/brainster-credit';
-import { LanguageSwitch } from '@/components/shell/language-switch';
+import LanguageSwitch from '@/components/language-switch';
 import { useInitials } from '@/hooks/use-initials';
-import { useTranslation } from '@/hooks/use-translation';
+import { useTranslation } from '@/lib/i18n';
 import { logout } from '@/routes';
 import { index as adminIndex } from '@/routes/admin';
 import { edit as editProfile } from '@/routes/profile';
@@ -58,7 +58,7 @@ export default function ProfileShow() {
 
     return (
         <>
-            <Head title={t('shell.nav.profile')} />
+            <Head title={t('Profile')} />
 
             <div className="grid max-w-2xl gap-6">
                 <section className="flex items-center gap-4 rounded-lg border border-line bg-card p-4">
@@ -82,17 +82,19 @@ export default function ProfileShow() {
                     <div className="flex min-h-16 flex-wrap items-center gap-3 px-4 py-3">
                         <Row
                             icon={Languages}
-                            title={t('shell.language')}
-                            hint={t('profile.languageHint')}
+                            title={t('Language')}
+                            hint={t(
+                                'Language of the portal and of the emails we send you',
+                            )}
                         />
-                        <LanguageSwitch className="ml-auto" />
+                        <LanguageSwitch tone="light" className="ml-auto" />
                     </div>
 
                     <Link href={editProfile()} className={rowClass}>
                         <Row
                             icon={UserCog}
-                            title={t('profile.accountSettings')}
-                            hint={t('profile.accountSettingsHint')}
+                            title={t('Account settings')}
+                            hint={t('Name, email and visibility')}
                         >
                             <ChevronRight
                                 aria-hidden
@@ -104,8 +106,8 @@ export default function ProfileShow() {
                     <Link href={editSecurity()} className={rowClass}>
                         <Row
                             icon={KeyRound}
-                            title={t('profile.security')}
-                            hint={t('profile.securityHint')}
+                            title={t('Security')}
+                            hint={t('Password and two-factor authentication')}
                         >
                             <ChevronRight
                                 aria-hidden
@@ -118,8 +120,8 @@ export default function ProfileShow() {
                         <Link href={adminIndex()} className={rowClass}>
                             <Row
                                 icon={ShieldCheck}
-                                title={t('shell.admin.open')}
-                                hint={t('profile.adminHint')}
+                                title={t('Admin panel')}
+                                hint={t('Access requests, users and content')}
                             >
                                 <ChevronRight
                                     aria-hidden
@@ -140,7 +142,7 @@ export default function ProfileShow() {
                             <LogOut aria-hidden className="size-5" />
                         </span>
                         <span className="font-medium text-danger-600">
-                            {t('shell.logOut')}
+                            {t('Log out')}
                         </span>
                     </Link>
                 </section>
@@ -152,5 +154,5 @@ export default function ProfileShow() {
 }
 
 ProfileShow.layout = {
-    titleKey: 'shell.nav.profile',
+    titleKey: 'Profile',
 } satisfies PageLayoutProps;

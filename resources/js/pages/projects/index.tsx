@@ -1,6 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { ComingSoon } from '@/components/shell/coming-soon';
-import { useTranslation } from '@/hooks/use-translation';
+import { useTranslation } from '@/lib/i18n';
 import type { PageLayoutProps } from '@/types';
 
 // Route stub (task 06): published REM projects.
@@ -10,12 +10,12 @@ export default function ProjectsIndex() {
 
     return (
         <>
-            <Head title={t('shell.nav.projects')} />
+            <Head title={t('Projects')} />
             <ComingSoon />
         </>
     );
 }
 
 ProjectsIndex.layout = {
-    titleKey: 'shell.nav.projects',
+    titleKey: 'Projects',
 } satisfies PageLayoutProps;

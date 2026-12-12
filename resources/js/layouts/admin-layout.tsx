@@ -15,7 +15,7 @@ import {
     SheetTitle,
     SheetTrigger,
 } from '@/components/ui/sheet';
-import { useTranslation } from '@/hooks/use-translation';
+import { useTranslation } from '@/lib/i18n';
 import { dashboard } from '@/routes';
 import { index as adminIndex } from '@/routes/admin';
 import type { PageLayoutProps } from '@/types';
@@ -38,13 +38,13 @@ function AdminSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             >
                 <RemLogo tone="light" />
                 <span className="text-xs font-medium tracking-wide text-champagne-300 uppercase">
-                    {t('shell.admin.title')}
+                    {t('Admin panel')}
                 </span>
             </Link>
 
             <SidebarNav
                 items={adminNavItems}
-                label={t('shell.admin.label')}
+                label={t('Admin navigation')}
                 badges={{ accessRequests: adminNav?.pendingAccessRequests }}
                 onNavigate={onNavigate}
             />
@@ -56,7 +56,7 @@ function AdminSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                     className="flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium text-navy-100 transition-colors hover:bg-navy-800 hover:text-ivory-50 focus-visible:ring-2 focus-visible:ring-champagne-500 focus-visible:outline-none"
                 >
                     <ArrowLeft aria-hidden className="size-4" />
-                    {t('shell.admin.backToPortal')}
+                    {t('Back to the portal')}
                 </Link>
             </div>
         </div>
@@ -81,7 +81,7 @@ export default function AdminLayout({ children, title, titleKey }: Props) {
 
             <div className="flex min-w-0 flex-1 flex-col">
                 <ShellHeader
-                    subtitle={t('shell.admin.title')}
+                    subtitle={t('Admin panel')}
                     homeHref={adminIndex()}
                     leading={
                         <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
@@ -92,7 +92,7 @@ export default function AdminLayout({ children, title, titleKey }: Props) {
                                 >
                                     <Menu aria-hidden className="size-5" />
                                     <span className="sr-only">
-                                        {t('shell.openMenu')}
+                                        {t('Open menu')}
                                     </span>
                                 </button>
                             </SheetTrigger>
@@ -101,10 +101,10 @@ export default function AdminLayout({ children, title, titleKey }: Props) {
                                 className="w-72 border-navy-700 bg-navy-900 p-0 text-navy-100"
                             >
                                 <SheetTitle className="sr-only">
-                                    {t('shell.admin.title')}
+                                    {t('Admin panel')}
                                 </SheetTitle>
                                 <SheetDescription className="sr-only">
-                                    {t('shell.admin.label')}
+                                    {t('Admin navigation')}
                                 </SheetDescription>
                                 <AdminSidebarContent
                                     onNavigate={() => setMenuOpen(false)}

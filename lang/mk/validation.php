@@ -2,17 +2,18 @@
 
 /*
 |--------------------------------------------------------------------------
-| Validation messages: Macedonian (task 06)
+| Validation Language Lines (Macedonian)
 |--------------------------------------------------------------------------
 |
-| The rules the portal uses. A rule missing here falls back to Laravel's
-| English message (APP_FALLBACK_LOCALE=en), so add it when you start using it.
+| The rules the portal uses today. Any rule missing here falls back to the
+| English line in lang/en/validation.php; add its translation when you
+| start using a new rule.
 |
 */
 
 return [
 
-    'accepted' => 'Полето :attribute мора да биде прифатено.',
+    'accepted' => 'Мора да го прифатите полето :attribute.',
     'after' => 'Полето :attribute мора да биде датум по :date.',
     'after_or_equal' => 'Полето :attribute мора да биде датум по или еднаков на :date.',
     'array' => 'Полето :attribute мора да биде листа.',
@@ -20,7 +21,7 @@ return [
     'before_or_equal' => 'Полето :attribute мора да биде датум пред или еднаков на :date.',
     'between' => [
         'array' => 'Полето :attribute мора да има помеѓу :min и :max ставки.',
-        'file' => 'Полето :attribute мора да биде помеѓу :min и :max килобајти.',
+        'file' => 'Датотеката :attribute мора да биде помеѓу :min и :max килобајти.',
         'numeric' => 'Полето :attribute мора да биде помеѓу :min и :max.',
         'string' => 'Полето :attribute мора да има помеѓу :min и :max знаци.',
     ],
@@ -34,7 +35,7 @@ return [
     'digits' => 'Полето :attribute мора да има :digits цифри.',
     'digits_between' => 'Полето :attribute мора да има помеѓу :min и :max цифри.',
     'distinct' => 'Полето :attribute има вредност што се повторува.',
-    'email' => 'Полето :attribute мора да биде валидна адреса на е-пошта.',
+    'email' => 'Полето :attribute мора да биде валидна е-пошта.',
     'enum' => 'Избраната вредност за :attribute не е валидна.',
     'exists' => 'Избраната вредност за :attribute не е валидна.',
     'extensions' => 'Полето :attribute мора да има една од следниве екстензии: :values.',
@@ -70,16 +71,16 @@ return [
         'string' => 'Полето :attribute мора да има најмногу :value знаци.',
     ],
     'max' => [
-        'array' => 'Полето :attribute не смее да има повеќе од :max ставки.',
-        'file' => 'Полето :attribute не смее да биде поголемо од :max килобајти.',
+        'array' => 'Полето :attribute може да има најмногу :max ставки.',
+        'file' => 'Датотеката :attribute не смее да биде поголема од :max килобајти.',
         'numeric' => 'Полето :attribute не смее да биде поголемо од :max.',
-        'string' => 'Полето :attribute не смее да има повеќе од :max знаци.',
+        'string' => 'Полето :attribute може да има најмногу :max знаци.',
     ],
     'mimes' => 'Полето :attribute мора да биде датотека од тип: :values.',
     'mimetypes' => 'Полето :attribute мора да биде датотека од тип: :values.',
     'min' => [
         'array' => 'Полето :attribute мора да има најмалку :min ставки.',
-        'file' => 'Полето :attribute мора да биде најмалку :min килобајти.',
+        'file' => 'Датотеката :attribute мора да биде најмалку :min килобајти.',
         'numeric' => 'Полето :attribute мора да биде најмалку :min.',
         'string' => 'Полето :attribute мора да има најмалку :min знаци.',
     ],
@@ -89,13 +90,13 @@ return [
     'password' => [
         'letters' => 'Полето :attribute мора да содржи најмалку една буква.',
         'mixed' => 'Полето :attribute мора да содржи најмалку една голема и една мала буква.',
-        'numbers' => 'Полето :attribute мора да содржи најмалку една цифра.',
+        'numbers' => 'Полето :attribute мора да содржи најмалку една бројка.',
         'symbols' => 'Полето :attribute мора да содржи најмалку еден симбол.',
-        'uncompromised' => 'Оваа :attribute се појавила при протекување на податоци. Изберете друга :attribute.',
+        'uncompromised' => 'Оваа лозинка се појавила при протекување податоци. Изберете друга лозинка.',
     ],
     'present' => 'Полето :attribute мора да постои.',
     'prohibited' => 'Полето :attribute не е дозволено.',
-    'regex' => 'Форматот на :attribute не е валиден.',
+    'regex' => 'Форматот на полето :attribute не е валиден.',
     'required' => 'Полето :attribute е задолжително.',
     'required_if' => 'Полето :attribute е задолжително кога :other е :value.',
     'required_unless' => 'Полето :attribute е задолжително освен ако :other е во :values.',
@@ -111,31 +112,30 @@ return [
         'string' => 'Полето :attribute мора да има :size знаци.',
     ],
     'string' => 'Полето :attribute мора да биде текст.',
-    'unique' => 'Вредноста за :attribute е веќе зафатена.',
+    'unique' => 'Вредноста за :attribute веќе се користи.',
     'uploaded' => 'Полето :attribute не успеа да се прикачи.',
     'url' => 'Полето :attribute мора да биде валиден URL.',
     'uuid' => 'Полето :attribute мора да биде валиден UUID.',
 
-    /*
-    |--------------------------------------------------------------------------
-    | Custom messages and attribute names
-    |--------------------------------------------------------------------------
-    */
-
-    'custom' => [],
+    'custom' => [
+        'privacy' => [
+            'accepted' => 'Мора да се согласите со политиката за приватност.',
+        ],
+    ],
 
     'attributes' => [
         'name' => 'име и презиме',
         'email' => 'е-пошта',
         'password' => 'лозинка',
+        'phone' => 'телефон',
+        'privacy' => 'политика за приватност',
+        'code' => 'код',
+        'recovery_code' => 'код за обнова',
+        'locale' => 'јазик',
+        'total_capital_eur' => 'вкупен капитал',
+        'allocations' => 'распределба',
         'password_confirmation' => 'потврда на лозинка',
         'current_password' => 'моментална лозинка',
-        'phone' => 'телефон',
-        'locale' => 'јазик',
-        'code' => 'код',
-        'recovery_code' => 'код за обновување',
-        'total_capital_eur' => 'капитал',
-        'allocations' => 'распределба',
     ],
 
 ];

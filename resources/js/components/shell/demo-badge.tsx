@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/react';
-import { useTranslation } from '@/hooks/use-translation';
+import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 /**
@@ -16,7 +16,9 @@ export function DemoBadge({ className }: { className?: string }) {
 
     return (
         <span
-            title={t('shell.demoBadgeHint')}
+            title={t(
+                'All figures in the portal are simulated until real REM data is loaded.',
+            )}
             className={cn(
                 'inline-flex items-center gap-1.5 rounded-full border border-warning-600 bg-warning-100 px-2.5 py-1 text-[0.6875rem] leading-none font-semibold tracking-wide whitespace-nowrap text-warning-600',
                 className,
@@ -26,7 +28,7 @@ export function DemoBadge({ className }: { className?: string }) {
                 aria-hidden
                 className="size-1.5 rounded-full bg-warning-600"
             />
-            {t('shell.demoBadge')}
+            {t('DEMO · Simulated data')}
         </span>
     );
 }

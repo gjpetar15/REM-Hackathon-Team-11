@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Enums\AccountStatus;
 use App\Models\User;
+use App\Support\Translations;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -56,9 +57,11 @@ class HandleInertiaRequests extends Middleware
                     'updated_at',
                 ]),
             ],
-            'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
-            // Task 06: UI language (set by SetLocale) and the "DEMO · Simulated data" badge.
+            // UI language (SetLocale) and its strings for useTranslation() in React.
             'locale' => app()->getLocale(),
+            'translations' => fn (): array => Translations::for(app()->getLocale()),
+            'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            // Task 06: the "DEMO · Simulated data" badge.
             'demoMode' => (bool) config('app.demo_mode'),
             // Badge counts for the admin sidebar, only on admin pages.
             'adminNav' => fn () => $request->routeIs('admin.*') && $request->user()?->isAdmin()

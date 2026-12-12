@@ -1,6 +1,6 @@
 import { Info } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { useTranslation } from '@/hooks/use-translation';
+import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 type Props = {
@@ -28,7 +28,12 @@ export function Disclaimer({ children, className }: Props) {
             )}
         >
             <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-            <span>{children ?? t('components.disclaimer')}</span>
+            <span>
+                {children ??
+                    t(
+                        'Historical returns are not a guarantee of future results.',
+                    )}
+            </span>
         </p>
     );
 }

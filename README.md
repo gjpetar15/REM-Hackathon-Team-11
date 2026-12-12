@@ -51,6 +51,15 @@ composer dev                  # app on http://localhost:8000
 | `npm run types:check` | TypeScript type check                                    |
 | `composer ci:check`   | Everything CI runs: run it before opening a pull request |
 
+## Translations (MK + EN)
+
+Macedonian is the default language; the МК | EN switch saves the choice per session and per user.
+
+- **Frontend:** `const { t } = useTranslation();` then `t('Sign in')`, using the English text as the key (`resources/js/lib/i18n.ts`).
+- **Backend:** `__('Sign in')`, as usual in Laravel.
+- **Every new string** goes into `lang/mk.json` with its Macedonian translation. English needs nothing. `TranslationsTest` fails and lists any string that is missing.
+- Validation and auth messages live in `lang/mk/*.php`.
+
 ## Working on the shared Supabase database
 
 - The whole team shares **one** database. **Never run `php artisan migrate:fresh` or `db:wipe` against it.** Only the owner of the seed task (task 04) resets it, and announces it first.
@@ -62,8 +71,8 @@ composer dev                  # app on http://localhost:8000
 ## Building a page in the app shell
 
 - **Routes:** every navigation destination already has a route and a stub page (`routes/web.php`, `routes/admin.php`). Replace the `Route::inertia(...)` line with your controller and **keep the route name**, so the navigation keeps working.
-- **Layout:** pages under `pages/admin/` get the admin layout, every other signed-in page gets the investor layout. Set the page title with `MyPage.layout = { titleKey: 'shell.nav.projects' } satisfies PageLayoutProps;`.
-- **Text:** no hard-coded UI strings. Add your feature's file to `resources/js/i18n/mk/` (the source language) and `resources/js/i18n/en/`, register both in `resources/js/i18n/index.ts`, then use `const { t } = useTranslation()`. Server messages (validation, emails) go in `lang/mk/` and `lang/mk.json`.
+- **Layout:** pages under `pages/admin/` get the admin layout, every other signed-in page gets the investor layout. Set the page title with `MyPage.layout = { titleKey: 'Projects' } satisfies PageLayoutProps;` (English text, translated by the layout).
+- **Text:** no hard-coded UI strings: `t('English text')` with the Macedonian in `lang/mk.json`, as described above.
 - **Bilingual DB content:** `$model->localized('name')` reads `name_en` or `name_mk` for the current language, falling back to Macedonian.
 - **Numbers and dates:** `const { formatEUR, formatPercent, formatDate } = useFormat()`. Never format money by hand.
 - **Shared components:** `FigureLabel`, `Disclaimer`, `StatTile`, `ProgressBar`, `EmptyState`, `LoadingSkeleton` and `ErrorState` live in `resources/js/components/shared/`. Open **/styleguide** (signed in, not in production) to see each one with the code to copy.

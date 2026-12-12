@@ -1,6 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { ComingSoon } from '@/components/shell/coming-soon';
-import { useTranslation } from '@/hooks/use-translation';
+import { useTranslation } from '@/lib/i18n';
 import type { PageLayoutProps } from '@/types';
 
 // Route stub (task 06): manage projects (task 15).
@@ -10,12 +10,12 @@ export default function AdminProjectsIndex() {
 
     return (
         <>
-            <Head title={t('shell.admin.projects')} />
+            <Head title={t('Projects')} />
             <ComingSoon />
         </>
     );
 }
 
 AdminProjectsIndex.layout = {
-    titleKey: 'shell.admin.projects',
+    titleKey: 'Projects',
 } satisfies PageLayoutProps;

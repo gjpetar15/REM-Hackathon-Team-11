@@ -2,7 +2,7 @@ import { Link } from '@inertiajs/react';
 import { isNavItemActive } from '@/components/shell/navigation';
 import type { ShellNavItem } from '@/components/shell/navigation';
 import { useCurrentUrl } from '@/hooks/use-current-url';
-import { useTranslation } from '@/hooks/use-translation';
+import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 type Props = {

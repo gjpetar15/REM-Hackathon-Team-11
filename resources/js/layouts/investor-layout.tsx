@@ -8,7 +8,7 @@ import { RemLogo } from '@/components/shell/rem-logo';
 import { ShellHeader } from '@/components/shell/shell-header';
 import { SidebarNav } from '@/components/shell/sidebar-nav';
 import { MAIN_CONTENT_ID, SkipLink } from '@/components/shell/skip-link';
-import { useTranslation } from '@/hooks/use-translation';
+import { useTranslation } from '@/lib/i18n';
 import { dashboard } from '@/routes';
 import { index as adminIndex } from '@/routes/admin';
 import type { PageLayoutProps } from '@/types';
@@ -21,7 +21,7 @@ type Props = PageLayoutProps & {
  * Investor portal layout (task 06): navy sidebar from 768px, persistent
  * bottom navigation below it. Pages set their title through layout props:
  *
- *   Investments.layout = { titleKey: 'shell.nav.investments' } satisfies PageLayoutProps;
+ *   Investments.layout = { titleKey: 'Investments' } satisfies PageLayoutProps;
  */
 export default function InvestorLayout({ children, title, titleKey }: Props) {
     const { auth } = usePage().props;
@@ -44,7 +44,7 @@ export default function InvestorLayout({ children, title, titleKey }: Props) {
 
                 <SidebarNav
                     items={investorNavItems}
-                    label={t('shell.nav.label')}
+                    label={t('Main navigation')}
                 />
 
                 {isAdmin && (
@@ -54,7 +54,7 @@ export default function InvestorLayout({ children, title, titleKey }: Props) {
                             className="flex min-h-11 items-center gap-3 rounded-md border border-navy-700 px-3 text-sm font-medium text-champagne-300 transition-colors hover:bg-navy-800 focus-visible:ring-2 focus-visible:ring-champagne-500 focus-visible:outline-none"
                         >
                             <ShieldCheck aria-hidden className="size-4" />
-                            {t('shell.admin.open')}
+                            {t('Admin panel')}
                         </Link>
                     </div>
                 )}
@@ -62,7 +62,7 @@ export default function InvestorLayout({ children, title, titleKey }: Props) {
 
             <div className="flex min-w-0 flex-1 flex-col">
                 <ShellHeader
-                    subtitle={t('shell.portalName')}
+                    subtitle={t('Private investor portal')}
                     homeHref={dashboard()}
                 />
 
@@ -74,7 +74,7 @@ export default function InvestorLayout({ children, title, titleKey }: Props) {
                     <PageHeading
                         eyebrow={
                             firstName
-                                ? t('shell.greeting', { name: firstName })
+                                ? t('Welcome, :name', { name: firstName })
                                 : undefined
                         }
                         title={title}
@@ -84,7 +84,7 @@ export default function InvestorLayout({ children, title, titleKey }: Props) {
                 </main>
             </div>
 
-            <BottomNav items={investorNavItems} label={t('shell.nav.label')} />
+            <BottomNav items={investorNavItems} label={t('Main navigation')} />
         </div>
     );
 }

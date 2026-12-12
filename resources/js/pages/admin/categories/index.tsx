@@ -1,6 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { ComingSoon } from '@/components/shell/coming-soon';
-import { useTranslation } from '@/hooks/use-translation';
+import { useTranslation } from '@/lib/i18n';
 import type { PageLayoutProps } from '@/types';
 
 // Route stub (task 06): investment categories (task 15).
@@ -10,12 +10,12 @@ export default function AdminCategoriesIndex() {
 
     return (
         <>
-            <Head title={t('shell.admin.categories')} />
+            <Head title={t('Categories')} />
             <ComingSoon />
         </>
     );
 }
 
 AdminCategoriesIndex.layout = {
-    titleKey: 'shell.admin.categories',
+    titleKey: 'Categories',
 } satisfies PageLayoutProps;

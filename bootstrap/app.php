@@ -22,7 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [
             HandleAppearance::class,
-            SetLocale::class,
+            SetLocale::class, // before HandleInertiaRequests, which shares the strings
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);

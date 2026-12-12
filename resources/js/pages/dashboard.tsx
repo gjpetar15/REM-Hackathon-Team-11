@@ -1,6 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { ComingSoon } from '@/components/shell/coming-soon';
-import { useTranslation } from '@/hooks/use-translation';
+import { useTranslation } from '@/lib/i18n';
 import type { PageLayoutProps } from '@/types';
 
 // Investor home (route "dashboard"). Route stub (task 06): the home feature
@@ -10,12 +10,12 @@ export default function Dashboard() {
 
     return (
         <>
-            <Head title={t('shell.nav.home')} />
+            <Head title={t('Home')} />
             <ComingSoon />
         </>
     );
 }
 
 Dashboard.layout = {
-    titleKey: 'shell.nav.home',
+    titleKey: 'Home',
 } satisfies PageLayoutProps;

@@ -1,15 +1,15 @@
-import { useTranslation } from '@/hooks/use-translation';
-import type { TranslationKey } from '@/i18n';
+import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 /** Matches App\Enums\FigureType on the server. */
 export type FigureType = 'actual' | 'historical' | 'target' | 'simulated';
 
-const labels: Record<FigureType, TranslationKey> = {
-    actual: 'components.figure.actual',
-    historical: 'components.figure.historical',
-    target: 'components.figure.target',
-    simulated: 'components.figure.simulated',
+/** English source text; the Macedonian is in lang/mk.json. */
+const labels: Record<FigureType, string> = {
+    actual: 'Actual',
+    historical: 'Historical',
+    target: 'Target',
+    simulated: 'Simulated',
 };
 
 const styles: Record<FigureType, string> = {

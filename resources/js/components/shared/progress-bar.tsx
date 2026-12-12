@@ -1,5 +1,5 @@
 import { useFormat } from '@/hooks/use-format';
-import { useTranslation } from '@/hooks/use-translation';
+import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 type Props = {
@@ -15,7 +15,7 @@ type Props = {
 };
 
 /**
- * <ProgressBar value={project.progress_pct} label={t('projects.progress')} />
+ * <ProgressBar value={project.progress_pct} label={t('Construction progress')} />
  */
 export function ProgressBar({
     value,
@@ -45,7 +45,7 @@ export function ProgressBar({
             )}
             <div
                 role="progressbar"
-                aria-label={label ?? t('components.progress')}
+                aria-label={label ?? t('Progress')}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={clamped}
