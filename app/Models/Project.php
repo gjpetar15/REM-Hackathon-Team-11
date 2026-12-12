@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * A REM project investors can follow. Only published projects are visible
@@ -108,6 +109,21 @@ class Project extends Model
     public function updates(): HasMany
     {
         return $this->hasMany(ProjectUpdate::class);
+    }
+
+    /**
+     * Public URL of the cover photo, on the disk the demo seeder (task 04)
+     * uploads to: Supabase Storage (s3) when configured, else "public".
+     */
+    public function coverImageUrl(): ?string
+    {
+        if ($this->cover_image_path === null || $this->cover_image_path === '') {
+            return null;
+        }
+
+        $disk = config('filesystems.default') === 's3' ? 's3' : 'public';
+
+        return Storage::disk($disk)->url($this->cover_image_path);
     }
 
     /**

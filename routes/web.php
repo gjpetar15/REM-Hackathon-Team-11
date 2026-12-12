@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountStatusController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InvestmentPlanController;
 use App\Http\Controllers\LocaleController;
@@ -27,7 +28,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 // renders a placeholder page; the feature tasks replace Route::inertia with
 // their own controller and keep the route name, so the navigation keeps working.
 Route::middleware(['auth', 'verified', 'approved'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
     // Task 08: My Investments. Always the signed-in investor's own plan.
     Route::get('investments', [InvestmentPlanController::class, 'show'])->name('investments.index');
     Route::put('investments', [InvestmentPlanController::class, 'update'])->name('investments.update');

@@ -34,12 +34,9 @@ function AdminSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             <Link
                 href={adminIndex()}
                 onClick={onNavigate}
-                className="mx-6 grid gap-1 rounded-sm focus-visible:ring-2 focus-visible:ring-champagne-500 focus-visible:outline-none"
+                className="mx-5 rounded-md focus-visible:ring-2 focus-visible:ring-champagne-500 focus-visible:outline-none"
             >
-                <RemLogo tone="light" />
-                <span className="text-xs font-medium tracking-wide text-champagne-300 uppercase">
-                    {t('Admin panel')}
-                </span>
+                <RemLogo tone="light" tagline={t('Admin panel')} />
             </Link>
 
             <SidebarNav

@@ -198,3 +198,80 @@ export function formatDate(
 
     return `${day} ${monthNames[locale][month]} ${year}`;
 }
+
+const relativeWords: Record<
+    Locale,
+    {
+        today: string;
+        yesterday: string;
+        days: (count: number) => string;
+        weeks: (count: number) => string;
+        months: (count: number) => string;
+    }
+> = {
+    mk: {
+        today: 'денес',
+        yesterday: 'вчера',
+        days: (count) => `пред ${count} дена`,
+        weeks: (count) => `пред ${count} нед.`,
+        months: (count) => `пред ${count} мес.`,
+    },
+    en: {
+        today: 'today',
+        yesterday: 'yesterday',
+        days: (count) => `${count} days ago`,
+        weeks: (count) => (count === 1 ? '1 week ago' : `${count} weeks ago`),
+        months: (count) =>
+            count === 1 ? '1 month ago' : `${count} months ago`,
+    },
+};
+
+/**
+ * How long ago something happened, in whole calendar days:
+ * "денес", "вчера", "пред 2 дена", "пред 1 нед." / "today", "2 days ago"...
+ * Older than 60 days falls back to the date itself.
+ *
+ * @param now Reference time (defaults to the current time; pass it in tests).
+ */
+export function formatRelativeDate(
+    value: Date | string | null | undefined,
+    locale: Locale,
+    now: Date = new Date(),
+): string {
+    if (value === null || value === undefined || value === '') {
+        return EMPTY_VALUE;
+    }
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return EMPTY_VALUE;
+    }
+
+    const startOfDay = (day: Date) =>
+        new Date(day.getFullYear(), day.getMonth(), day.getDate()).getTime();
+    const days = Math.round((startOfDay(now) - startOfDay(date)) / 86_400_000);
+    const words = relativeWords[locale];
+
+    if (days <= 0) {
+        return words.today;
+    }
+
+    if (days === 1) {
+        return words.yesterday;
+    }
+
+    if (days < 7) {
+        return words.days(days);
+    }
+
+    if (days < 30) {
+        return words.weeks(Math.floor(days / 7));
+    }
+
+    if (days <= 60) {
+        return words.months(Math.floor(days / 30));
+    }
+
+    return formatDate(date, locale);
+}
