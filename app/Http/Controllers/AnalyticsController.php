@@ -26,7 +26,7 @@ class AnalyticsController extends Controller
             ->get();
 
         $plan = $user->investmentPlan()->with('allocations.category')->first();
-        $allocations = $plan?->allocations->all() ?? [];
+        $allocations = array_values($plan?->allocations->all() ?? []);
 
         return Inertia::render('analytics/index', [
             'categories' => $categories->map(fn (Category $category): array => [
