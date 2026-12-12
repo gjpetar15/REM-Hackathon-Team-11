@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountStatusController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\Projects\IndexController as ProjectsIndexController;
 use Illuminate\Support\Facades\Route;
 
 // No public landing page: guests → login, admins → admin area, others → dashboard.
@@ -27,7 +28,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::middleware(['auth', 'verified', 'approved'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
     Route::inertia('investments', 'investments/index')->name('investments.index');
-    Route::inertia('projects', 'projects/index')->name('projects.index');
+    Route::get('projects', ProjectsIndexController::class)->name('projects.index');
+    Route::inertia('projects/{slug}', 'projects/show')->name('projects.show');
     Route::inertia('analytics', 'analytics/index')->name('analytics.index');
     Route::inertia('profile', 'profile/show')->name('profile.show');
 
