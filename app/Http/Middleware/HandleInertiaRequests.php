@@ -39,7 +39,20 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'auth' => [
-                'user' => $request->user(),
+                // Inertia props are readable in the page source: share an explicit
+                // allow-list, never the whole model (task 03).
+                'user' => $request->user()?->only([
+                    'id',
+                    'name',
+                    'email',
+                    'email_verified_at',
+                    'role',
+                    'account_status',
+                    'visibility',
+                    'locale',
+                    'created_at',
+                    'updated_at',
+                ]),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
