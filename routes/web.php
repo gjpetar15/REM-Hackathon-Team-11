@@ -5,8 +5,10 @@ use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InvestmentPlanController;
+use App\Http\Controllers\InvestorProfileController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Projects\IndexController as ProjectsIndexController;
+use App\Http\Controllers\Projects\ShowController as ProjectsShowController;
 use Illuminate\Support\Facades\Route;
 
 // No public landing page: guests → login, admins → admin area, others → dashboard.
@@ -35,9 +37,16 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
     Route::put('investments', [InvestmentPlanController::class, 'update'])->name('investments.update');
     Route::post('investments/submit', [InvestmentPlanController::class, 'submit'])->name('investments.submit');
     Route::get('projects', ProjectsIndexController::class)->name('projects.index');
+
     Route::inertia('projects/{slug}', 'projects/show')->name('projects.show');
     Route::get('analytics', AnalyticsController::class)->name('analytics.index');
     Route::inertia('profile', 'profile/show')->name('profile.show');
+
+    // Profile & privacy: always the signed-in investor's own profile.
+    Route::get('profile', [InvestorProfileController::class, 'show'])->name('profile.show');
+    Route::patch('profile/name', [InvestorProfileController::class, 'updateName'])->name('profile.name.update');
+    Route::patch('profile/visibility', [InvestorProfileController::class, 'updateVisibility'])->name('profile.visibility.update');
+
 
     // Living catalogue of the shared components, for developers. Not in production.
     if (! app()->isProduction()) {

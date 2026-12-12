@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Building2, Search, SlidersHorizontal } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useEffect, useState } from 'react';
@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from '@/lib/i18n';
+import { useRememberProjectsListUrl } from '@/lib/projects-list-url';
 import { cn } from '@/lib/utils';
 import { index as projectsIndex } from '@/routes/projects';
 import type { PageLayoutProps } from '@/types';
@@ -93,6 +94,8 @@ export default function ProjectsIndex({
     filters,
 }: Props) {
     const { t } = useTranslation();
+    // Task 11: "Back to projects" on a project page returns to this exact list.
+    useRememberProjectsListUrl(usePage().url);
     const [search, setSearch] = useState(filters.q);
     const [category, setCategory] = useState(filters.category);
     const [filtersExpanded, setFiltersExpanded] = useState(true);
