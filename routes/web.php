@@ -7,6 +7,7 @@ use App\Http\Controllers\InvestmentPlanController;
 use App\Http\Controllers\InvestorProfileController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Projects\IndexController as ProjectsIndexController;
+use App\Http\Controllers\Projects\ShowController as ProjectsShowController;
 use Illuminate\Support\Facades\Route;
 
 // No public landing page: guests → login, admins → admin area, others → dashboard.
@@ -35,7 +36,8 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
     Route::put('investments', [InvestmentPlanController::class, 'update'])->name('investments.update');
     Route::post('investments/submit', [InvestmentPlanController::class, 'submit'])->name('investments.submit');
     Route::get('projects', ProjectsIndexController::class)->name('projects.index');
-    Route::inertia('projects/{slug}', 'projects/show')->name('projects.show');
+    // Task 11: project detail. Unknown or unpublished slugs answer 404.
+    Route::get('projects/{slug}', ProjectsShowController::class)->name('projects.show');
     Route::inertia('analytics', 'analytics/index')->name('analytics.index');
     // Profile & privacy: always the signed-in investor's own profile.
     Route::get('profile', [InvestorProfileController::class, 'show'])->name('profile.show');

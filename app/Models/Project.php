@@ -121,9 +121,29 @@ class Project extends Model
             return null;
         }
 
+        return self::imageUrl($this->cover_image_path);
+    }
+
+    /**
+     * Public URLs of the gallery images (task 11), in their stored order.
+     *
+     * @return list<string>
+     */
+    public function galleryImageUrls(): array
+    {
+        $paths = array_filter(
+            $this->gallery_paths ?? [],
+            fn (string $path): bool => $path !== '',
+        );
+
+        return array_values(array_map(self::imageUrl(...), $paths));
+    }
+
+    private static function imageUrl(string $path): string
+    {
         $disk = config('filesystems.default') === 's3' ? 's3' : 'public';
 
-        return Storage::disk($disk)->url($this->cover_image_path);
+        return Storage::disk($disk)->url($path);
     }
 
     /**
