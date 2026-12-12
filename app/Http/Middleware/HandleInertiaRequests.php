@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\AccountStatus;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -55,6 +57,13 @@ class HandleInertiaRequests extends Middleware
                 ]),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            // Task 06: UI language (set by SetLocale) and the "DEMO · Simulated data" badge.
+            'locale' => app()->getLocale(),
+            'demoMode' => (bool) config('app.demo_mode'),
+            // Badge counts for the admin sidebar, only on admin pages.
+            'adminNav' => fn () => $request->routeIs('admin.*') && $request->user()?->isAdmin()
+                ? ['pendingAccessRequests' => User::query()->where('account_status', AccountStatus::Pending)->count()]
+                : null,
         ];
     }
 }

@@ -1,4 +1,6 @@
+import type { Locale } from '@/i18n';
 import type { Auth } from '@/types/auth';
+import type { AdminNav, PageLayoutProps } from '@/types/ui';
 
 declare module 'react' {
     interface InputHTMLAttributes<T> {
@@ -12,7 +14,11 @@ declare module '@inertiajs/core' {
             name: string;
             auth: Auth;
             sidebarOpen: boolean;
+            locale: Locale;
+            demoMode: boolean;
+            adminNav: AdminNav | null;
             [key: string]: unknown;
         };
+        layoutProps: PageLayoutProps;
     }
 }

@@ -28,6 +28,8 @@ class CreateNewUser implements CreatesNewUsers
             'name' => $input['name'],
             'email' => $input['email'],
             'password' => $input['password'],
+            // Keep the language the visitor picked before signing up (task 06).
+            'locale' => app()->getLocale(),
         ]);
     }
 }

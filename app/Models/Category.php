@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\FigureType;
 use App\Models\Concerns\Auditable;
+use App\Models\Concerns\HasLocalizedColumns;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -46,7 +47,7 @@ use Illuminate\Support\Carbon;
 class Category extends Model
 {
     /** @use HasFactory<CategoryFactory> */
-    use Auditable, HasFactory;
+    use Auditable, HasFactory, HasLocalizedColumns;
 
     /**
      * @return array<string, string>
