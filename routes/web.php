@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountStatusController;
+use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InvestmentPlanController;
@@ -36,14 +37,15 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
     Route::put('investments', [InvestmentPlanController::class, 'update'])->name('investments.update');
     Route::post('investments/submit', [InvestmentPlanController::class, 'submit'])->name('investments.submit');
     Route::get('projects', ProjectsIndexController::class)->name('projects.index');
+
     // Task 11: project detail. Unknown or unpublished slugs answer 404.
     Route::get('projects/{slug}', ProjectsShowController::class)->name('projects.show');
-    Route::inertia('analytics', 'analytics/index')->name('analytics.index');
+    Route::get('analytics', AnalyticsController::class)->name('analytics.index');
+
     // Profile & privacy: always the signed-in investor's own profile.
     Route::get('profile', [InvestorProfileController::class, 'show'])->name('profile.show');
     Route::patch('profile/name', [InvestorProfileController::class, 'updateName'])->name('profile.name.update');
     Route::patch('profile/visibility', [InvestorProfileController::class, 'updateVisibility'])->name('profile.visibility.update');
-
     // Living catalogue of the shared components, for developers. Not in production.
     if (! app()->isProduction()) {
         Route::inertia('styleguide', 'styleguide')->name('styleguide');
