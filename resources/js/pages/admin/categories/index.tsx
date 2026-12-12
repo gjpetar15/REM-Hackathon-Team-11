@@ -1,17 +1,162 @@
-import { Head } from '@inertiajs/react';
-import { ComingSoon } from '@/components/shell/coming-soon';
+import { Head, Link } from '@inertiajs/react';
+import { Plus, SquarePen } from 'lucide-react';
+import {
+    AdminPagination,
+    type AdminPaginator,
+} from '@/components/admin/pagination';
+import { Button } from '@/components/ui/button';
+import { useFormat } from '@/hooks/use-format';
 import { useTranslation } from '@/lib/i18n';
+import { create, edit } from '@/routes/admin/categories';
 import type { PageLayoutProps } from '@/types';
 
-// Route stub (task 06): investment categories (task 15).
-// Replace the body, keep the route name (admin.categories.index) so the navigation keeps working.
-export default function AdminCategoriesIndex() {
+type Category = {
+    id: number;
+    slug: string;
+    nameMk: string;
+    nameEn: string;
+    historicalReturnPct: number | null;
+    returnPeriodLabel: string | null;
+    returnFigureType: string;
+    sortOrder: number;
+    isActive: boolean;
+    projectsCount: number;
+};
+
+export default function AdminCategoriesIndex({
+    categories,
+}: {
+    categories: AdminPaginator<Category>;
+}) {
     const { t } = useTranslation();
+    const { formatPercent } = useFormat();
 
     return (
         <>
             <Head title={t('Categories')} />
-            <ComingSoon />
+            <section className="grid gap-4">
+                <div className="flex justify-end">
+                    <Button asChild>
+                        <Link href={create().url}>
+                            <Plus aria-hidden />
+                            {t('Create category')}
+                        </Link>
+                    </Button>
+                </div>
+                {categories.data.length === 0 ? (
+                    <div className="rounded-xl border border-line bg-card p-8 text-center">
+                        <h2 className="font-medium text-navy-900">
+                            {t('No categories yet')}
+                        </h2>
+                        <p className="mt-1 text-sm text-ink-500">
+                            {t(
+                                'Create a category to make it available to investors.',
+                            )}
+                        </p>
+                    </div>
+                ) : (
+                    <>
+                        <div className="overflow-x-auto rounded-xl border border-line bg-card">
+                            <table className="w-full min-w-[820px] text-left text-sm">
+                                <thead className="border-b border-line bg-ivory-50 text-xs font-semibold tracking-wide text-ink-500 uppercase">
+                                    <tr>
+                                        <th className="px-4 py-3">
+                                            {t('Category')}
+                                        </th>
+                                        <th className="px-4 py-3">
+                                            {t('Historical return')}
+                                        </th>
+                                        <th className="px-4 py-3">
+                                            {t('Figure type')}
+                                        </th>
+                                        <th className="px-4 py-3">
+                                            {t('Sort order')}
+                                        </th>
+                                        <th className="px-4 py-3">
+                                            {t('Projects')}
+                                        </th>
+                                        <th className="px-4 py-3">
+                                            {t('Status')}
+                                        </th>
+                                        <th className="px-4 py-3">
+                                            {t('Actions')}
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-line">
+                                    {categories.data.map((category) => (
+                                        <tr
+                                            key={category.id}
+                                            className="align-top"
+                                        >
+                                            <td className="px-4 py-4">
+                                                <p className="font-medium text-navy-900">
+                                                    {category.nameMk}
+                                                </p>
+                                                <p className="text-ink-500">
+                                                    {category.nameEn}
+                                                </p>
+                                                <p className="mt-1 text-xs text-ink-400">
+                                                    {category.slug}
+                                                </p>
+                                            </td>
+                                            <td className="px-4 py-4">
+                                                {category.historicalReturnPct ===
+                                                null
+                                                    ? t('Not available')
+                                                    : formatPercent(
+                                                          category.historicalReturnPct,
+                                                      )}
+                                                {category.returnPeriodLabel && (
+                                                    <p className="text-xs text-ink-500">
+                                                        {
+                                                            category.returnPeriodLabel
+                                                        }
+                                                    </p>
+                                                )}
+                                            </td>
+                                            <td className="px-4 py-4">
+                                                {t(category.returnFigureType)}
+                                            </td>
+                                            <td className="px-4 py-4">
+                                                {category.sortOrder}
+                                            </td>
+                                            <td className="px-4 py-4">
+                                                {category.projectsCount}
+                                            </td>
+                                            <td className="px-4 py-4">
+                                                {category.isActive
+                                                    ? t('Active')
+                                                    : t('Inactive')}
+                                            </td>
+                                            <td className="px-4 py-4">
+                                                <Button
+                                                    asChild
+                                                    size="sm"
+                                                    variant="outline"
+                                                >
+                                                    <Link
+                                                        href={
+                                                            edit(category.id)
+                                                                .url
+                                                        }
+                                                    >
+                                                        <SquarePen
+                                                            aria-hidden
+                                                        />
+                                                        {t('Edit')}
+                                                    </Link>
+                                                </Button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                        <AdminPagination paginator={categories} />
+                    </>
+                )}
+            </section>
         </>
     );
 }
