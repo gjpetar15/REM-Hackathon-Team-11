@@ -56,7 +56,7 @@ class NavigationRoutesTest extends TestCase
     }
 
     #[DataProvider('investorRoutes')]
-    public function test_investor_pages_are_behind_login_and_the_approval_gate(string $route): void
+    public function test_investor_pages_are_behind_login_and_the_approval_gate(string $route, string $component): void
     {
         $this->get(route($route))->assertRedirect(route('login'));
 
@@ -75,7 +75,7 @@ class NavigationRoutesTest extends TestCase
     }
 
     #[DataProvider('adminRoutes')]
-    public function test_investors_cannot_open_admin_pages(string $route): void
+    public function test_investors_cannot_open_admin_pages(string $route, string $component): void
     {
         $this->actingAs(User::factory()->create())
             ->get(route($route))
