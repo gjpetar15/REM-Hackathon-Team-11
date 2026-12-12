@@ -21,7 +21,7 @@ export function BottomNav({ items, label }: Props) {
             className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
         >
             <ul
-                className="grid gap-1 px-2 py-1.5"
+                className="grid gap-0.5 px-1 py-1.5"
                 style={{
                     gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))`,
                 }}
@@ -36,7 +36,7 @@ export function BottomNav({ items, label }: Props) {
                                 prefetch
                                 aria-current={active ? 'page' : undefined}
                                 className={cn(
-                                    'flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[0.6875rem] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                                    'flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-0.5 text-[0.65rem] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                                     active
                                         ? 'bg-ivory-200 text-navy-900'
                                         : 'text-ink-500 hover:text-navy-900',

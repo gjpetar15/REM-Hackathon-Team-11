@@ -4,6 +4,7 @@ import {
     formatEUR,
     formatNumber,
     formatPercent,
+    formatRelativeDate,
 } from '@/lib/format';
 import { useTranslation } from '@/lib/i18n';
 import type {
@@ -38,6 +39,8 @@ export function useFormat() {
                 value: Date | string | null | undefined,
                 style?: DateStyle,
             ) => formatDate(value, locale, style),
+            formatRelativeDate: (value: Date | string | null | undefined) =>
+                formatRelativeDate(value, locale),
         }),
         [locale],
     );
