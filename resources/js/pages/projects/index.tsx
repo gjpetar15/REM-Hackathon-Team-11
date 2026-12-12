@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { Building2, Search } from 'lucide-react';
+import { Building2, Search, SlidersHorizontal } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useEffect, useState } from 'react';
 import { ProjectCard } from '@/components/projects/project-card';
@@ -95,6 +95,7 @@ export default function ProjectsIndex({
     const { t } = useTranslation();
     const [search, setSearch] = useState(filters.q);
     const [category, setCategory] = useState(filters.category);
+    const [filtersExpanded, setFiltersExpanded] = useState(true);
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
@@ -134,9 +135,100 @@ export default function ProjectsIndex({
             <section
                 aria-label={t('Projects')}
                 aria-busy={loading}
-                className="grid gap-5"
+                className="grid gap-3 md:gap-5"
             >
-                <div className="flex flex-wrap gap-2 border-b border-line">
+                <form
+                    role="search"
+                    onSubmit={submitSearch}
+                    className="relative"
+                >
+                    <label htmlFor="project-search" className="sr-only">
+                        {t('Search by name or location')}
+                    </label>
+                    <Search
+                        aria-hidden
+                        className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-ink-500"
+                    />
+                    <Input
+                        id="project-search"
+                        value={search}
+                        onChange={(event) =>
+                            setSearch(event.currentTarget.value)
+                        }
+                        placeholder={t('Search by name or location')}
+                        className="h-11 rounded-xl border-line bg-card pr-12 pl-11 shadow-sm placeholder:text-ink-400"
+                    />
+                    <button
+                        type="button"
+                        aria-label={t(
+                            filtersExpanded
+                                ? 'Hide category filters'
+                                : 'Show category filters',
+                        )}
+                        aria-expanded={filtersExpanded}
+                        aria-controls="project-category-filters"
+                        onClick={() =>
+                            setFiltersExpanded((expanded) => !expanded)
+                        }
+                        className="text-ink-600 absolute top-1/2 right-2 flex size-8 -translate-y-1/2 items-center justify-center rounded-md hover:bg-ivory-100 focus-visible:ring-2 focus-visible:ring-champagne-500 focus-visible:outline-none"
+                    >
+                        <SlidersHorizontal aria-hidden className="size-4" />
+                    </button>
+                    <button type="submit" className="sr-only">
+                        {t('Search')}
+                    </button>
+                </form>
+
+                {filtersExpanded && (
+                    <div
+                        id="project-category-filters"
+                        role="group"
+                        aria-label={t('Filter by category')}
+                        className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
+                    >
+                        <Link
+                            href={projectsUrl(filters.status, filters.q, '')}
+                            onStart={() => setLoading(true)}
+                            onFinish={() => setLoading(false)}
+                            aria-current={!category ? 'page' : undefined}
+                            className={cn(
+                                'shrink-0 rounded-full border px-4 py-2 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-champagne-500 focus-visible:outline-none',
+                                !category
+                                    ? 'border-navy-900 bg-navy-900 text-white'
+                                    : 'hover:border-navy-300 border-line bg-card text-ink-700',
+                            )}
+                        >
+                            {t('All')}
+                        </Link>
+                        {categories.map((option) => {
+                            const selected = category === option.slug;
+
+                            return (
+                                <Link
+                                    key={option.slug}
+                                    href={projectsUrl(
+                                        filters.status,
+                                        filters.q,
+                                        option.slug,
+                                    )}
+                                    onStart={() => setLoading(true)}
+                                    onFinish={() => setLoading(false)}
+                                    aria-current={selected ? 'page' : undefined}
+                                    className={cn(
+                                        'shrink-0 rounded-full border px-4 py-2 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-champagne-500 focus-visible:outline-none',
+                                        selected
+                                            ? 'border-navy-900 bg-navy-900 text-white'
+                                            : 'hover:border-navy-300 border-line bg-card text-ink-700',
+                                    )}
+                                >
+                                    {option.name}
+                                </Link>
+                            );
+                        })}
+                    </div>
+                )}
+
+                <div className="flex rounded-full bg-ivory-200 p-1">
                     {(['active', 'completed'] as const).map((status) => {
                         const selected = filters.status === status;
                         const label =
@@ -156,10 +248,10 @@ export default function ProjectsIndex({
                                 onFinish={() => setLoading(false)}
                                 aria-current={selected ? 'page' : undefined}
                                 className={cn(
-                                    'border-b-2 px-4 py-3 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-champagne-500 focus-visible:outline-none',
+                                    'flex min-h-10 flex-1 items-center justify-center rounded-full px-4 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-champagne-500 focus-visible:outline-none',
                                     selected
-                                        ? 'border-champagne-500 text-navy-900'
-                                        : 'border-transparent text-ink-500 hover:text-navy-900',
+                                        ? 'bg-card text-navy-900 shadow-sm'
+                                        : 'text-ink-500 hover:text-navy-900',
                                 )}
                             >
                                 {label}
@@ -167,55 +259,6 @@ export default function ProjectsIndex({
                         );
                     })}
                 </div>
-
-                <form
-                    role="search"
-                    onSubmit={submitSearch}
-                    className="grid gap-3 rounded-lg border border-line bg-card p-4 md:grid-cols-[minmax(12rem,1fr)_minmax(12rem,0.6fr)_auto] md:items-end"
-                >
-                    <label className="grid gap-1.5 text-sm font-medium text-ink-700">
-                        {t('Search by name or location')}
-                        <span className="relative">
-                            <Search
-                                aria-hidden
-                                className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-500"
-                            />
-                            <Input
-                                value={search}
-                                onChange={(event) =>
-                                    setSearch(event.currentTarget.value)
-                                }
-                                placeholder={t('Search projects')}
-                                className="pl-9"
-                            />
-                        </span>
-                    </label>
-
-                    <label className="grid gap-1.5 text-sm font-medium text-ink-700">
-                        {t('Category')}
-                        <select
-                            value={category}
-                            onChange={(event) => {
-                                const nextCategory = event.currentTarget.value;
-                                setCategory(nextCategory);
-                                visit(filters.status, nextCategory);
-                            }}
-                            className="h-9 rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-champagne-500"
-                        >
-                            <option value="">{t('All categories')}</option>
-                            {categories.map((option) => (
-                                <option key={option.slug} value={option.slug}>
-                                    {option.name}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
-
-                    <Button type="submit" disabled={loading}>
-                        <Search aria-hidden />
-                        {t('Search')}
-                    </Button>
-                </form>
 
                 {loading ? (
                     <ProjectsSkeleton />
@@ -250,6 +293,17 @@ export default function ProjectsIndex({
                                 />
                             ))}
                         </div>
+                        <p className="text-center text-xs text-ink-500">
+                            {t(
+                                filters.status === 'active'
+                                    ? 'Showing :shown of :total active projects'
+                                    : 'Showing :shown of :total completed projects',
+                                {
+                                    shown: projects.data.length,
+                                    total: counts[filters.status],
+                                },
+                            )}
+                        </p>
 
                         {projects.last_page > 1 && (
                             <nav

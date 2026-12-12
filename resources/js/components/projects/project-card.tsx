@@ -20,6 +20,12 @@ export type ProjectCardData = {
     target_value_eur: string | null;
     return_pct: string | null;
     return_type: 'actual' | 'target';
+    stage_label:
+        | 'Renting'
+        | 'Furnishing'
+        | 'Construction'
+        | 'In progress'
+        | null;
     progress_pct: number;
 };
 
@@ -34,8 +40,8 @@ export function ProjectCard({ project }: Props) {
     const completed = project.status === 'completed';
 
     return (
-        <article className="overflow-hidden rounded-lg border border-line bg-card shadow-sm">
-            <div className="relative aspect-video overflow-hidden bg-ivory-200">
+        <article className="overflow-hidden rounded-2xl border border-line bg-card shadow-sm">
+            <div className="relative aspect-[1.9] overflow-hidden bg-ivory-200">
                 {project.cover_image_url && !imageFailed ? (
                     <img
                         src={project.cover_image_url}
@@ -56,12 +62,41 @@ export function ProjectCard({ project }: Props) {
                         <Building2 className="size-12" />
                     </div>
                 )}
-                <span className="absolute top-3 left-3 max-w-[75%] truncate rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-navy-900 shadow-sm">
-                    {project.category}
+                <span className="absolute top-3 left-3 inline-flex max-w-[90%] items-center gap-2 truncate rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-navy-900 shadow-sm">
+                    <span
+                        aria-hidden
+                        className={cn(
+                            'size-1.5 shrink-0 rounded-full',
+                            completed ? 'bg-ink-400' : 'bg-emerald-600',
+                        )}
+                    />
+                    {completed ? (
+                        t('Completed')
+                    ) : (
+                        <>
+                            {t('Active')} ·{' '}
+                            {t(project.stage_label ?? 'In progress')}
+                        </>
+                    )}
                 </span>
             </div>
 
-            <div className="grid gap-4 p-4">
+            <div className="grid gap-3 p-4">
+                <div className="flex items-center justify-between gap-2">
+                    <span className="max-w-[62%] truncate rounded-full bg-ivory-100 px-3 py-1 text-xs font-medium text-ink-700">
+                        {project.category}
+                    </span>
+                    <span className="flex shrink-0 items-center gap-1.5">
+                        <FigureLabel
+                            type={project.return_type}
+                            className="px-2 py-0.5 text-[0.625rem]"
+                        />
+                        <strong className="text-sm font-semibold text-emerald-700 tabular-nums">
+                            {formatPercent(project.return_pct)}
+                        </strong>
+                    </span>
+                </div>
+
                 <div className="grid gap-1">
                     <h2 className="font-display text-xl text-navy-900">
                         {project.name}
@@ -72,18 +107,6 @@ export function ProjectCard({ project }: Props) {
                             <span>{project.location}</span>
                         </p>
                     )}
-                </div>
-
-                <div className="flex items-center justify-between gap-3 rounded-md bg-ivory-100 p-3">
-                    <span className="text-ink-600 text-sm">
-                        {t(completed ? 'Realized return' : 'Target return')}
-                    </span>
-                    <span className="flex items-center gap-2">
-                        <strong className="text-lg text-navy-900 tabular-nums">
-                            {formatPercent(project.return_pct)}
-                        </strong>
-                        <FigureLabel type={project.return_type} />
-                    </span>
                 </div>
 
                 <dl className="grid grid-cols-2 gap-3">
@@ -114,7 +137,7 @@ export function ProjectCard({ project }: Props) {
                     href={projectShow(project.slug)}
                     className={cn(
                         buttonVariants({ variant: 'outline' }),
-                        'w-full',
+                        'h-11 w-full rounded-full border-champagne-300 text-navy-900',
                     )}
                     aria-label={`${t('Project details')}: ${project.name}`}
                 >

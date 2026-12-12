@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Projects;
 
 use App\Enums\FigureType;
+use App\Enums\ProjectStage;
 use App\Enums\ProjectStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
@@ -52,7 +53,7 @@ class IndexController extends Controller
             ->where('status', $status)
             ->orderByDesc('updated_at')
             ->orderByDesc('id')
-            ->paginate(9)
+            ->paginate(4)
             ->withQueryString()
             ->through(function (Project $project) use ($imageDisk, $locale): array {
                 $category = $project->category;
@@ -73,6 +74,12 @@ class IndexController extends Controller
                         ? $project->realized_return_pct
                         : $project->target_return_pct,
                     'return_type' => $completed ? FigureType::Actual->value : FigureType::Target->value,
+                    'stage_label' => $completed ? null : match (true) {
+                        $project->stage === ProjectStage::ManagementRental => 'Renting',
+                        $category->slug === 'furnishing-rental' => 'Furnishing',
+                        $category->slug === 'construction' => 'Construction',
+                        default => 'In progress',
+                    },
                     'progress_pct' => $project->progress_pct,
                 ];
             });
