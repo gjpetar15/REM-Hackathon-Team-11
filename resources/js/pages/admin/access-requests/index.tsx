@@ -40,7 +40,7 @@ function RequestCard({ request }: { request: AccessRequest }) {
 
     const decline = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        rejectForm.post(reject(request.id).url(), {
+        rejectForm.post(reject(request.id).url, {
             preserveScroll: true,
             onSuccess: () => rejectForm.reset(),
         });
