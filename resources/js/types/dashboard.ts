@@ -1,4 +1,5 @@
 import type { FigureType } from '@/components/shared/figure-label';
+import type { ProjectCardData } from '@/components/projects/project-card';
 import type { PlanStatus } from '@/components/shared/plan-status-chip';
 
 /** Props of pages/dashboard.tsx, as built by DashboardController. */
@@ -31,20 +32,6 @@ export type DashboardProjects = {
     profitFigureType: FigureType;
 };
 
-export type DashboardProject = {
-    id: number;
-    slug: string;
-    name: string;
-    location: string | null;
-    categoryName: string | null;
-    coverImageUrl: string | null;
-    investedAmountEur: number;
-    targetValueEur: number | null;
-    targetReturnPct: number | null;
-    progressPct: number;
-    figureType: FigureType;
-};
-
 export type DashboardUpdate = {
     id: number;
     projectName: string;
@@ -57,6 +44,6 @@ export type DashboardUpdate = {
 export type DashboardProps = {
     plan: DashboardPlan | null;
     projects: DashboardProjects;
-    activeProjects: DashboardProject[];
+    activeProjects: ProjectCardData[];
     recentUpdates: DashboardUpdate[];
 };

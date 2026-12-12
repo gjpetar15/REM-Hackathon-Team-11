@@ -5,6 +5,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InvestmentPlanController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\Projects\IndexController as ProjectsIndexController;
 use Illuminate\Support\Facades\Route;
 
 // No public landing page: guests → login, admins → admin area, others → dashboard.
@@ -32,7 +33,8 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
     Route::get('investments', [InvestmentPlanController::class, 'show'])->name('investments.index');
     Route::put('investments', [InvestmentPlanController::class, 'update'])->name('investments.update');
     Route::post('investments/submit', [InvestmentPlanController::class, 'submit'])->name('investments.submit');
-    Route::inertia('projects', 'projects/index')->name('projects.index');
+    Route::get('projects', ProjectsIndexController::class)->name('projects.index');
+    Route::inertia('projects/{slug}', 'projects/show')->name('projects.show');
     Route::inertia('analytics', 'analytics/index')->name('analytics.index');
     Route::inertia('profile', 'profile/show')->name('profile.show');
 

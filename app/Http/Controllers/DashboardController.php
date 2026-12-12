@@ -10,6 +10,7 @@ use App\Models\PlanAllocation;
 use App\Models\Project;
 use App\Models\ProjectUpdate;
 use App\Models\User;
+use App\Support\ProjectCard;
 use Illuminate\Container\Attributes\CurrentUser;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -152,23 +153,11 @@ class DashboardController extends Controller
         return array_values(Project::query()
             ->published()
             ->where('status', ProjectStatus::Active)
-            ->with('category:id,slug,name_mk,name_en')
+            ->with('category')
             ->orderBy('id')
             ->limit(self::ACTIVE_PROJECTS)
             ->get()
-            ->map(fn (Project $project): array => [
-                'id' => $project->id,
-                'slug' => $project->slug,
-                'name' => $project->name,
-                'location' => $project->location,
-                'categoryName' => $project->category->localized('name'),
-                'coverImageUrl' => $project->coverImageUrl(),
-                'investedAmountEur' => (float) $project->invested_amount_eur,
-                'targetValueEur' => $project->target_value_eur === null ? null : (float) $project->target_value_eur,
-                'targetReturnPct' => $project->target_return_pct === null ? null : (float) $project->target_return_pct,
-                'progressPct' => $project->progress_pct,
-                'figureType' => $project->figure_type->value,
-            ])
+            ->map(fn (Project $project): array => ProjectCard::data($project))
             ->all());
     }
 

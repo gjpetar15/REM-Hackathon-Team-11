@@ -56,7 +56,7 @@ export function KpiTiles({
             />
             <Tile
                 icon={CheckCircle2}
-                label={t('Completed')}
+                label={t('Completed projects')}
                 value={formatNumber(projects.completedCount)}
             />
             <Tile
