@@ -48,12 +48,12 @@ function UserActions({ user }: { user: AdminUser }) {
 
     const updateRole = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        roleForm.patch(changeRole(user.id).url(), { preserveScroll: true });
+        roleForm.patch(changeRole(user.id).url, { preserveScroll: true });
     };
 
     const updateStatus = (status: AccountStatus) => {
         statusForm.transform((data) => ({ ...data, status, reason: '' }));
-        statusForm.patch(changeStatus(user.id).url(), { preserveScroll: true });
+        statusForm.patch(changeStatus(user.id).url, { preserveScroll: true });
     };
 
     if (user.isSelf) {
