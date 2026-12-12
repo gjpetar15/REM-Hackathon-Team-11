@@ -2,6 +2,7 @@
 
 namespace App\Actions;
 
+use App\Domain\Portfolio\PortfolioCalculator;
 use App\Enums\PlanStatus;
 use App\Models\InvestmentPlan;
 use App\Models\User;
@@ -9,17 +10,16 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
 
 /**
  * Confirms an investor's allocation plan for REM review (brief §03, MVP outcome).
  *
  * The only place a plan becomes "submitted". The client also validates, but
  * this re-checks everything on the server inside a transaction:
- * the caller owns the plan and is approved (policy), capital > 0, at least
- * one allocation, every category is active, and the total is exactly 100%.
- *
- * Task 07 provides the shared portfolio calculator (App\Domain\Portfolio);
- * the total check below can delegate to it once it lands.
+ * the caller owns the plan and is approved (policy), capital is valid, at
+ * least one allocation, every category is active, and the total is exactly
+ * 100%.
  */
 class SubmitInvestmentPlan
 {
@@ -57,9 +57,13 @@ class SubmitInvestmentPlan
      */
     protected function validate(InvestmentPlan $plan): void
     {
-        if ((float) $plan->total_capital_eur <= 0) {
+        if (
+            ! is_numeric($plan->total_capital_eur)
+            || (float) $plan->total_capital_eur <= 0
+            || (float) $plan->total_capital_eur > PortfolioCalculator::MAX_CAPITAL_EUR
+        ) {
             throw ValidationException::withMessages([
-                'total_capital_eur' => __('Enter the capital you plan to invest.'),
+                'total_capital_eur' => __('Enter a valid capital amount up to €100,000,000.'),
             ]);
         }
 
@@ -75,15 +79,23 @@ class SubmitInvestmentPlan
             ]);
         }
 
-        // Compare in basis points (1% = 100) so 33.33 + 33.33 + 33.34 is exactly 100%.
-        $basisPoints = $plan->allocations->sum(
-            fn ($allocation) => (int) round((float) $allocation->percent * 100),
-        );
+        $allocations = array_values($plan->allocations->map(fn ($allocation) => [
+            'categoryId' => $allocation->category_id,
+            'percent' => $allocation->percent,
+        ])->all());
 
-        if ($basisPoints !== 10000) {
+        try {
+            $canConfirm = PortfolioCalculator::canConfirm($plan->total_capital_eur, $allocations);
+        } catch (InvalidArgumentException $exception) {
+            throw ValidationException::withMessages([
+                'allocations' => $exception->getMessage(),
+            ]);
+        }
+
+        if (! $canConfirm) {
             throw ValidationException::withMessages([
                 'allocations' => __('The allocation must add up to exactly 100% (now :total%).', [
-                    'total' => rtrim(rtrim(number_format($basisPoints / 100, 2, '.', ''), '0'), '.'),
+                    'total' => rtrim(rtrim(number_format(PortfolioCalculator::allocationTotal($allocations), 2, '.', ''), '0'), '.'),
                 ]),
             ]);
         }
