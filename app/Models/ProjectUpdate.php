@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\UpdateKind;
+use App\Models\Concerns\Auditable;
 use Database\Factories\ProjectUpdateFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -31,7 +32,7 @@ use Illuminate\Support\Carbon;
 class ProjectUpdate extends Model
 {
     /** @use HasFactory<ProjectUpdateFactory> */
-    use HasFactory;
+    use Auditable, HasFactory;
 
     /**
      * @return array<string, string>

@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use App\Enums\AccountStatus;
+use App\Enums\AuditAction;
 use App\Enums\Locale;
 use App\Enums\Role;
 use App\Enums\Visibility;
+use App\Models\Concerns\Auditable;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -52,7 +54,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, TwoFactorAuthenticatable;
+    use Auditable, HasFactory, Notifiable, TwoFactorAuthenticatable;
 
     /**
      * Same defaults as the database, so a fresh model is consistent before it is reloaded.
@@ -164,6 +166,25 @@ class User extends Authenticatable implements MustVerifyEmail
         }
 
         return (string) trans('Anonymous investor #:alias', ['alias' => $this->public_alias]);
+    }
+
+    /**
+     * Sign-ups are not logged; approvals, rejections, role changes and
+     * deletions are, so it is always clear which admin did what.
+     *
+     * @return list<AuditAction>
+     */
+    protected function auditEvents(): array
+    {
+        return [AuditAction::Updated, AuditAction::Deleted];
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function auditOnly(): array
+    {
+        return ['role', 'account_status', 'status_note'];
     }
 
     public static function generatePublicAlias(): string

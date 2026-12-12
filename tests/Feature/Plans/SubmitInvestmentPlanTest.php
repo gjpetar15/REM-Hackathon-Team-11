@@ -105,6 +105,15 @@ class SubmitInvestmentPlanTest extends TestCase
         $this->submit($investor, $plan);
     }
 
+    public function test_a_pending_account_cannot_submit_its_plan(): void
+    {
+        $investor = User::factory()->pending()->create();
+        $plan = $this->planFor($investor, 100000, [100]);
+
+        $this->expectException(AuthorizationException::class);
+        $this->submit($investor, $plan);
+    }
+
     public function test_nobody_can_submit_another_investors_plan(): void
     {
         $owner = User::factory()->create();

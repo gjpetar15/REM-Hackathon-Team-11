@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Enums\AuditAction;
 use App\Enums\PlanStatus;
+use App\Models\Concerns\Auditable;
 use Database\Factories\InvestmentPlanFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -33,7 +35,7 @@ use Illuminate\Support\Carbon;
 class InvestmentPlan extends Model
 {
     /** @use HasFactory<InvestmentPlanFactory> */
-    use HasFactory;
+    use Auditable, HasFactory;
 
     /**
      * @var array<string, mixed>
@@ -83,5 +85,24 @@ class InvestmentPlan extends Model
     public function isOwnedBy(User $user): bool
     {
         return $this->investor_id === $user->id;
+    }
+
+    /**
+     * Only status changes and admin reviews go to the audit log; an investor
+     * editing their draft is not an admin action.
+     *
+     * @return list<AuditAction>
+     */
+    protected function auditEvents(): array
+    {
+        return [AuditAction::Updated];
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function auditOnly(): array
+    {
+        return ['status', 'submitted_at', 'reviewed_at', 'reviewed_by', 'admin_note'];
     }
 }

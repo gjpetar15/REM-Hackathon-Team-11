@@ -7,6 +7,7 @@ use App\Models\InvestmentPlan;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -14,8 +15,8 @@ use Illuminate\Validation\ValidationException;
  *
  * The only place a plan becomes "submitted". The client also validates, but
  * this re-checks everything on the server inside a transaction:
- * the caller owns the plan, capital > 0, at least one allocation, every
- * category is active, and the percentages add up to exactly 100%.
+ * the caller owns the plan and is approved (policy), capital > 0, at least
+ * one allocation, every category is active, and the total is exactly 100%.
  *
  * Task 07 provides the shared portfolio calculator (App\Domain\Portfolio);
  * the total check below can delegate to it once it lands.
@@ -28,9 +29,8 @@ class SubmitInvestmentPlan
      */
     public function handle(User $user, InvestmentPlan $plan): InvestmentPlan
     {
-        if (! $plan->isOwnedBy($user)) {
-            throw new AuthorizationException;
-        }
+        // InvestmentPlanPolicy::submit: the owner, with an approved account.
+        Gate::forUser($user)->authorize('submit', $plan);
 
         return DB::transaction(function () use ($plan): InvestmentPlan {
             /** @var InvestmentPlan $plan */

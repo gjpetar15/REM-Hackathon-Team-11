@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\FigureType;
 use App\Enums\ProjectStage;
 use App\Enums\ProjectStatus;
+use App\Models\Concerns\Auditable;
 use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -69,7 +70,7 @@ use Illuminate\Support\Carbon;
 class Project extends Model
 {
     /** @use HasFactory<ProjectFactory> */
-    use HasFactory;
+    use Auditable, HasFactory;
 
     /**
      * @return array<string, string>
