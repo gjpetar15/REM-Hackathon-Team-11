@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountStatusController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\InvestmentPlanController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Projects\IndexController as ProjectsIndexController;
 use Illuminate\Support\Facades\Route;
@@ -27,7 +28,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 // their own controller and keep the route name, so the navigation keeps working.
 Route::middleware(['auth', 'verified', 'approved'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
-    Route::inertia('investments', 'investments/index')->name('investments.index');
+    // Task 08: My Investments. Always the signed-in investor's own plan.
+    Route::get('investments', [InvestmentPlanController::class, 'show'])->name('investments.index');
+    Route::put('investments', [InvestmentPlanController::class, 'update'])->name('investments.update');
+    Route::post('investments/submit', [InvestmentPlanController::class, 'submit'])->name('investments.submit');
     Route::get('projects', ProjectsIndexController::class)->name('projects.index');
     Route::inertia('projects/{slug}', 'projects/show')->name('projects.show');
     Route::inertia('analytics', 'analytics/index')->name('analytics.index');
