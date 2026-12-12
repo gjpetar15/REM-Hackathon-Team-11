@@ -107,6 +107,16 @@ Macedonian is the default language; the МК | EN switch saves the choice per se
 - **Security is automatic:** the first migration removes the public Supabase Data API's access to our tables, and every migration run switches on row-level security for new tables (`app/Support/SupabaseSecurity.php`). Laravel connects as the database owner, so neither step affects the app. Authorization lives in Laravel (policies, middleware, form requests).
 - Sessions and cache are stored locally (`file`) to avoid extra round trips to the database in Ireland.
 
+## Building a page in the app shell
+
+- **Routes:** every navigation destination already has a route and a stub page (`routes/web.php`, `routes/admin.php`). Replace the `Route::inertia(...)` line with your controller and **keep the route name**, so the navigation keeps working.
+- **Layout:** pages under `pages/admin/` get the admin layout, every other signed-in page gets the investor layout. Set the page title with `MyPage.layout = { titleKey: 'Projects' } satisfies PageLayoutProps;` (English text, translated by the layout).
+- **Text:** no hard-coded UI strings: `t('English text')` with the Macedonian in `lang/mk.json`, as described above.
+- **Bilingual DB content:** `$model->localized('name')` reads `name_en` or `name_mk` for the current language, falling back to Macedonian.
+- **Numbers and dates:** `const { formatEUR, formatPercent, formatDate } = useFormat()`. Never format money by hand.
+- **Shared components:** `FigureLabel`, `Disclaimer`, `StatTile`, `ProgressBar`, `EmptyState`, `LoadingSkeleton` and `ErrorState` live in `resources/js/components/shared/`. Open **/styleguide** (signed in, not in production) to see each one with the code to copy.
+- **Colours:** only the design tokens from `resources/css/app.css` (`navy-*`, `ivory-*`, `champagne-*`, `emerald-*` for positive performance only, `ink-*`). Never a hex value in a component.
+
 ## Git workflow
 
 1. Create a branch from `main` named after the Notion task: `task-08-investments`.

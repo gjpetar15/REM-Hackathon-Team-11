@@ -12,6 +12,7 @@ Route::get('/', HomeController::class)->name('home');
 Route::post('locale', [LocaleController::class, 'update'])->middleware('throttle:30,1')->name('locale.update');
 
 // Signed in, but the account may still be waiting for approval (task 03).
+// The public sign-up page itself is Fortify's /register route.
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('account/pending', [AccountStatusController::class, 'pending'])->name('account.pending');
     Route::get('account/declined', [AccountStatusController::class, 'declined'])->name('account.declined');
@@ -19,8 +20,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 // Everything with portfolio or project data: approved accounts only.
 // Add new investor pages inside this group.
+//
+// Task 06 stubs: the five destinations of the investor navigation. Each one
+// renders a placeholder page; the feature tasks replace Route::inertia with
+// their own controller and keep the route name, so the navigation keeps working.
 Route::middleware(['auth', 'verified', 'approved'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::inertia('investments', 'investments/index')->name('investments.index');
+    Route::inertia('projects', 'projects/index')->name('projects.index');
+    Route::inertia('analytics', 'analytics/index')->name('analytics.index');
+    Route::inertia('profile', 'profile/show')->name('profile.show');
+
+    // Living catalogue of the shared components, for developers. Not in production.
+    if (! app()->isProduction()) {
+        Route::inertia('styleguide', 'styleguide')->name('styleguide');
+    }
 });
 
 require __DIR__.'/settings.php';

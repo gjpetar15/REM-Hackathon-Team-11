@@ -6,6 +6,7 @@ use App\Enums\FigureType;
 use App\Enums\ProjectStage;
 use App\Enums\ProjectStatus;
 use App\Models\Concerns\Auditable;
+use App\Models\Concerns\HasLocalizedColumns;
 use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -70,7 +71,7 @@ use Illuminate\Support\Carbon;
 class Project extends Model
 {
     /** @use HasFactory<ProjectFactory> */
-    use Auditable, HasFactory;
+    use Auditable, HasFactory, HasLocalizedColumns;
 
     /**
      * @return array<string, string>

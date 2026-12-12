@@ -89,7 +89,8 @@ class SubmitInvestmentPlanTest extends TestCase
         $plan = $this->planFor($investor, 100_000_001, [100]);
 
         $this->expectException(ValidationException::class);
-        $this->expectExceptionMessage('valid capital amount');
+        // The message is translated (MK by default), so compare with its translation.
+        $this->expectExceptionMessage(__('Enter a valid capital amount up to €100,000,000.'));
         $this->submit($investor, $plan);
     }
 

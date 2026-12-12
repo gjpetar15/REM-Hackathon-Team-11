@@ -39,7 +39,8 @@ export function useTranslation() {
 }
 
 /**
- * Locale tag for Intl formatting (money and percentages follow in task 06).
+ * Locale tag for Intl formatting. For money, percentages and dates use
+ * lib/format.ts (useFormat): some browsers lack Macedonian Intl data.
  */
 export function intlLocale(locale: Locale): string {
     return locale === 'mk' ? 'mk-MK' : 'en-GB';

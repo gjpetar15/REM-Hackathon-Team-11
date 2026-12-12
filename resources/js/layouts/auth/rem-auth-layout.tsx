@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { Landmark } from 'lucide-react';
 import LanguageSwitch from '@/components/language-switch';
+import { BrainsterCredit } from '@/components/shell/brainster-credit';
 import { useTranslation } from '@/lib/i18n';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
@@ -65,9 +66,11 @@ export default function RemAuthLayout({
                     </p>
                 </div>
 
-                <p className="hidden text-xs text-navy-100/60 lg:block">
-                    {t('Built by Brainster Next students')}
-                </p>
+                {/* Brainster Next logo + credit line, required by both briefs (task 06). */}
+                <BrainsterCredit
+                    tone="dark"
+                    className="hidden items-start text-left lg:flex"
+                />
             </aside>
 
             <main className="relative -mt-8 rounded-t-[28px] bg-ivory-50 px-6 pt-8 pb-8 lg:mt-0 lg:flex lg:items-center lg:justify-center lg:rounded-none lg:px-16 lg:py-12">
@@ -87,9 +90,7 @@ export default function RemAuthLayout({
                         {children}
                     </div>
 
-                    <p className="mt-10 text-center text-xs text-ink-400 lg:hidden">
-                        {t('Built by Brainster Next students')}
-                    </p>
+                    <BrainsterCredit className="mt-10 lg:hidden" />
                 </div>
             </main>
         </div>

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\UpdateKind;
 use App\Models\Concerns\Auditable;
+use App\Models\Concerns\HasLocalizedColumns;
 use Database\Factories\ProjectUpdateFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -32,7 +33,7 @@ use Illuminate\Support\Carbon;
 class ProjectUpdate extends Model
 {
     /** @use HasFactory<ProjectUpdateFactory> */
-    use Auditable, HasFactory;
+    use Auditable, HasFactory, HasLocalizedColumns;
 
     /**
      * @return array<string, string>

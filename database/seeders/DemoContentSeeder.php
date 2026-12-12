@@ -10,8 +10,8 @@ use App\Models\Category;
 use App\Models\InvestmentPlan;
 use App\Models\Project;
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
@@ -241,9 +241,9 @@ class DemoContentSeeder extends Seeder
     }
 
     /**
-     * @param  array<string, Category>  $categories
+     * Dates are immutable in this app (AppServiceProvider), so accept any Carbon.
      */
-    private function seedPlan(User $investor, PlanStatus $status, int $capital, ?Carbon $submittedAt): InvestmentPlan
+    private function seedPlan(User $investor, PlanStatus $status, int $capital, ?CarbonInterface $submittedAt): InvestmentPlan
     {
         $plan = $investor->investmentPlan()->firstOrNew();
         $plan->forceFill([
