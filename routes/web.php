@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountStatusController;
+use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InvestmentPlanController;
@@ -35,7 +36,7 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
     Route::post('investments/submit', [InvestmentPlanController::class, 'submit'])->name('investments.submit');
     Route::get('projects', ProjectsIndexController::class)->name('projects.index');
     Route::inertia('projects/{slug}', 'projects/show')->name('projects.show');
-    Route::inertia('analytics', 'analytics/index')->name('analytics.index');
+    Route::get('analytics', AnalyticsController::class)->name('analytics.index');
     Route::inertia('profile', 'profile/show')->name('profile.show');
 
     // Living catalogue of the shared components, for developers. Not in production.
