@@ -51,6 +51,15 @@ composer dev                  # app on http://localhost:8000
 | `npm run types:check` | TypeScript type check                                    |
 | `composer ci:check`   | Everything CI runs: run it before opening a pull request |
 
+## Translations (MK + EN)
+
+Macedonian is the default language; the МК | EN switch saves the choice per session and per user.
+
+- **Frontend:** `const { t } = useTranslation();` then `t('Sign in')`, using the English text as the key (`resources/js/lib/i18n.ts`).
+- **Backend:** `__('Sign in')`, as usual in Laravel.
+- **Every new string** goes into `lang/mk.json` with its Macedonian translation. English needs nothing. `TranslationsTest` fails and lists any string that is missing.
+- Validation and auth messages live in `lang/mk/*.php`.
+
 ## Working on the shared Supabase database
 
 - The whole team shares **one** database. **Never run `php artisan migrate:fresh` or `db:wipe` against it.** Only the owner of the seed task (task 04) resets it, and announces it first.

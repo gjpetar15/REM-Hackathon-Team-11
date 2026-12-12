@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Translations;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -54,6 +55,9 @@ class HandleInertiaRequests extends Middleware
                     'updated_at',
                 ]),
             ],
+            // UI language (SetLocale) and its strings for useTranslation() in React.
+            'locale' => app()->getLocale(),
+            'translations' => fn (): array => Translations::for(app()->getLocale()),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }
