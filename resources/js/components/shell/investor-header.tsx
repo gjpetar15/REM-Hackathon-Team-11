@@ -6,6 +6,7 @@ import { useInitials } from '@/hooks/use-initials';
 import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { dashboard } from '@/routes';
+import { index as notifications } from '@/routes/notifications';
 import { show as profile } from '@/routes/profile';
 
 type Props = {
@@ -15,24 +16,40 @@ type Props = {
     title?: string;
 };
 
+/** The bell (task 18): opens the notifications page; a dot marks unread ones. */
 function NotificationsButton({ tone }: { tone: 'light' | 'dark' }) {
+    const { notificationsUnread } = usePage().props;
     const { t } = useTranslation();
+    const unread = notificationsUnread > 0;
 
     return (
-        <button
-            type="button"
-            aria-disabled="true"
-            title={t('Notifications are coming soon')}
+        <Link
+            href={notifications()}
             className={cn(
-                'inline-flex size-11 items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none',
+                'relative inline-flex size-11 items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none',
                 tone === 'dark'
                     ? 'bg-white/10 text-ivory-50 hover:bg-white/15 focus-visible:ring-champagne-500'
                     : 'border border-line bg-card text-ink-700 hover:bg-ivory-100 focus-visible:ring-ring',
             )}
         >
             <Bell aria-hidden className="size-5" />
-            <span className="sr-only">{t('Notifications')}</span>
-        </button>
+            {unread && (
+                <span
+                    aria-hidden
+                    className={cn(
+                        'absolute top-2 right-2 size-2.5 rounded-full border-2 bg-champagne-500',
+                        tone === 'dark' ? 'border-navy-900' : 'border-card',
+                    )}
+                />
+            )}
+            <span className="sr-only">
+                {unread
+                    ? t('Notifications (:count unread)', {
+                          count: notificationsUnread,
+                      })
+                    : t('Notifications')}
+            </span>
+        </Link>
     );
 }
 

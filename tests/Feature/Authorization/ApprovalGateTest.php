@@ -14,7 +14,7 @@ class ApprovalGateTest extends TestCase
     public function test_guests_are_redirected_to_login(): void
     {
         $this->get(route('dashboard'))->assertRedirect(route('login'));
-        $this->get(route('account.pending'))->assertRedirect(route('login'));
+        $this->get(route('account.declined'))->assertRedirect(route('login'));
     }
 
     public function test_approved_users_can_use_the_portal(): void
@@ -24,17 +24,19 @@ class ApprovalGateTest extends TestCase
             ->assertOk();
     }
 
-    public function test_a_pending_user_only_ever_reaches_the_pending_page(): void
+    public function test_an_invited_user_is_signed_out_wherever_they_go(): void
     {
-        $this->actingAs(User::factory()->pending()->create());
+        // Email verified, so the request reaches the approval gate itself.
+        $invited = User::factory()->pending()->create();
 
         foreach ([route('dashboard'), route('profile.edit'), route('security.edit'), route('admin.index')] as $url) {
-            $this->get($url)->assertRedirect(route('account.pending'));
-        }
+            $this->actingAs($invited)
+                ->get($url)
+                ->assertRedirect(route('login'))
+                ->assertSessionHas('status');
 
-        $this->get(route('account.pending'))
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->component('auth/account-pending'));
+            $this->assertGuest();
+        }
     }
 
     public function test_a_rejected_user_sees_the_declined_page_with_the_reason(): void
@@ -42,7 +44,6 @@ class ApprovalGateTest extends TestCase
         $this->actingAs(User::factory()->rejected('Please contact your REM advisor.')->create());
 
         $this->get(route('dashboard'))->assertRedirect(route('account.declined'));
-        $this->get(route('account.pending'))->assertRedirect(route('account.declined'));
 
         $this->get(route('account.declined'))
             ->assertOk()
@@ -66,7 +67,6 @@ class ApprovalGateTest extends TestCase
     {
         $this->actingAs(User::factory()->create());
 
-        $this->get(route('account.pending'))->assertRedirect(route('dashboard'));
         $this->get(route('account.declined'))->assertRedirect(route('dashboard'));
     }
 

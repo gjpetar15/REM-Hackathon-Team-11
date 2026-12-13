@@ -27,6 +27,8 @@ class NavigationRoutesTest extends TestCase
             'projects' => ['projects.index', 'projects/index'],
             'analytics' => ['analytics.index', 'analytics/index'],
             'profile' => ['profile.show', 'profile/show'],
+            'allocation guide' => ['investments.allocate', 'investments/allocate'],
+            'notifications' => ['notifications.index', 'notifications/index'],
         ];
     }
 
@@ -36,10 +38,10 @@ class NavigationRoutesTest extends TestCase
     public static function adminRoutes(): array
     {
         return [
-            'overview' => ['admin.index', 'admin/access-requests/index'],
-            'access requests' => ['admin.access-requests.index', 'admin/access-requests/index'],
-            'users & plans' => ['admin.users.index', 'admin/users/index'],
-            'plan reviews' => ['admin.plans.index', 'admin/plans/index'],
+            'overview' => ['admin.index', 'admin/allocations/index'],
+            'confirmations' => ['admin.allocations.index', 'admin/allocations/index'],
+            'investors' => ['admin.users.index', 'admin/users/index'],
+            'new investor' => ['admin.users.create', 'admin/users/create'],
             'categories' => ['admin.categories.index', 'admin/categories/index'],
             'projects' => ['admin.projects.index', 'admin/projects/index'],
             'updates' => ['admin.updates.index', 'admin/updates/index'],
@@ -63,7 +65,7 @@ class NavigationRoutesTest extends TestCase
 
         $this->actingAs(User::factory()->pending()->create())
             ->get(route($route))
-            ->assertRedirect(route('account.pending'));
+            ->assertRedirect(route('login'));
     }
 
     #[DataProvider('adminRoutes')]
@@ -83,16 +85,12 @@ class NavigationRoutesTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_the_public_sign_up_and_request_pending_pages_exist(): void
+    public function test_there_is_no_public_sign_up_page(): void
     {
-        $this->get(route('register'))
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->component('auth/register'));
-
-        $this->actingAs(User::factory()->pending()->create())
-            ->get(route('account.pending'))
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->component('auth/account-pending'));
+        // Task 18: investors join by invitation only.
+        $this->assertFalse(app('router')->has('register'));
+        $this->get('/register')->assertNotFound();
+        $this->post('/register', ['email' => 'someone@example.com'])->assertNotFound();
     }
 
     public function test_the_styleguide_is_available_outside_production(): void

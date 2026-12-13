@@ -31,12 +31,13 @@ class LoginRedirectTest extends TestCase
             ->assertRedirect(route('dashboard'));
     }
 
-    public function test_pending_users_land_on_the_pending_page(): void
+    public function test_an_invited_user_who_has_not_accepted_yet_is_signed_out_with_a_hint(): void
     {
         $this->signIn(User::factory()->pending()->create())
-            ->assertRedirect(route('account.pending'));
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('status', __('Your invitation has not been accepted yet. Use the link in the invitation email, or ask REM for a new one.'));
 
-        $this->assertAuthenticated();
+        $this->assertGuest();
     }
 
     public function test_rejected_users_land_on_the_declined_page(): void

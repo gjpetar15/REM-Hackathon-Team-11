@@ -11,11 +11,12 @@ use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * The approval gate (route middleware alias "approved"). Sign-up is public,
- * so being signed in is not enough: only approved accounts get past this.
+ * The approval gate (route middleware alias "approved"): being signed in is
+ * not enough, only approved accounts get past this.
  *
- *  - pending     → "Request pending" page
- *  - rejected    → "Request declined" page (with the admin's reason)
+ *  - pending     → invited, invitation not accepted yet (task 18): signed
+ *                  out, back to login with a message
+ *  - rejected    → "Request declined" page (accounts from the old sign-up flow)
  *  - deactivated → signed out, back to login with a message
  */
 class EnsureAccountIsApproved
@@ -41,19 +42,19 @@ class EnsureAccountIsApproved
     {
         return match ($user->account_status) {
             AccountStatus::Approved => to_route('dashboard'),
-            AccountStatus::Pending => to_route('account.pending'),
+            AccountStatus::Pending => self::signOut($request, __('Your invitation has not been accepted yet. Use the link in the invitation email, or ask REM for a new one.')),
             AccountStatus::Rejected => to_route('account.declined'),
-            AccountStatus::Deactivated => self::signOut($request),
+            AccountStatus::Deactivated => self::signOut($request, __('Your account has been deactivated. Please contact REM.')),
         };
     }
 
-    private static function signOut(Request $request): RedirectResponse
+    private static function signOut(Request $request, string $message): RedirectResponse
     {
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return to_route('login')->with('status', __('Your account has been deactivated. Please contact REM.'));
+        return to_route('login')->with('status', $message);
     }
 }

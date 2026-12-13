@@ -1,6 +1,6 @@
 import type { FigureType } from '@/components/shared/figure-label';
 import type { ProjectCardData } from '@/components/projects/project-card';
-import type { PlanStatus } from '@/components/shared/plan-status-chip';
+import type { Balance } from '@/types/investments';
 
 /** Props of pages/dashboard.tsx, as built by DashboardController. */
 
@@ -16,13 +16,13 @@ export type DashboardAllocation = {
     figureType: FigureType;
 };
 
-export type DashboardPlan = {
-    status: PlanStatus;
-    totalCapitalEur: number;
-    /** null when a category has no historical return or nothing is selected. */
+/** The investor's allocated money per category (InvestorPortfolio, task 18). */
+export type DashboardPortfolio = {
+    categories: DashboardAllocation[];
+    /** null when a category has no historical return. */
     weightedReturnPct: number | null;
     returnFigureType: FigureType;
-    allocations: DashboardAllocation[];
+    projectCount: number;
 };
 
 export type DashboardProjects = {
@@ -42,7 +42,9 @@ export type DashboardUpdate = {
 };
 
 export type DashboardProps = {
-    plan: DashboardPlan | null;
+    balance: Balance;
+    /** null until the investor has allocated money. */
+    portfolio: DashboardPortfolio | null;
     projects: DashboardProjects;
     activeProjects: ProjectCardData[];
     recentUpdates: DashboardUpdate[];

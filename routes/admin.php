@@ -1,9 +1,9 @@
 <?php
 
-use App\Http\Controllers\Admin\AccessRequestsController;
+use App\Http\Controllers\Admin\AllocationsController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\CategoriesController;
-use App\Http\Controllers\Admin\PlansController;
+use App\Http\Controllers\Admin\PaymentsController;
 use App\Http\Controllers\Admin\ProjectsController;
 use App\Http\Controllers\Admin\ProjectUpdatesController;
 use App\Http\Controllers\Admin\UsersController;
@@ -13,18 +13,28 @@ Route::middleware(['auth', 'verified', 'approved', 'admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
-        Route::get('/', [AccessRequestsController::class, 'index'])->name('index');
-        Route::get('access-requests', [AccessRequestsController::class, 'index'])->name('access-requests.index');
-        Route::post('access-requests/{user}/approve', [AccessRequestsController::class, 'approve'])->name('access-requests.approve');
-        Route::post('access-requests/{user}/reject', [AccessRequestsController::class, 'reject'])->name('access-requests.reject');
+        // Task 18: the admin landing page is the confirmations queue.
+        Route::get('/', [AllocationsController::class, 'index'])->name('index');
+        Route::get('allocations', [AllocationsController::class, 'index'])->name('allocations.index');
+        // Bookmarks from task 14: access requests and plan reviews are gone.
+        Route::redirect('access-requests', '/admin/users');
+        Route::redirect('plans', '/admin/allocations');
+        Route::patch('allocations/{allocation}/confirm', [AllocationsController::class, 'confirm'])->name('allocations.confirm');
+        Route::patch('allocations/{allocation}/decline', [AllocationsController::class, 'decline'])->name('allocations.decline');
 
+        // Investors: invitation-only accounts, payments and allocations.
         Route::get('users', [UsersController::class, 'index'])->name('users.index');
+        Route::get('users/create', [UsersController::class, 'create'])->name('users.create');
+        Route::post('users', [UsersController::class, 'store'])->name('users.store');
+        Route::get('users/{user}', [UsersController::class, 'show'])->name('users.show');
+        Route::post('users/{user}/invitation', [UsersController::class, 'resendInvitation'])->name('users.invitation');
         Route::patch('users/{user}/status', [UsersController::class, 'changeStatus'])->name('users.status');
         Route::patch('users/{user}/role', [UsersController::class, 'changeRole'])->name('users.role');
+        Route::post('users/{user}/allocations/confirm', [AllocationsController::class, 'confirmAll'])->name('allocations.confirm-all');
 
-        Route::get('plans', [PlansController::class, 'index'])->name('plans.index');
-        Route::get('plans/{plan}', [PlansController::class, 'show'])->name('plans.show');
-        Route::patch('plans/{plan}/review', [PlansController::class, 'review'])->name('plans.review');
+        Route::post('users/{user}/payments', [PaymentsController::class, 'store'])->name('payments.store');
+        Route::put('payments/{payment}', [PaymentsController::class, 'update'])->name('payments.update');
+        Route::delete('payments/{payment}', [PaymentsController::class, 'destroy'])->name('payments.destroy');
 
         Route::get('categories', [CategoriesController::class, 'index'])->name('categories.index');
         Route::get('categories/create', [CategoriesController::class, 'create'])->name('categories.create');

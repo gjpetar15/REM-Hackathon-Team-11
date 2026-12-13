@@ -2,8 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\Allocation;
 use App\Models\Category;
-use App\Models\InvestmentPlan;
+use App\Models\Payment;
 use App\Models\Project;
 use App\Models\ProjectUpdate;
 use App\Models\User;
@@ -46,7 +47,8 @@ class AppServiceProvider extends ServiceProvider
             'category' => Category::class,
             'project' => Project::class,
             'project_update' => ProjectUpdate::class,
-            'investment_plan' => InvestmentPlan::class,
+            'payment' => Payment::class,
+            'allocation' => Allocation::class,
         ]);
     }
 

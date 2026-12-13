@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Where a user lands after signing in (with or without 2FA), by role and
  * account status: admins → admin area, approved investors → dashboard,
- * pending → "Request pending", rejected → "Request declined",
+ * rejected → "Request declined", pending (invited, not accepted yet) and
  * deactivated → signed straight out again with a message.
  */
 class LoginResponse implements LoginResponseContract, TwoFactorLoginResponseContract

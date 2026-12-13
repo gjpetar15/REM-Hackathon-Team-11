@@ -5,10 +5,9 @@ namespace Tests\Feature;
 use App\Enums\AuditAction;
 use App\Enums\ProjectStage;
 use App\Enums\ProjectStatus;
+use App\Models\Allocation;
 use App\Models\AuditLog;
 use App\Models\Category;
-use App\Models\InvestmentPlan;
-use App\Models\PlanAllocation;
 use App\Models\Project;
 use App\Models\ProjectUpdate;
 use App\Models\User;
@@ -65,12 +64,14 @@ class AdminCatalogueTest extends TestCase
         $admin = User::factory()->admin()->create();
         $investor = User::factory()->create();
         $category = Category::factory()->create(['historical_return_pct' => 12]);
-        $plan = InvestmentPlan::factory()->for($investor, 'investor')->create();
-        PlanAllocation::factory()->for($plan, 'plan')->for($category)->create(['percent' => 100]);
+        Allocation::factory()->for($investor, 'investor')
+            ->for(Project::factory()->for($category))
+            ->confirmed()
+            ->create(['amount_eur' => 50000]);
 
         $this->actingAs($investor)
             ->get(route('dashboard'))
-            ->assertInertia(fn (Assert $page) => $page->where('plan.weightedReturnPct', 12));
+            ->assertInertia(fn (Assert $page) => $page->where('portfolio.weightedReturnPct', 12));
 
         $this->actingAs($admin)
             ->put(route('admin.categories.update', $category), [
@@ -90,10 +91,10 @@ class AdminCatalogueTest extends TestCase
 
         $this->actingAs($investor)
             ->get(route('dashboard'))
-            ->assertInertia(fn (Assert $page) => $page->where('plan.weightedReturnPct', 34.6));
+            ->assertInertia(fn (Assert $page) => $page->where('portfolio.weightedReturnPct', 34.6));
 
         $this->get(route('analytics.index'))
-            ->assertInertia(fn (Assert $page) => $page->where('plan.weightedReturnPct', 34.6));
+            ->assertInertia(fn (Assert $page) => $page->where('portfolio.weightedReturnPct', 34.6));
 
         $this->assertDatabaseHas('audit_logs', [
             'actor_id' => $admin->id,

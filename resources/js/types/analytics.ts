@@ -11,12 +11,14 @@ export type AnalyticsCategory = {
     selected: boolean;
 };
 
-export type AnalyticsPlan = {
+/** Weighted return of the investor's allocations (task 18). */
+export type AnalyticsPortfolio = {
     weightedReturnPct: number | null;
     returnFigureType: FigureType;
 };
 
 export type AnalyticsProps = {
     categories: AnalyticsCategory[];
-    plan: AnalyticsPlan | null;
+    /** null until the investor has allocated money. */
+    portfolio: AnalyticsPortfolio | null;
 };

@@ -1,10 +1,11 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
 import { ActiveProjects } from '@/components/dashboard/active-projects';
-import { CapitalCard } from '@/components/dashboard/capital-card';
 import { CategoryReturns } from '@/components/dashboard/category-returns';
 import { KpiTiles } from '@/components/dashboard/kpi-tiles';
 import { RecentActivity } from '@/components/dashboard/recent-activity';
+import { BalanceCard } from '@/components/investments/balance-card';
+import { ReminderBanner } from '@/components/investments/reminder-banner';
 import { Disclaimer } from '@/components/shared/disclaimer';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/lib/i18n';
@@ -14,11 +15,13 @@ import type { DashboardProps } from '@/types/dashboard';
 
 /**
  * Investor home (route "dashboard", brief §03 Dashboard), built to the Figma
- * frames "02 · Почетна (Dashboard)" and "03 · Desktop". Data comes from
+ * frames "02 · Почетна (Dashboard)", "03 · Desktop" and, since task 18,
+ * "18.3 · Dashboard – unallocated reminder". Data comes from
  * DashboardController; this page only lays it out.
  */
 export default function Dashboard({
-    plan,
+    balance,
+    portfolio,
     projects: projectFigures,
     activeProjects,
     recentUpdates,
@@ -31,17 +34,19 @@ export default function Dashboard({
             <Head title={t('My overview')} />
 
             <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
+                <ReminderBanner unallocatedEur={balance.unallocatedEur} />
+
                 <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-                    <CapitalCard plan={plan} />
+                    <BalanceCard balance={balance} />
                     <KpiTiles
                         projects={projectFigures}
-                        selectedCategories={plan?.allocations.length ?? 0}
+                        myProjects={portfolio?.projectCount ?? 0}
                     />
                 </div>
 
                 <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-                    {plan !== null && (
-                        <CategoryReturns allocations={plan.allocations} />
+                    {portfolio !== null && (
+                        <CategoryReturns allocations={portfolio.categories} />
                     )}
                     <RecentActivity updates={recentUpdates} />
                 </div>

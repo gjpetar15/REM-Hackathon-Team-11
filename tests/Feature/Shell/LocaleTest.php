@@ -26,12 +26,12 @@ class LocaleTest extends TestCase
 
     public function test_validation_messages_follow_the_language(): void
     {
-        $this->post(route('register.store'), [])
+        $this->post(route('login.store'), [])
             ->assertSessionHasErrors(['email' => 'Полето е-пошта е задолжително.']);
 
         $this->post(route('locale.update'), ['locale' => 'en']);
 
-        $this->post(route('register.store'), [])
+        $this->post(route('login.store'), [])
             ->assertSessionHasErrors(['email' => 'The email field is required.']);
     }
 

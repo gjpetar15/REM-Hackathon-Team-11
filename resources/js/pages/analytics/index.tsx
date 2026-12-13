@@ -7,6 +7,7 @@ import { FigureLabel, type FigureType } from '@/components/shared/figure-label';
 import { Button } from '@/components/ui/button';
 import { useFormat } from '@/hooks/use-format';
 import { useTranslation } from '@/lib/i18n';
+import { allocate } from '@/routes/investments';
 import { cn } from '@/lib/utils';
 import type { AnalyticsCategory, AnalyticsProps } from '@/types/analytics';
 import type { PageLayoutProps } from '@/types';
@@ -66,7 +67,7 @@ function CategoryReturn({
                 </span>
                 {category.selected && (
                     <span className="rounded-full bg-white px-2 py-1 text-xs font-medium text-champagne-700">
-                        {t('In your plan')}
+                        {t('You invest here')}
                     </span>
                 )}
                 <span className="inline-flex items-center gap-2">
@@ -128,7 +129,10 @@ function CategoryReturn({
     );
 }
 
-export default function AnalyticsIndex({ categories, plan }: AnalyticsProps) {
+export default function AnalyticsIndex({
+    categories,
+    portfolio: plan,
+}: AnalyticsProps) {
     const { t } = useTranslation();
     const { formatPercent } = useFormat();
     const highestReturn = Math.max(
@@ -165,7 +169,7 @@ export default function AnalyticsIndex({ categories, plan }: AnalyticsProps) {
                                 <div className="mt-3">
                                     <p className="text-sm text-ink-500">
                                         {t(
-                                            'Create an investment plan to see the weighted illustrative return.',
+                                            'Allocate money to projects to see the weighted illustrative return.',
                                         )}
                                     </p>
                                     <Button
@@ -173,8 +177,8 @@ export default function AnalyticsIndex({ categories, plan }: AnalyticsProps) {
                                         variant="outline"
                                         className="mt-3"
                                     >
-                                        <Link href="/investments">
-                                            {t('Create your investment plan')}
+                                        <Link href={allocate()}>
+                                            {t('Allocate money')}
                                         </Link>
                                     </Button>
                                 </div>
@@ -195,7 +199,7 @@ export default function AnalyticsIndex({ categories, plan }: AnalyticsProps) {
                             {plan !== null && (
                                 <p className="mt-2 text-sm text-ink-500">
                                     {t(
-                                        'Weighted by your current allocation; not a forecast.',
+                                        'Weighted by the money you allocated; not a forecast.',
                                     )}
                                 </p>
                             )}
@@ -225,7 +229,7 @@ export default function AnalyticsIndex({ categories, plan }: AnalyticsProps) {
                     <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-ink-500">
                         <span className="inline-flex items-center gap-2">
                             <span className="size-2.5 rounded-full bg-champagne-500" />
-                            {t('Categories in your plan')}
+                            {t('Categories you invest in')}
                         </span>
                         <span className="inline-flex items-center gap-2">
                             <span className="size-2.5 rounded-full bg-ivory-200" />

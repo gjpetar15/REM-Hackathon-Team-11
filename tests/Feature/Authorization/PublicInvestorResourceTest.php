@@ -3,7 +3,7 @@
 namespace Tests\Feature\Authorization;
 
 use App\Http\Resources\PublicInvestorResource;
-use App\Models\InvestmentPlan;
+use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -15,9 +15,9 @@ class PublicInvestorResourceTest extends TestCase
     public function test_an_anonymous_investor_is_shown_by_alias_only(): void
     {
         $investor = User::factory()->create(['name' => 'Ana Trajkovska']);
-        InvestmentPlan::factory()->for($investor, 'investor')->create(['total_capital_eur' => 200000]);
+        Payment::factory()->for($investor, 'investor')->create(['amount_eur' => 200000]);
 
-        $data = (new PublicInvestorResource($investor->load('investmentPlan')))->resolve();
+        $data = (new PublicInvestorResource($investor->load('payments')))->resolve();
 
         $this->assertSame(['id', 'display_name'], array_keys($data));
         $this->assertStringContainsString((string) $investor->public_alias, $data['display_name']);

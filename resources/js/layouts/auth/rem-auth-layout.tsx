@@ -7,7 +7,7 @@ import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
 
 /**
- * REM INVEST auth screens (Figma 01 Login, 01a Sign up, 01b Request pending).
+ * REM INVEST auth screens (Figma 01 Login, 18.1 Accept invitation, password reset).
  * Mobile: navy hero with the brand, then an ivory sheet with the form.
  * Desktop: navy brand panel on the left, the form on the right.
  *

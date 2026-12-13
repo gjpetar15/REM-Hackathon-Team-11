@@ -1,6 +1,6 @@
 import type { Locale } from '@/lib/i18n';
 import type { Auth } from '@/types/auth';
-import type { AdminNav, PageLayoutProps } from '@/types/ui';
+import type { AdminNav, FlashToast, PageLayoutProps } from '@/types/ui';
 
 declare module 'react' {
     interface InputHTMLAttributes<T> {
@@ -18,8 +18,15 @@ declare module '@inertiajs/core' {
             sidebarOpen: boolean;
             demoMode: boolean;
             adminNav: AdminNav | null;
+            /** Unread in-app notifications: the dot on the bell (task 18). */
+            notificationsUnread: number;
             [key: string]: unknown;
         };
         layoutProps: PageLayoutProps;
+        flashDataType: {
+            toast?: FlashToast;
+            /** The invitation link, shown once to the admin (task 18). */
+            invitation?: { url: string; expiresAt: string; emailSent: boolean };
+        };
     }
 }

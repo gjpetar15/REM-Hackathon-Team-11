@@ -14,7 +14,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { useTranslation } from '@/lib/i18n';
-import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 
@@ -106,14 +105,11 @@ export default function Login({ status, canResetPassword }: Props) {
                             {!processing && <ArrowRight aria-hidden />}
                         </Button>
 
+                        {/* Task 18: no public sign-up, investors are invited by REM. */}
                         <p className="text-center text-sm text-ink-500">
-                            {t("Don't have an account?")}{' '}
-                            <TextLink
-                                href={register()}
-                                className={authLinkClass}
-                            >
-                                {t('Request access')}
-                            </TextLink>
+                            {t(
+                                'Access is by invitation only. To get access, contact your REM advisor.',
+                            )}
                         </p>
                     </>
                 )}

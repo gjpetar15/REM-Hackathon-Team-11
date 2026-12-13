@@ -3,15 +3,14 @@
 namespace Tests\Feature;
 
 use App\Enums\AccountStatus;
-use App\Enums\AuditAction;
-use App\Enums\PlanStatus;
+use App\Enums\AllocationStatus;
 use App\Enums\Role;
+use App\Models\Allocation;
 use App\Models\AuditLog;
-use App\Models\Category;
-use App\Models\InvestmentPlan;
-use App\Models\PlanAllocation;
+use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -19,52 +18,30 @@ class AdminWorkflowsTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_admin_can_review_access_requests_and_approve_a_rejected_user_later(): void
+    public function test_admin_can_deactivate_and_reactivate_an_investor_but_not_activate_an_invitation(): void
     {
         $admin = User::factory()->admin()->create();
-        $applicant = User::factory()->pending()->create([
-            'name' => 'New applicant',
-            'phone' => '+38970123456',
-            'email_verified_at' => now(),
-        ]);
+        $investor = User::factory()->create();
+        $invited = User::factory()->invited()->create();
 
         $this->actingAs($admin)
-            ->get(route('admin.index'))
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('admin/access-requests/index')
-                ->where('pendingCount', 1)
-                ->where('requests.data.0.name', 'New applicant')
-                ->where('requests.data.0.phone', '+38970123456')
-                ->has('requests.data.0.emailVerifiedAt'));
-
-        $this->post(route('admin.access-requests.reject', $applicant), ['reason' => 'Please provide a current investor profile.'])
-            ->assertRedirect(route('admin.access-requests.index'));
-
-        $applicant->refresh();
-        $this->assertSame(AccountStatus::Rejected, $applicant->account_status);
-        $this->assertSame('Please provide a current investor profile.', $applicant->status_note);
-        $this->assertNotNull($applicant->status_changed_at);
-        $this->assertSame($admin->id, $applicant->status_changed_by);
-
-        $this->actingAs($applicant)
-            ->get(route('account.declined'))
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('auth/account-declined')
-                ->where('reason', 'Please provide a current investor profile.'));
-
-        $this->actingAs($admin)
-            ->patch(route('admin.users.status', $applicant), ['status' => 'approved'])
+            ->patch(route('admin.users.status', $investor), ['status' => 'deactivated'])
             ->assertRedirect();
+        $this->assertSame(AccountStatus::Deactivated, $investor->refresh()->account_status);
 
-        $applicant->refresh();
-        $this->assertSame(AccountStatus::Approved, $applicant->account_status);
-        $this->assertNull($applicant->status_note);
-        $this->assertSame($admin->id, $applicant->status_changed_by);
+        $this->patch(route('admin.users.status', $investor), ['status' => 'approved'])
+            ->assertRedirect();
+        $this->assertSame(AccountStatus::Approved, $investor->refresh()->account_status);
+        $this->assertSame($admin->id, $investor->status_changed_by);
 
-        $this->post(route('login.store'), [
-            'email' => $applicant->email,
-            'password' => 'password',
-        ])->assertRedirect(route('dashboard'));
+        // Skipping the invitation would leave the investor without a password of their own.
+        $this->patch(route('admin.users.status', $invited), ['status' => 'approved'])
+            ->assertSessionHasErrors('status');
+        $this->assertSame(AccountStatus::Pending, $invited->refresh()->account_status);
+
+        // "Rejected" belonged to the old sign-up flow.
+        $this->patch(route('admin.users.status', $investor), ['status' => 'rejected'])
+            ->assertSessionHasErrors('status');
     }
 
     public function test_admin_can_search_users_change_roles_and_deactivate_accounts_with_audit_entries(): void
@@ -74,12 +51,15 @@ class AdminWorkflowsTest extends TestCase
             'name' => 'Searchable investor',
             'email' => 'searchable@example.test',
         ]);
+        Payment::factory()->for($investor, 'investor')->create(['amount_eur' => 75000]);
 
         $this->actingAs($admin)
             ->get(route('admin.users.index', ['search' => 'searchable', 'status' => 'approved']))
             ->assertInertia(fn (Assert $page) => $page
                 ->component('admin/users/index')
                 ->where('users.data.0.email', 'searchable@example.test')
+                ->where('users.data.0.balance.paidEur', 75000)
+                ->where('users.data.0.balance.unallocatedEur', 75000)
                 ->where('filters.search', 'searchable')
                 ->where('filters.status', 'approved'));
 
@@ -109,90 +89,80 @@ class AdminWorkflowsTest extends TestCase
         $this->assertSame('deactivated', $logs[1]->new_values['account_status']);
     }
 
-    public function test_admin_can_review_a_submitted_plan_and_the_investor_sees_the_reviewed_status(): void
+    public function test_admin_confirms_an_allocation_from_the_queue_and_the_investor_sees_it_locked(): void
     {
+        Notification::fake();
         $admin = User::factory()->admin()->create();
-        $investor = User::factory()->create();
-        $category = Category::factory()->create(['historical_return_pct' => 20]);
-        $plan = InvestmentPlan::factory()->submitted()->for($investor, 'investor')->create([
-            'total_capital_eur' => 200000,
-        ]);
-        PlanAllocation::factory()->for($plan, 'plan')->create([
-            'category_id' => $category->id,
-            'percent' => 100,
-        ]);
+        $investor = User::factory()->create(['name' => 'Queue Investor']);
+        Payment::factory()->for($investor, 'investor')->create(['amount_eur' => 100000]);
+        $allocation = Allocation::factory()->for($investor, 'investor')->create(['amount_eur' => 40000]);
 
         $this->actingAs($admin)
-            ->get(route('admin.plans.index', ['status' => 'submitted']))
+            ->get(route('admin.index'))
             ->assertInertia(fn (Assert $page) => $page
-                ->component('admin/plans/index')
-                ->where('plans.data.0.id', $plan->id));
+                ->component('admin/allocations/index')
+                ->where('filters.status', 'pending')
+                ->where('counts.pending', 1)
+                ->where('allocations.data.0.id', $allocation->id)
+                ->where('allocations.data.0.investor.name', 'Queue Investor')
+                ->where('allocations.data.0.amountEur', 40000));
 
-        $this->get(route('admin.plans.show', $plan))
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('admin/plans/show')
-                ->where('plan.capitalEur', 200000)
-                ->where('plan.weightedReturnPct', 20)
-                ->where('plan.allocations.0.amountEur', 200000)
-                ->where('canReview', true));
+        $this->patch(route('admin.allocations.confirm', $allocation))->assertRedirect();
 
-        $this->patch(route('admin.plans.review', $plan), [
-            'admin_note' => 'Discuss the liquidity timetable with the investor.',
-        ])->assertRedirect(route('admin.plans.show', $plan));
-
-        $plan->refresh();
-        $this->assertSame(PlanStatus::Reviewed, $plan->status);
-        $this->assertSame($admin->id, $plan->reviewed_by);
-        $this->assertNotNull($plan->reviewed_at);
-        $this->assertSame('Discuss the liquidity timetable with the investor.', $plan->admin_note);
+        $allocation->refresh();
+        $this->assertSame(AllocationStatus::Confirmed, $allocation->status);
+        $this->assertSame($admin->id, $allocation->decided_by);
 
         $this->actingAs($investor)
             ->get(route('investments.index'))
             ->assertInertia(fn (Assert $page) => $page
                 ->component('investments/index')
-                ->where('plan.status', 'reviewed')
-                ->missing('plan.adminNote'));
+                ->where('allocations.0.status', 'confirmed')
+                ->where('balance.confirmedEur', 40000)
+                ->where('balance.unallocatedEur', 60000));
 
-        $this->assertDatabaseHas('audit_logs', [
-            'actor_id' => $admin->id,
-            'auditable_type' => 'investment_plan',
-            'auditable_id' => $plan->id,
-            'action' => AuditAction::Updated->value,
-        ]);
+        // Locked: the investor can no longer change or withdraw it.
+        $this->patch(route('investments.allocations.update', $allocation), ['amount_eur' => 1000])->assertForbidden();
+        $this->post(route('investments.allocations.withdraw', $allocation))->assertForbidden();
     }
 
     public function test_investors_cannot_use_admin_screens_or_mutation_endpoints(): void
     {
         $investor = User::factory()->create();
-        $applicant = User::factory()->pending()->create();
-        $plan = InvestmentPlan::factory()->submitted()->create();
+        $other = User::factory()->create();
+        $invited = User::factory()->invited()->create();
+        $allocation = Allocation::factory()->create();
+        $payment = Payment::factory()->for($other, 'investor')->create();
 
-        $this->actingAs($investor)
-            ->get(route('admin.access-requests.index'))
-            ->assertForbidden();
+        $this->actingAs($investor);
 
-        $this->post(route('admin.access-requests.approve', $applicant))
-            ->assertForbidden();
+        $this->get(route('admin.allocations.index'))->assertForbidden();
+        $this->get(route('admin.users.index'))->assertForbidden();
+        $this->get(route('admin.users.show', $other))->assertForbidden();
+        $this->get(route('admin.users.create'))->assertForbidden();
+        $this->post(route('admin.users.store'), [])->assertForbidden();
+        $this->post(route('admin.users.invitation', $invited))->assertForbidden();
+        $this->patch(route('admin.users.role', $other), ['role' => 'admin'])->assertForbidden();
+        $this->patch(route('admin.allocations.confirm', $allocation))->assertForbidden();
+        $this->patch(route('admin.allocations.decline', $allocation), ['reason' => 'No'])->assertForbidden();
+        $this->post(route('admin.allocations.confirm-all', $other))->assertForbidden();
+        $this->post(route('admin.payments.store', $investor), ['amount_eur' => 1000000, 'paid_on' => now()->toDateString()])->assertForbidden();
+        $this->put(route('admin.payments.update', $payment), ['amount_eur' => 1, 'paid_on' => now()->toDateString()])->assertForbidden();
+        $this->delete(route('admin.payments.destroy', $payment))->assertForbidden();
+        $this->get(route('admin.audit-log.index'))->assertForbidden();
 
-        $this->patch(route('admin.users.role', $applicant), ['role' => 'admin'])
-            ->assertForbidden();
-
-        $this->patch(route('admin.plans.review', $plan))
-            ->assertForbidden();
-
-        $this->get(route('admin.audit-log.index'))
-            ->assertForbidden();
-
-        $this->assertSame(0, AuditLog::count());
+        $this->assertSame(AllocationStatus::Pending, $allocation->refresh()->status);
+        $this->assertSame(0, $investor->payments()->count());
+        $this->assertSame(0, AuditLog::where('actor_id', $investor->id)->count());
     }
 
     public function test_audit_log_screen_shows_admin_actions(): void
     {
         $admin = User::factory()->admin()->create();
-        $applicant = User::factory()->pending()->create();
+        $investor = User::factory()->create();
 
         $this->actingAs($admin)
-            ->post(route('admin.access-requests.approve', $applicant))
+            ->patch(route('admin.users.status', $investor), ['status' => 'deactivated'])
             ->assertRedirect();
 
         $this->get(route('admin.audit-log.index'))
@@ -201,7 +171,7 @@ class AdminWorkflowsTest extends TestCase
                 ->where('entries.data.0.actor', $admin->name)
                 ->where('entries.data.0.table', 'users')
                 ->where('entries.data.0.action', 'updated')
-                ->where('entries.data.0.oldValues.account_status', 'pending')
-                ->where('entries.data.0.newValues.account_status', 'approved'));
+                ->where('entries.data.0.oldValues.account_status', 'approved')
+                ->where('entries.data.0.newValues.account_status', 'deactivated'));
     }
 }
