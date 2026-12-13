@@ -8,7 +8,6 @@ import {
     TriangleAlert,
     UserRoundX,
 } from 'lucide-react';
-import type { FormEvent } from 'react';
 import { AccountStatusChip } from '@/components/admin/account-status-chip';
 import { AllocationActions } from '@/components/admin/allocation-actions';
 import {
@@ -25,7 +24,6 @@ import { confirmAll } from '@/routes/admin/allocations';
 import {
     index as usersIndex,
     invitation as resendInvitation,
-    role as changeRole,
     status as changeStatus,
 } from '@/routes/admin/users';
 import type { AccountStatus, Role } from '@/types/auth';
@@ -118,25 +116,19 @@ function InvitationLink() {
     );
 }
 
-/** Resend invitation, deactivate / reactivate, change role. */
+/** Resend the invitation, deactivate / reactivate. Roles never change. */
 function AccountActions({ investor, can }: Pick<Props, 'investor' | 'can'>) {
     const { t } = useTranslation();
     const inviteForm = useForm({});
     const statusForm = useForm<{ status: AccountStatus }>({
         status: investor.status,
     });
-    const roleForm = useForm<{ role: Role }>({ role: investor.role });
 
     const setStatus = (status: AccountStatus) => {
         statusForm.transform(() => ({ status }));
         statusForm.patch(changeStatus(investor.id).url, {
             preserveScroll: true,
         });
-    };
-
-    const submitRole = (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        roleForm.patch(changeRole(investor.id).url, { preserveScroll: true });
     };
 
     return (
@@ -155,36 +147,6 @@ function AccountActions({ investor, can }: Pick<Props, 'investor' | 'can'>) {
                     <Mail aria-hidden />
                     {t('Send a new invitation')}
                 </Button>
-            )}
-            {can.changeStatus && investor.status === 'approved' && (
-                <form onSubmit={submitRole} className="flex items-center gap-1">
-                    <label className="sr-only" htmlFor="role">
-                        {t('Role')}
-                    </label>
-                    <select
-                        id="role"
-                        value={roleForm.data.role}
-                        onChange={(event) =>
-                            roleForm.setData('role', event.target.value as Role)
-                        }
-                        className="h-8 rounded-md border border-input bg-background px-2 text-sm"
-                    >
-                        <option value="investor">{t('Investor')}</option>
-                        <option value="admin">{t('Admin')}</option>
-                    </select>
-                    <Button
-                        type="submit"
-                        size="sm"
-                        variant="outline"
-                        disabled={
-                            roleForm.processing ||
-                            roleForm.data.role === investor.role
-                        }
-                    >
-                        <ShieldCheck aria-hidden />
-                        {t('Save role')}
-                    </Button>
-                </form>
             )}
             {can.changeStatus && investor.status === 'approved' && (
                 <Button
@@ -209,9 +171,9 @@ function AccountActions({ investor, can }: Pick<Props, 'investor' | 'can'>) {
                     {t('Reactivate')}
                 </Button>
             )}
-            {(statusForm.errors.status || roleForm.errors.role) && (
+            {statusForm.errors.status && (
                 <p className="w-full text-xs text-danger-600">
-                    {statusForm.errors.status || roleForm.errors.role}
+                    {statusForm.errors.status}
                 </p>
             )}
         </div>
@@ -237,6 +199,8 @@ export default function AdminUserShow({
     const pendingCount = allocations.filter(
         (allocation) => allocation.status === 'pending',
     ).length;
+    // Admins manage REM INVEST and do not invest: no money sections.
+    const isAdminAccount = investor.role === 'admin';
 
     return (
         <>
@@ -247,7 +211,7 @@ export default function AdminUserShow({
                     className="inline-flex w-fit items-center gap-2 text-sm font-medium text-ink-700 hover:text-navy-900"
                 >
                     <ArrowLeft aria-hidden className="size-4" />
-                    {t('Back to investors')}
+                    {t('Back to users')}
                 </Link>
 
                 <section className="grid gap-4 rounded-2xl border border-line bg-card p-5 md:p-6">
@@ -262,7 +226,18 @@ export default function AdminUserShow({
                                     .join(' · ')}
                             </p>
                         </div>
-                        <AccountStatusChip status={investor.status} />
+                        <div className="flex flex-wrap gap-2">
+                            {isAdminAccount && (
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-navy-100 px-2.5 py-1 text-xs font-medium text-navy-800">
+                                    <ShieldCheck
+                                        aria-hidden
+                                        className="size-3.5"
+                                    />
+                                    {t('Administrator')}
+                                </span>
+                            )}
+                            <AccountStatusChip status={investor.status} />
+                        </div>
                     </div>
                     <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
                         <div>
@@ -281,223 +256,254 @@ export default function AdminUserShow({
                                     : t('Macedonian')}
                             </dd>
                         </div>
-                        <div>
-                            <dt className="text-ink-500">
-                                {t('Reminder emails')}
-                            </dt>
-                            <dd className="font-medium text-ink-900">
-                                {investor.emailReminders ? t('On') : t('Off')}
-                            </dd>
-                        </div>
+                        {!isAdminAccount && (
+                            <div>
+                                <dt className="text-ink-500">
+                                    {t('Reminder emails')}
+                                </dt>
+                                <dd className="font-medium text-ink-900">
+                                    {investor.emailReminders
+                                        ? t('On')
+                                        : t('Off')}
+                                </dd>
+                            </div>
+                        )}
                     </dl>
                     <AccountActions investor={investor} can={can} />
                 </section>
 
                 <InvitationLink />
 
-                <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:items-start">
-                    <BalanceCard balance={balance} />
+                {isAdminAccount ? (
+                    <p className="rounded-2xl border border-line bg-card px-5 py-4 text-sm text-ink-700">
+                        {t(
+                            'Administrators manage REM INVEST: investors, payments, confirmations, projects and news. They do not invest, so there are no payments or allocations here.',
+                        )}
+                    </p>
+                ) : (
+                    <>
+                        <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:items-start">
+                            <BalanceCard balance={balance} />
 
-                    <section
-                        aria-labelledby="payments-heading"
-                        className="rounded-2xl border border-line bg-card px-5 pb-2"
-                    >
-                        <div className="flex flex-wrap items-center justify-between gap-2 pt-5 pb-2">
-                            <h2
-                                id="payments-heading"
-                                className="font-semibold text-navy-900"
+                            <section
+                                aria-labelledby="payments-heading"
+                                className="rounded-2xl border border-line bg-card px-5 pb-2"
                             >
-                                {t('Payments')}
-                            </h2>
-                            {can.recordPayments && (
-                                <PaymentDialog
-                                    investorId={investor.id}
-                                    today={today}
-                                />
-                            )}
-                        </div>
-                        {payments.length === 0 ? (
-                            <p className="py-4 text-sm text-ink-500">
-                                {t('No payments recorded yet.')}
-                            </p>
-                        ) : (
-                            <ul className="divide-y divide-line">
-                                {payments.map((payment) => (
-                                    <li
-                                        key={payment.id}
-                                        className="flex items-center gap-3 py-3"
+                                <div className="flex flex-wrap items-center justify-between gap-2 pt-5 pb-2">
+                                    <h2
+                                        id="payments-heading"
+                                        className="font-semibold text-navy-900"
                                     >
-                                        <div className="min-w-0 flex-1">
-                                            <p className="font-medium text-ink-900">
-                                                {formatDate(
-                                                    payment.paidOn,
-                                                    'short',
-                                                )}
-                                                {payment.reference &&
-                                                    ` · ${payment.reference}`}
-                                            </p>
-                                            <p className="text-xs text-ink-500">
-                                                {[
-                                                    payment.createdBy &&
-                                                        t('Recorded by :name', {
-                                                            name: payment.createdBy,
-                                                        }),
-                                                    payment.note,
-                                                ]
-                                                    .filter(Boolean)
-                                                    .join(' · ')}
-                                            </p>
-                                        </div>
-                                        <span className="font-semibold text-ink-900 tabular-nums">
-                                            {formatEUR(payment.amountEur)}
-                                        </span>
-                                        {can.recordPayments && (
-                                            <span className="flex">
-                                                <PaymentDialog
-                                                    investorId={investor.id}
-                                                    payment={payment}
-                                                    today={today}
-                                                />
-                                                <DeletePaymentButton
-                                                    payment={payment}
-                                                />
-                                            </span>
-                                        )}
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </section>
-                </div>
-
-                <section
-                    aria-labelledby="allocations-heading"
-                    className="overflow-hidden rounded-2xl border border-line bg-card"
-                >
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-4">
-                        <h2
-                            id="allocations-heading"
-                            className="font-semibold text-navy-900"
-                        >
-                            {t('Allocations')}
-                        </h2>
-                        {pendingCount > 1 && (
-                            <Button
-                                type="button"
-                                size="sm"
-                                disabled={confirmAllForm.processing}
-                                onClick={() =>
-                                    confirmAllForm.post(
-                                        confirmAll(investor.id).url,
-                                        { preserveScroll: true },
-                                    )
-                                }
-                                className="bg-emerald-700 text-white hover:bg-emerald-800"
-                            >
-                                <Check aria-hidden />
-                                {t('Confirm all (:count)', {
-                                    count: pendingCount,
-                                })}
-                            </Button>
-                        )}
-                    </div>
-                    {allocations.length === 0 ? (
-                        <p className="px-5 py-4 text-sm text-ink-500">
-                            {t('No allocations yet.')}
-                        </p>
-                    ) : (
-                        <div className="overflow-x-auto">
-                            <table className="stack-table w-full min-w-[720px] text-left text-sm">
-                                <thead className="bg-ivory-50 text-xs text-ink-500">
-                                    <tr>
-                                        <th className="px-5 py-3">
-                                            {t('Project')}
-                                        </th>
-                                        <th className="px-5 py-3 text-right">
-                                            {t('Amount')}
-                                        </th>
-                                        <th className="px-5 py-3">
-                                            {t('Status')}
-                                        </th>
-                                        <th className="px-5 py-3">
-                                            <span className="sr-only">
-                                                {t('Actions')}
-                                            </span>
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-line">
-                                    {allocations.map((allocation) => (
-                                        <tr
-                                            key={allocation.id}
-                                            className="align-top"
-                                        >
-                                            <td className="px-5 py-3">
-                                                <p className="font-medium text-ink-900">
-                                                    {allocation.projectName}
-                                                </p>
-                                                <p className="text-xs text-ink-500">
-                                                    {allocation.categoryName} ·{' '}
-                                                    {formatDate(
-                                                        allocation.submittedAt,
-                                                        'short',
-                                                    )}
-                                                </p>
-                                                {allocation.declineReason && (
-                                                    <p className="mt-1 text-xs text-danger-600">
-                                                        {t('Reason: :reason', {
-                                                            reason: allocation.declineReason,
-                                                        })}
+                                        {t('Payments')}
+                                    </h2>
+                                    {can.recordPayments && (
+                                        <PaymentDialog
+                                            investorId={investor.id}
+                                            today={today}
+                                        />
+                                    )}
+                                </div>
+                                {payments.length === 0 ? (
+                                    <p className="py-4 text-sm text-ink-500">
+                                        {t('No payments recorded yet.')}
+                                    </p>
+                                ) : (
+                                    <ul className="divide-y divide-line">
+                                        {payments.map((payment) => (
+                                            <li
+                                                key={payment.id}
+                                                className="flex items-center gap-3 py-3"
+                                            >
+                                                <div className="min-w-0 flex-1">
+                                                    <p className="font-medium text-ink-900">
+                                                        {formatDate(
+                                                            payment.paidOn,
+                                                            'short',
+                                                        )}
+                                                        {payment.reference &&
+                                                            ` · ${payment.reference}`}
                                                     </p>
+                                                    <p className="text-xs text-ink-500">
+                                                        {[
+                                                            payment.createdBy &&
+                                                                t(
+                                                                    'Recorded by :name',
+                                                                    {
+                                                                        name: payment.createdBy,
+                                                                    },
+                                                                ),
+                                                            payment.note,
+                                                        ]
+                                                            .filter(Boolean)
+                                                            .join(' · ')}
+                                                    </p>
+                                                </div>
+                                                <span className="font-semibold text-ink-900 tabular-nums">
+                                                    {formatEUR(
+                                                        payment.amountEur,
+                                                    )}
+                                                </span>
+                                                {can.recordPayments && (
+                                                    <span className="flex">
+                                                        <PaymentDialog
+                                                            investorId={
+                                                                investor.id
+                                                            }
+                                                            payment={payment}
+                                                            today={today}
+                                                        />
+                                                        <DeletePaymentButton
+                                                            payment={payment}
+                                                        />
+                                                    </span>
                                                 )}
-                                            </td>
-                                            <td
-                                                data-label={t('Amount')}
-                                                className="px-5 py-3 text-right font-semibold tabular-nums"
-                                            >
-                                                {formatEUR(
-                                                    allocation.amountEur,
-                                                )}
-                                            </td>
-                                            <td
-                                                data-label={t('Status')}
-                                                className="px-5 py-3"
-                                            >
-                                                <div>
-                                                    <AllocationStatusChip
-                                                        status={
-                                                            allocation.status
-                                                        }
-                                                    />
-                                                    {allocation.decidedBy && (
-                                                        <p className="mt-1 text-xs text-ink-500">
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+                            </section>
+                        </div>
+
+                        <section
+                            aria-labelledby="allocations-heading"
+                            className="overflow-hidden rounded-2xl border border-line bg-card"
+                        >
+                            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-4">
+                                <h2
+                                    id="allocations-heading"
+                                    className="font-semibold text-navy-900"
+                                >
+                                    {t('Allocations')}
+                                </h2>
+                                {pendingCount > 1 && (
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        disabled={confirmAllForm.processing}
+                                        onClick={() =>
+                                            confirmAllForm.post(
+                                                confirmAll(investor.id).url,
+                                                { preserveScroll: true },
+                                            )
+                                        }
+                                        className="bg-emerald-700 text-white hover:bg-emerald-800"
+                                    >
+                                        <Check aria-hidden />
+                                        {t('Confirm all (:count)', {
+                                            count: pendingCount,
+                                        })}
+                                    </Button>
+                                )}
+                            </div>
+                            {allocations.length === 0 ? (
+                                <p className="px-5 py-4 text-sm text-ink-500">
+                                    {t('No allocations yet.')}
+                                </p>
+                            ) : (
+                                <div className="overflow-x-auto">
+                                    <table className="stack-table w-full min-w-[720px] text-left text-sm">
+                                        <thead className="bg-ivory-50 text-xs text-ink-500">
+                                            <tr>
+                                                <th className="px-5 py-3">
+                                                    {t('Project')}
+                                                </th>
+                                                <th className="px-5 py-3 text-right">
+                                                    {t('Amount')}
+                                                </th>
+                                                <th className="px-5 py-3">
+                                                    {t('Status')}
+                                                </th>
+                                                <th className="px-5 py-3">
+                                                    <span className="sr-only">
+                                                        {t('Actions')}
+                                                    </span>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-line">
+                                            {allocations.map((allocation) => (
+                                                <tr
+                                                    key={allocation.id}
+                                                    className="align-top"
+                                                >
+                                                    <td className="px-5 py-3">
+                                                        <p className="font-medium text-ink-900">
                                                             {
-                                                                allocation.decidedBy
+                                                                allocation.projectName
                                                             }
                                                         </p>
-                                                    )}
-                                                </div>
-                                            </td>
-                                            <td className="px-5 py-3">
-                                                {allocation.status ===
-                                                    'pending' && (
-                                                    <AllocationActions
-                                                        allocation={allocation}
-                                                    />
-                                                )}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    )}
-                </section>
+                                                        <p className="text-xs text-ink-500">
+                                                            {
+                                                                allocation.categoryName
+                                                            }{' '}
+                                                            ·{' '}
+                                                            {formatDate(
+                                                                allocation.submittedAt,
+                                                                'short',
+                                                            )}
+                                                        </p>
+                                                        {allocation.declineReason && (
+                                                            <p className="mt-1 text-xs text-danger-600">
+                                                                {t(
+                                                                    'Reason: :reason',
+                                                                    {
+                                                                        reason: allocation.declineReason,
+                                                                    },
+                                                                )}
+                                                            </p>
+                                                        )}
+                                                    </td>
+                                                    <td
+                                                        data-label={t('Amount')}
+                                                        className="px-5 py-3 text-right font-semibold tabular-nums"
+                                                    >
+                                                        {formatEUR(
+                                                            allocation.amountEur,
+                                                        )}
+                                                    </td>
+                                                    <td
+                                                        data-label={t('Status')}
+                                                        className="px-5 py-3"
+                                                    >
+                                                        <div>
+                                                            <AllocationStatusChip
+                                                                status={
+                                                                    allocation.status
+                                                                }
+                                                            />
+                                                            {allocation.decidedBy && (
+                                                                <p className="mt-1 text-xs text-ink-500">
+                                                                    {
+                                                                        allocation.decidedBy
+                                                                    }
+                                                                </p>
+                                                            )}
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-5 py-3">
+                                                        {allocation.status ===
+                                                            'pending' && (
+                                                            <AllocationActions
+                                                                allocation={
+                                                                    allocation
+                                                                }
+                                                            />
+                                                        )}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            )}
+                        </section>
+                    </>
+                )}
             </div>
         </>
     );
 }
 
 AdminUserShow.layout = {
-    titleKey: 'Investor',
+    titleKey: 'User',
 } satisfies PageLayoutProps;

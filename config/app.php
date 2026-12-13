@@ -17,19 +17,6 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Demo Mode (REM INVEST)
-    |--------------------------------------------------------------------------
-    |
-    | While true, the investor app shows the "DEMO · Simulated data" badge and
-    | every figure is treated as simulated (brief §06, data integrity). Turn it
-    | off only once real, REM-approved data is loaded.
-    |
-    */
-
-    'demo_mode' => (bool) env('DEMO_MODE', true),
-
-    /*
-    |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
     |

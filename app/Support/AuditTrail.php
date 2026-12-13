@@ -118,7 +118,7 @@ class AuditTrail
             'management_rental' => 'Management & rental',
             'income_return' => 'Income & return',
         ],
-        'figure_type' => ['actual' => 'Actual', 'historical' => 'Historical', 'target' => 'Target', 'simulated' => 'Simulated'],
+        'figure_type' => ['actual' => 'Actual', 'historical' => 'Historical', 'target' => 'Target', 'simulated' => 'Estimated'],
         'kind' => ['progress' => 'Progress', 'milestone' => 'Milestone', 'sold' => 'Sold', 'news' => 'News'],
     ];
 

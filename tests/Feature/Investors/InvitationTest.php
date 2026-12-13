@@ -6,6 +6,7 @@ use App\Actions\Investors\AcceptInvitation;
 use App\Actions\Investors\SendInvitation;
 use App\Enums\AccountStatus;
 use App\Enums\AuditAction;
+use App\Enums\Role;
 use App\Models\AuditLog;
 use App\Models\User;
 use App\Notifications\InvestorInvitation;
@@ -29,6 +30,7 @@ class InvitationTest extends TestCase
     private function newInvestor(array $overrides = []): array
     {
         return [
+            'role' => 'investor',
             'name' => 'Marija Petrovska',
             'email' => 'Marija@Primer.mk',
             'phone' => '+389 70 123 456',
@@ -112,6 +114,79 @@ class InvitationTest extends TestCase
         $this->assertDatabaseMissing('users', ['email' => 'marija@primer.mk']);
     }
 
+    public function test_an_admin_creates_another_admin_with_only_a_name_an_email_and_the_language(): void
+    {
+        Notification::fake();
+        $admin = User::factory()->admin()->create();
+
+        // No payment and no phone: admins do not invest. Stray payment fields are ignored.
+        $response = $this->actingAs($admin)->post(route('admin.users.store'), [
+            'role' => 'admin',
+            'name' => 'Petra Ilievska',
+            'email' => 'petra@rem.mk',
+            'locale' => 'en',
+            'amount_eur' => '0',
+        ]);
+
+        $newAdmin = User::where('email', 'petra@rem.mk')->firstOrFail();
+        $response->assertSessionHasNoErrors()->assertRedirect(route('admin.users.show', $newAdmin));
+        $this->assertSame(Role::Admin, $newAdmin->role);
+        $this->assertSame(AccountStatus::Pending, $newAdmin->account_status);
+        $this->assertSame(0, $newAdmin->payments()->count());
+        Notification::assertSentTo($newAdmin, InvestorInvitation::class);
+
+        // Invited, not yet an admin: the admin area stays closed until they accept.
+        $this->assertFalse($newAdmin->isAdmin());
+
+        $this->get(route('admin.users.show', $newAdmin))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('investor.role', 'admin')
+                ->where('can.invite', true)
+                ->where('can.recordPayments', false));
+    }
+
+    public function test_the_account_type_is_required_and_an_investor_still_needs_the_first_payment(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $this->actingAs($admin);
+
+        $this->post(route('admin.users.store'), $this->newInvestor(['role' => 'owner']))
+            ->assertSessionHasErrors('role');
+
+        $this->post(route('admin.users.store'), $this->newInvestor(['amount_eur' => '', 'paid_on' => '']))
+            ->assertSessionHasErrors(['amount_eur', 'paid_on']);
+
+        $this->assertDatabaseMissing('users', ['email' => 'marija@primer.mk']);
+    }
+
+    public function test_an_invited_admin_accepts_and_lands_in_the_admin_area(): void
+    {
+        Notification::fake();
+        $this->actingAs(User::factory()->admin()->create())->post(route('admin.users.store'), [
+            'role' => 'admin',
+            'name' => 'Petra Ilievska',
+            'email' => 'petra@rem.mk',
+            'locale' => 'mk',
+        ]);
+        $this->post(route('logout'));
+
+        $newAdmin = User::where('email', 'petra@rem.mk')->firstOrFail();
+        $url = $this->invitationUrlFor($newAdmin);
+
+        $this->get($url)->assertInertia(fn (Assert $page) => $page->where('valid', true)->where('forAdmin', true));
+
+        $this->post(route('invitation.accept'), [
+            'token' => basename((string) parse_url($url, PHP_URL_PATH)),
+            'email' => 'petra@rem.mk',
+            'password' => 'a-new-Password-1',
+            'password_confirmation' => 'a-new-Password-1',
+            'privacy' => '1',
+        ])->assertRedirect(route('admin.index'));
+
+        $this->assertTrue($newAdmin->refresh()->isAdmin());
+        $this->get(route('dashboard'))->assertRedirect(route('admin.index'));
+    }
+
     public function test_the_investor_accepts_the_invitation_and_lands_on_the_dashboard(): void
     {
         Notification::fake();
@@ -128,7 +203,8 @@ class InvitationTest extends TestCase
                 ->component('auth/accept-invitation')
                 ->where('valid', true)
                 ->where('email', 'marija@primer.mk')
-                ->where('name', 'Marija Petrovska'));
+                ->where('name', 'Marija Petrovska')
+                ->where('forAdmin', false));
 
         $token = basename((string) parse_url($url, PHP_URL_PATH));
 

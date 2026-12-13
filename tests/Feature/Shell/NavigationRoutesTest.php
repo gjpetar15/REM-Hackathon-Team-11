@@ -49,6 +49,14 @@ class NavigationRoutesTest extends TestCase
     }
 
     #[DataProvider('investorRoutes')]
+    public function test_admins_are_sent_from_every_investor_page_to_the_admin_area(string $route, string $component): void
+    {
+        $this->actingAs(User::factory()->admin()->create())
+            ->get(route($route))
+            ->assertRedirect(route('admin.index'));
+    }
+
+    #[DataProvider('investorRoutes')]
     public function test_approved_investors_can_open_every_investor_page(string $route, string $component): void
     {
         $this->actingAs(User::factory()->create())

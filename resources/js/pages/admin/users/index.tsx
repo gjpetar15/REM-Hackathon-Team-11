@@ -78,11 +78,11 @@ export default function AdminUsersIndex({ users, filters, counts }: Props) {
 
     return (
         <>
-            <Head title={t('Investors')} />
+            <Head title={t('Users')} />
             <section className="grid gap-4">
                 <p className="text-sm text-ink-500">
                     {t(
-                        'Investors join by invitation only. Create the account, record the first payment and REM sends the invitation.',
+                        'Investors and admins join by invitation only. Create the account (an investor starts with their first payment) and REM sends the invitation.',
                     )}
                 </p>
 
@@ -145,7 +145,7 @@ export default function AdminUsersIndex({ users, filters, counts }: Props) {
                     <Button asChild>
                         <Link href={usersCreate()}>
                             <UserPlus aria-hidden />
-                            {t('New investor')}
+                            {t('New user')}
                         </Link>
                     </Button>
                 </div>
@@ -165,7 +165,7 @@ export default function AdminUsersIndex({ users, filters, counts }: Props) {
                                 <thead className="border-b border-line bg-ivory-50 text-xs font-semibold tracking-wide text-ink-500 uppercase">
                                     <tr>
                                         <th className="px-4 py-3">
-                                            {t('Investor')}
+                                            {t('User')}
                                         </th>
                                         <th className="px-4 py-3">
                                             {t('Account status')}
@@ -304,5 +304,5 @@ export default function AdminUsersIndex({ users, filters, counts }: Props) {
 }
 
 AdminUsersIndex.layout = {
-    titleKey: 'Investors',
+    titleKey: 'Users',
 } satisfies PageLayoutProps;

@@ -164,7 +164,7 @@ class DemoContentSeeder extends Seeder
         $password = 'Demo-Only-2026!';
         $users = [
             'admin@rem-invest.test' => [
-                'name' => 'REM Demo Admin',
+                'name' => 'REM Admin',
                 'role' => Role::Admin,
                 'account_status' => AccountStatus::Approved,
             ],
@@ -188,20 +188,20 @@ class DemoContentSeeder extends Seeder
             ],
             // Invited by REM, invitation not accepted yet.
             'investor.pending.one@rem-invest.test' => [
-                'name' => 'Demo Invited One',
+                'name' => 'Ivana Kostova',
                 'role' => Role::Investor,
                 'account_status' => AccountStatus::Pending,
             ],
             'investor.pending.two@rem-invest.test' => [
-                'name' => 'Demo Invited Two',
+                'name' => 'Stefan Ristovski',
                 'role' => Role::Investor,
                 'account_status' => AccountStatus::Pending,
             ],
             'investor.rejected@rem-invest.test' => [
-                'name' => 'Demo Deactivated Investor',
+                'name' => 'Goran Nikolov',
                 'role' => Role::Investor,
                 'account_status' => AccountStatus::Deactivated,
-                'status_note' => 'Deactivated for the demo.',
+                'status_note' => 'Account closed at the investor\'s request.',
             ],
         ];
         $result = [];

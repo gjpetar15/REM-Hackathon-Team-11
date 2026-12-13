@@ -5,7 +5,6 @@ import {
     Languages,
     LogOut,
     Mail,
-    ShieldCheck,
     ShieldQuestion,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -30,7 +29,6 @@ import { useInitials } from '@/hooks/use-initials';
 import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { logout } from '@/routes';
-import { index as adminIndex } from '@/routes/admin';
 import { update as updateName } from '@/routes/profile/name';
 import { update as updateVisibility } from '@/routes/profile/visibility';
 import { edit as editSecurity } from '@/routes/security';
@@ -92,7 +90,6 @@ export default function ProfileShow({
     const { t } = useTranslation();
     const getInitials = useInitials();
     const user = auth.user;
-    const isAdmin = user.role === 'admin' && user.account_status === 'approved';
 
     const nameForm = useForm({ name: user.name });
     const [visibility, setVisibility] = useState<Visibility>(user.visibility);
@@ -189,8 +186,7 @@ export default function ProfileShow({
                     disabled={savingVisibility}
                 />
 
-                {/* Investors only: admins get no investor notifications. */}
-                {!isAdmin && <NotificationSettings {...notifications} />}
+                <NotificationSettings {...notifications} />
 
                 <SettingsList>
                     <div className={cn(row, 'flex-wrap')}>
@@ -215,19 +211,6 @@ export default function ProfileShow({
                         />
                         <Chevron className="ml-auto" />
                     </Link>
-
-                    {isAdmin && (
-                        <Link
-                            href={adminIndex()}
-                            className={cn(row, 'hover:bg-ivory-50')}
-                        >
-                            <RowLabel
-                                icon={ShieldCheck}
-                                label={t('Admin panel')}
-                            />
-                            <Chevron className="ml-auto" />
-                        </Link>
-                    )}
 
                     <Collapsible>
                         <CollapsibleTrigger

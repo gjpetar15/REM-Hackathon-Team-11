@@ -11,6 +11,7 @@ use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -44,7 +45,7 @@ class AdminWorkflowsTest extends TestCase
             ->assertSessionHasErrors('status');
     }
 
-    public function test_admin_can_search_users_change_roles_and_deactivate_accounts_with_audit_entries(): void
+    public function test_admin_can_search_users_and_deactivate_accounts_with_audit_entries(): void
     {
         $admin = User::factory()->admin()->create();
         $investor = User::factory()->create([
@@ -63,12 +64,6 @@ class AdminWorkflowsTest extends TestCase
                 ->where('filters.search', 'searchable')
                 ->where('filters.status', 'approved'));
 
-        $this->patch(route('admin.users.role', $investor), ['role' => 'admin'])
-            ->assertRedirect();
-
-        $investor->refresh();
-        $this->assertSame(Role::Admin, $investor->role);
-
         $this->patch(route('admin.users.status', $investor), ['status' => 'deactivated'])
             ->assertRedirect();
 
@@ -82,11 +77,23 @@ class AdminWorkflowsTest extends TestCase
             ->orderBy('id')
             ->get();
 
-        $this->assertCount(2, $logs);
-        $this->assertSame('investor', $logs[0]->old_values['role']);
-        $this->assertSame('admin', $logs[0]->new_values['role']);
-        $this->assertSame('approved', $logs[1]->old_values['account_status']);
-        $this->assertSame('deactivated', $logs[1]->new_values['account_status']);
+        $this->assertCount(1, $logs);
+        $this->assertSame('approved', $logs[0]->old_values['account_status']);
+        $this->assertSame('deactivated', $logs[0]->new_values['account_status']);
+    }
+
+    public function test_existing_accounts_never_change_role(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $investor = User::factory()->create();
+
+        // There is no role switch any more: roles are chosen when the account is created.
+        $this->assertFalse(Route::has('admin.users.role'));
+        $this->actingAs($admin)
+            ->patch('/admin/users/'.$investor->id.'/role', ['role' => 'admin'])
+            ->assertNotFound();
+
+        $this->assertSame(Role::Investor, $investor->refresh()->role);
     }
 
     public function test_admin_confirms_an_allocation_from_the_queue_and_the_investor_sees_it_locked(): void
@@ -142,7 +149,6 @@ class AdminWorkflowsTest extends TestCase
         $this->get(route('admin.users.create'))->assertForbidden();
         $this->post(route('admin.users.store'), [])->assertForbidden();
         $this->post(route('admin.users.invitation', $invited))->assertForbidden();
-        $this->patch(route('admin.users.role', $other), ['role' => 'admin'])->assertForbidden();
         $this->patch(route('admin.allocations.confirm', $allocation))->assertForbidden();
         $this->patch(route('admin.allocations.decline', $allocation), ['reason' => 'No'])->assertForbidden();
         $this->post(route('admin.allocations.confirm-all', $other))->assertForbidden();

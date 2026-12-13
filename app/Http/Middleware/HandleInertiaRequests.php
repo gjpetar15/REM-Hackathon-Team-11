@@ -65,14 +65,12 @@ class HandleInertiaRequests extends Middleware
             'translations' => Inertia::once(fn (): array => Translations::for(app()->getLocale()))
                 ->as('translations.'.app()->getLocale()),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
-            // Task 06: the "DEMO · Simulated data" badge.
-            'demoMode' => (bool) config('app.demo_mode'),
             // Badge counts for the admin sidebar, only on admin pages.
             'adminNav' => fn () => $request->routeIs('admin.*') && $request->user()?->isAdmin()
                 ? ['pendingAllocations' => Allocation::query()->where('status', AllocationStatus::Pending)->count()]
                 : null,
-            // Task 18: the dot on the bell.
-            'notificationsUnread' => fn (): int => $request->user()?->isApproved()
+            // Task 18: the dot on the investor's bell (admins get no investor notifications).
+            'notificationsUnread' => fn (): int => $request->user()?->isApprovedInvestor()
                 ? $request->user()->unreadNotifications()->count()
                 : 0,
         ];

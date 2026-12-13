@@ -1,6 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
 import { NotificationsMenu } from '@/components/notifications/notifications-menu';
-import { DemoBadge } from '@/components/shell/demo-badge';
 import { RemLogo } from '@/components/shell/rem-logo';
 import { useInitials } from '@/hooks/use-initials';
 import { useTranslation } from '@/lib/i18n';
@@ -18,9 +17,9 @@ type Props = {
  * Header of the investor portal, as in Figma (02 · Dashboard / 03 · Desktop):
  *
  *  - below 768px: a navy bar with the logo, bell and avatar → Profile that
- *    stays at the top while scrolling, then the greeting, page title and
- *    DEMO chip, which scroll away;
- *  - from 768px: greeting, title and DEMO chip on the page, bell on the right
+ *    stays at the top while scrolling, then the greeting and page title,
+ *    which scroll away;
+ *  - from 768px: greeting and title on the page, bell on the right
  *    (logo and user live in the sidebar).
  */
 export function InvestorHeader({ greeting, title }: Props) {
@@ -71,7 +70,6 @@ export function InvestorHeader({ greeting, title }: Props) {
                         {title}
                     </h1>
                 )}
-                <DemoBadge tone="dark" className="mt-2" />
             </div>
 
             {/* Desktop */}
@@ -80,14 +78,11 @@ export function InvestorHeader({ greeting, title }: Props) {
                     {greeting && (
                         <p className="text-sm text-ink-500">{greeting}</p>
                     )}
-                    <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
-                        {title && (
-                            <h1 className="font-display text-3xl leading-tight text-navy-900">
-                                {title}
-                            </h1>
-                        )}
-                        <DemoBadge />
-                    </div>
+                    {title && (
+                        <h1 className="mt-1 font-display text-3xl leading-tight text-navy-900">
+                            {title}
+                        </h1>
+                    )}
                 </div>
 
                 <div className="ml-auto">

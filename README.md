@@ -42,21 +42,25 @@ composer dev                  # app on http://localhost:8000
 
 **Pages feel slow on the shared database?** Every round trip to Supabase (Ireland) costs ~0.2 s, and opening a connection ~0.6 s more. Set `DB_PERSISTENT=true` and an empty `DB_SEARCH_PATH=` in `.env` to keep the connection open between requests (only with the session pooler on port 5432). Local development with Vite is also slower than the built app: the first visit to each page compiles it.
 
-## Demo dataset
+## Sample dataset
 
-To load the simulated demo content into a local development database:
+To load the sample content into a local development database:
 
 ```bash
 php artisan migrate:fresh --seed
 ```
 
-This creates six investment categories, 13 projects, project activity, and demo
+This creates six investment categories, 13 projects, project activity, and
 accounts with payments and allocations in every state (confirmed, waiting for
 REM, declined, unallocated money) plus two invitations not accepted yet. Every
-financial figure is explicitly labelled `simulated`. The seed data is
-repeatable with `php artisan db:seed` (payments and allocations are rebuilt).
+financial figure carries its label (actual, historical, target or estimated).
+The seed data is repeatable with `php artisan db:seed` (payments and
+allocations are rebuilt).
 
-All demo accounts use the password `Demo-Only-2026!`:
+The interface presents itself as the real service: there is no demo badge or
+"simulated data" wording anywhere.
+
+All sample accounts use the password `Demo-Only-2026!`:
 
 | Account                                    | Email                                  | State                                          |
 | ------------------------------------------ | -------------------------------------- | ---------------------------------------------- |
@@ -66,7 +70,14 @@ All demo accounts use the password `Demo-Only-2026!`:
 | Investor, confirmed / pending / declined   | `investor.submitted@rem-invest.test`   | 200.000 € paid, 120.000 € confirmed (Figma 18) |
 | Invited, not accepted yet (cannot sign in) | `investor.pending.one@rem-invest.test` | Invitation pending                             |
 
-These are local demo credentials only; never use them in production.
+These are local development credentials only; never use them in production.
+
+**Admins and investors are separate.** Admins work only in the admin area
+(the investor pages send them there) and manage their password under
+Settings → Security. A new account's type (investor or admin) is chosen when it
+is created under Users → New user; an admin needs only a name, an email and
+the invitation's language, an investor also the first payment. Existing
+accounts never change role.
 
 The bundled project photos are from Unsplash under the [Unsplash License](https://unsplash.com/license).
 With `FILESYSTEM_DISK=s3` and valid Supabase S3 credentials configured, seeding

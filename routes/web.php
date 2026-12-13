@@ -34,10 +34,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 // Everything with portfolio or project data: approved accounts only.
 // Add new investor pages inside this group.
 //
-// Task 06 stubs: the five destinations of the investor navigation. Each one
-// renders a placeholder page; the feature tasks replace Route::inertia with
-// their own controller and keep the route name, so the navigation keeps working.
-Route::middleware(['auth', 'verified', 'approved'])->group(function () {
+// The investor portal. Admins do not invest: "investor" sends them to the
+// admin area (they manage their password under settings/security).
+Route::middleware(['auth', 'verified', 'approved', 'investor'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
     // Task 18: My Investments. Balance, allocations, payments and the
     // allocation screen; always the signed-in investor's own data.

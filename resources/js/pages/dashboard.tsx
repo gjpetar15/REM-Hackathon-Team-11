@@ -1,4 +1,4 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
 import { ActiveProjects } from '@/components/dashboard/active-projects';
 import { CategoryReturns } from '@/components/dashboard/category-returns';
@@ -26,7 +26,6 @@ export default function Dashboard({
     activeProjects,
     recentUpdates,
 }: DashboardProps) {
-    const { demoMode } = usePage().props;
     const { t } = useTranslation();
 
     return (
@@ -67,7 +66,6 @@ export default function Dashboard({
                     {t(
                         'Historical returns are not a guarantee of future results.',
                     )}
-                    {demoMode && ` ${t('Figures are simulated for the demo.')}`}
                 </Disclaimer>
             </div>
         </>

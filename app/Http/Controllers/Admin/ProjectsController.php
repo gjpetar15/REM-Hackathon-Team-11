@@ -308,7 +308,7 @@ class ProjectsController
     private function figureTypes(): array
     {
         return array_map(
-            fn (FigureType $type): array => ['value' => $type->value, 'label' => __(ucfirst($type->value))],
+            fn (FigureType $type): array => ['value' => $type->value, 'label' => $type->label()],
             FigureType::cases(),
         );
     }

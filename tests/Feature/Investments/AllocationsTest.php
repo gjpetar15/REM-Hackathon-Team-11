@@ -220,9 +220,11 @@ class AllocationsTest extends TestCase
         $admin = User::factory()->admin()->create();
         Payment::factory()->for($admin, 'investor')->create();
 
+        // Admins do not invest: the investor portal sends them to the admin area.
         $this->actingAs($admin)
             ->post(route('investments.allocations.store'), ['allocations' => [['project_id' => $project->id, 'amount_eur' => 100]]])
-            ->assertForbidden();
+            ->assertRedirect(route('admin.index'));
+        $this->assertSame(0, $admin->allocations()->count());
 
         $this->post(route('logout'));
         $this->get(route('investments.allocate'))->assertRedirect(route('login'));

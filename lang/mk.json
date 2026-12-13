@@ -704,5 +704,22 @@
     ":count images": ":count слики",
     "Updated": "Изменето",
     "Deleted": "Избришано",
-    "It all happens on one screen: open a category, set the amounts with the sliders and send your allocation to REM.": "Сè се одвива на еден екран: отворете категорија, поставете ги износите со лизгачите и испратете ја распределбата до REM."
+    "It all happens on one screen: open a category, set the amounts with the sliders and send your allocation to REM.": "Сè се одвива на еден екран: отворете категорија, поставете ги износите со лизгачите и испратете ја распределбата до REM.",
+    "Your account": "Вашиот профил",
+    "Allocates the money paid to REM across projects.": "Ги распределува средствата уплатени во REM по проекти.",
+    "Manages users, payments, confirmations, projects and news.": "Управува со корисници, уплати, потврдувања, проекти и новости.",
+    "Account type": "Тип на профил",
+    "New user": "Нов корисник",
+    "Back to users": "Назад кон корисниците",
+    "We email a one-time link to set a password. It is valid for :days days; you can send a new one or copy the link from the user page.": "Испраќаме е-пошта со еднократен линк за поставување лозинка. Важи :days дена; можете да испратите нов или да го копирате линкот од страницата на корисникот.",
+    "Investors and admins join by invitation only. Create the account (an investor starts with their first payment) and REM sends the invitation.": "Инвеститорите и администраторите пристапуваат само со покана. Креирајте го профилот (инвеститорот почнува со првата уплата) и REM ја испраќа поканата.",
+    "Administrators manage REM INVEST: investors, payments, confirmations, projects and news. They do not invest, so there are no payments or allocations here.": "Администраторите управуваат со REM INVEST: инвеститори, уплати, потврдувања, проекти и новости. Тие не инвестираат, па тука нема уплати ни распределби.",
+    "REM has invited you to manage REM INVEST as an administrator. Set a password to activate your account.": "REM ве покани да управувате со REM INVEST како администратор. Поставете лозинка за да го активирате профилот.",
+    "The figures for this project are estimates, not a guaranteed return.": "Бројките за овој проект се проценки, а не загарантиран принос.",
+    "The admin was created.": "Администраторот е креиран.",
+    "This page is for investors.": "Оваа страница е за инвеститори.",
+    "REM has invited you to manage REM INVEST as an administrator.": "REM ве покани да управувате со REM INVEST како администратор.",
+    "Set your password to activate your account.": "Поставете лозинка за да го активирате профилот.",
+    "Estimated": "Проценето",
+    "Estimated figures are projections based on current assumptions, not realised results.": "Проценетите бројки се проекции врз основа на тековните претпоставки, а не остварени резултати."
 }

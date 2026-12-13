@@ -4,6 +4,8 @@ import {
     AdminPagination,
     type AdminPaginator,
 } from '@/components/admin/pagination';
+import { figureTypeLabels } from '@/components/shared/figure-label';
+import type { FigureType } from '@/components/shared/figure-label';
 import { Button } from '@/components/ui/button';
 import { useFormat } from '@/hooks/use-format';
 import { useTranslation } from '@/lib/i18n';
@@ -17,7 +19,7 @@ type Category = {
     nameEn: string;
     historicalReturnPct: number | null;
     returnPeriodLabel: string | null;
-    returnFigureType: string;
+    returnFigureType: FigureType;
     sortOrder: number;
     isActive: boolean;
     projectsCount: number;
@@ -126,7 +128,12 @@ export default function AdminCategoriesIndex({
                                                 data-label={t('Figure type')}
                                                 className="px-4 py-4"
                                             >
-                                                {t(category.returnFigureType)}
+                                                {t(
+                                                    figureTypeLabels[
+                                                        category
+                                                            .returnFigureType
+                                                    ],
+                                                )}
                                             </td>
                                             <td
                                                 data-label={t('Sort order')}

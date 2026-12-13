@@ -176,6 +176,38 @@
     body {
         @apply bg-background text-foreground;
     }
+
+    /*
+     * Everything clickable shows the pointer (Tailwind 4 leaves buttons on
+     * the default arrow); disabled controls show that they are not.
+     */
+    a[href],
+    button,
+    [role='button'],
+    [role='menuitem'],
+    [role='menuitemradio'],
+    [role='menuitemcheckbox'],
+    [role='option'],
+    [role='tab'],
+    [role='switch'],
+    summary,
+    select,
+    label[for],
+    label:has(> input:not([type='hidden'])),
+    input[type='checkbox'],
+    input[type='radio'],
+    input[type='range'],
+    input[type='file'],
+    input[type='date'],
+    input[type='datetime-local'] {
+        cursor: pointer;
+    }
+
+    :disabled,
+    [aria-disabled='true'],
+    [data-disabled] {
+        cursor: not-allowed;
+    }
 }
 
 /*

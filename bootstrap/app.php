@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureAccountIsApproved;
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\EnsureUserIsInvestor;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SetLocale;
@@ -31,6 +32,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'approved' => EnsureAccountIsApproved::class,
             'admin' => EnsureUserIsAdmin::class,
+            'investor' => EnsureUserIsInvestor::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

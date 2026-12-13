@@ -24,6 +24,8 @@ type Props = {
     token: string;
     email: string | null;
     name: string | null;
+    /** An invitation to administer REM INVEST rather than to invest. */
+    forAdmin: boolean;
     passwordRules: string;
 };
 
@@ -36,6 +38,7 @@ export default function AcceptInvitation({
     token,
     email,
     name,
+    forAdmin,
     passwordRules,
 }: Props) {
     const { t } = useTranslation();
@@ -43,9 +46,13 @@ export default function AcceptInvitation({
     setLayoutProps({
         title: valid ? t('Accept the invitation') : t('Invitation expired'),
         description: valid
-            ? t(
-                  'REM has invited you to the private investor portal. Set a password to activate your account.',
-              )
+            ? forAdmin
+                ? t(
+                      'REM has invited you to manage REM INVEST as an administrator. Set a password to activate your account.',
+                  )
+                : t(
+                      'REM has invited you to the private investor portal. Set a password to activate your account.',
+                  )
             : t(
                   'This invitation link is invalid or has expired. Ask REM to send you a new one.',
               ),

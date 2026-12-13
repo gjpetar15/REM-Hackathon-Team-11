@@ -30,7 +30,6 @@ Route::middleware(['auth', 'verified', 'approved', 'admin'])
         Route::get('users/{user}', [UsersController::class, 'show'])->name('users.show');
         Route::post('users/{user}/invitation', [UsersController::class, 'resendInvitation'])->name('users.invitation');
         Route::patch('users/{user}/status', [UsersController::class, 'changeStatus'])->name('users.status');
-        Route::patch('users/{user}/role', [UsersController::class, 'changeRole'])->name('users.role');
         Route::post('users/{user}/allocations/confirm', [AllocationsController::class, 'confirmAll'])->name('allocations.confirm-all');
 
         Route::post('users/{user}/payments', [PaymentsController::class, 'store'])->name('payments.store');

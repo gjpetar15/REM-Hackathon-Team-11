@@ -25,7 +25,7 @@ const figureDescriptions: Record<FigureType, string> = {
         'Historical figures describe past performance; they are not a forecast.',
     target: 'Target figures are objectives, not realised results.',
     simulated:
-        'Simulated figures are illustrative estimates or demo data, not realised results.',
+        'Estimated figures are projections based on current assumptions, not realised results.',
 };
 
 function CategoryReturn({

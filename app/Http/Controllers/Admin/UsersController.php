@@ -91,25 +91,33 @@ class UsersController
         // Emails are stored in lower case, so "Ana@x.mk" and "ana@x.mk" are one account.
         $request->merge(['email' => mb_strtolower(trim((string) $request->input('email')))]);
 
+        // An admin only needs a name, an email and the invitation's language;
+        // an investor also brings the first payment.
         $request->validate([
+            'role' => ['required', Rule::enum(Role::class)],
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')],
             'phone' => ['nullable', 'string', 'max:30'],
             'locale' => ['required', Rule::enum(Locale::class)],
-            'amount_eur' => ['required', 'numeric', 'decimal:0,2', 'min:1', 'max:'.self::MAX_EUR],
-            'paid_on' => ['required', 'date', 'before_or_equal:today'],
-            'reference' => ['nullable', 'string', 'max:100'],
+            'amount_eur' => ['exclude_unless:role,investor', 'required', 'numeric', 'decimal:0,2', 'min:1', 'max:'.self::MAX_EUR],
+            'paid_on' => ['exclude_unless:role,investor', 'required', 'date', 'before_or_equal:today'],
+            'reference' => ['exclude_unless:role,investor', 'nullable', 'string', 'max:100'],
         ]);
+        $role = Role::from($request->string('role')->toString());
+        $isInvestor = $role === Role::Investor;
         $result = $invite->handle($admin, [
+            'role' => $role,
             'name' => $request->string('name')->toString(),
             'email' => $request->string('email')->toString(),
-            'phone' => $request->filled('phone') ? $request->string('phone')->toString() : null,
+            'phone' => $isInvestor && $request->filled('phone') ? $request->string('phone')->toString() : null,
             'locale' => $request->string('locale')->toString(),
-            'amount_eur' => $request->string('amount_eur')->toString(),
-            'paid_on' => $request->string('paid_on')->toString(),
-            'reference' => $request->filled('reference') ? $request->string('reference')->toString() : null,
+            'payment' => $isInvestor ? [
+                'amount_eur' => $request->string('amount_eur')->toString(),
+                'paid_on' => $request->string('paid_on')->toString(),
+                'reference' => $request->filled('reference') ? $request->string('reference')->toString() : null,
+            ] : null,
         ]);
-        $this->flashInvitation($result, __('The investor was created.'));
+        $this->flashInvitation($result, $isInvestor ? __('The investor was created.') : __('The admin was created.'));
 
         return to_route('admin.users.show', $result->investor);
     }
@@ -185,22 +193,6 @@ class UsersController
         return back();
     }
 
-    public function changeRole(Request $request, User $user, #[CurrentUser] User $admin): RedirectResponse
-    {
-        Gate::forUser($admin)->authorize('changeRole', $user);
-        $validated = $request->validate([
-            'role' => ['required', Rule::in(array_column(Role::cases(), 'value'))],
-        ]);
-        $role = Role::from($validated['role']);
-        $this->ensureAnAdminRemains($user, null, $role);
-
-        DB::transaction(fn () => $user->changeRole($role));
-
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('The user role was updated.')]);
-
-        return back();
-    }
-
     /**
      * The link is shown once on the investor page, to copy when the email
      * does not arrive.
@@ -228,10 +220,9 @@ class UsersController
         );
     }
 
-    private function ensureAnAdminRemains(User $target, ?AccountStatus $status = null, ?Role $role = null): void
+    private function ensureAnAdminRemains(User $target, AccountStatus $status): void
     {
-        $remainsAdmin = ($role ?? $target->role) === Role::Admin
-            && ($status ?? $target->account_status) === AccountStatus::Approved;
+        $remainsAdmin = $target->role === Role::Admin && $status === AccountStatus::Approved;
 
         if ($remainsAdmin || ! $target->isAdmin()) {
             return;

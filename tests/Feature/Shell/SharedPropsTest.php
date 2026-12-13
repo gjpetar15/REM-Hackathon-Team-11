@@ -16,17 +16,11 @@ class SharedPropsTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_the_demo_badge_follows_demo_mode(): void
+    public function test_the_portal_presents_itself_as_the_real_service(): void
     {
-        $user = User::factory()->create();
-
-        config(['app.demo_mode' => true]);
-        $this->actingAs($user)->get(route('dashboard'))
-            ->assertInertia(fn (Assert $page) => $page->where('demoMode', true));
-
-        config(['app.demo_mode' => false]);
-        $this->actingAs($user)->get(route('dashboard'))
-            ->assertInertia(fn (Assert $page) => $page->where('demoMode', false));
+        // No demo badge or "simulated data" switch is shared with the pages.
+        $this->actingAs(User::factory()->create())->get(route('dashboard'))
+            ->assertInertia(fn (Assert $page) => $page->missing('demoMode'));
     }
 
     public function test_admin_pages_share_the_number_of_allocations_waiting_for_rem(): void
@@ -52,8 +46,18 @@ class SharedPropsTest extends TestCase
 
     public function test_investor_pages_do_not_query_admin_counts(): void
     {
-        $this->actingAs(User::factory()->admin()->create())
+        $this->actingAs(User::factory()->create())
             ->get(route('dashboard'))
             ->assertInertia(fn (Assert $page) => $page->where('adminNav', null));
+    }
+
+    public function test_admin_pages_do_not_count_investor_notifications(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $admin->notifyNow(new UnallocatedFundsReminder(500000), ['database']);
+
+        $this->actingAs($admin)
+            ->get(route('admin.allocations.index'))
+            ->assertInertia(fn (Assert $page) => $page->where('notificationsUnread', 0));
     }
 }
