@@ -1,6 +1,6 @@
 # REM-Hackathon-Team-11
 
-**REM INVEST – Private Investor Portal.** A secure portal where REM investors plan how their capital is split across investment categories, follow REM projects and see their portfolio. Investors sign up themselves, and a REM admin must approve each account before it can see anything.
+**REM INVEST – Private Investor Portal.** A secure portal where REM investors allocate the money they paid to REM across projects, follow REM projects and see their portfolio. Access is by invitation only: a REM admin creates each investor, records their payments, and confirms every allocation (confirmed allocations are locked).
 
 Built during the Brainster Next hackathon for REM Real Estate. Tasks live in the team's Notion Task Tracker; screens are in the team's Figma file.
 
@@ -40,6 +40,8 @@ composer dev                  # app on http://localhost:8000
 
 **No database access yet?** Set `DB_CONNECTION=sqlite` in `.env`, run `touch database/database.sqlite` and `php artisan migrate`, and you can work offline.
 
+**Pages feel slow on the shared database?** Every round trip to Supabase (Ireland) costs ~0.2 s, and opening a connection ~0.6 s more. Set `DB_PERSISTENT=true` and an empty `DB_SEARCH_PATH=` in `.env` to keep the connection open between requests (only with the session pooler on port 5432). Local development with Vite is also slower than the built app: the first visit to each page compiles it.
+
 ## Demo dataset
 
 To load the simulated demo content into a local development database:
@@ -49,19 +51,20 @@ php artisan migrate:fresh --seed
 ```
 
 This creates six investment categories, 13 projects, project activity, and demo
-accounts with empty, draft, submitted, pending, and rejected states. Every
+accounts with payments and allocations in every state (confirmed, waiting for
+REM, declined, unallocated money) plus two invitations not accepted yet. Every
 financial figure is explicitly labelled `simulated`. The seed data is
-repeatable with `php artisan db:seed`.
+repeatable with `php artisan db:seed` (payments and allocations are rebuilt).
 
 All demo accounts use the password `Demo-Only-2026!`:
 
-| Account                      | Email                                  | State            |
-| ---------------------------- | -------------------------------------- | ---------------- |
-| Admin                        | `admin@rem-invest.test`                | Approved admin   |
-| Investor with no plan        | `investor.empty@rem-invest.test`       | Approved         |
-| Investor with draft plan     | `investor.draft@rem-invest.test`       | Approved         |
-| Investor with submitted plan | `investor.submitted@rem-invest.test`   | Approved         |
-| Pending investor             | `investor.pending.one@rem-invest.test` | Pending approval |
+| Account                                    | Email                                  | State                                          |
+| ------------------------------------------ | -------------------------------------- | ---------------------------------------------- |
+| Admin                                      | `admin@rem-invest.test`                | Admin                                          |
+| Investor, nothing allocated yet            | `investor.empty@rem-invest.test`       | 150.000 € paid, all unallocated (reminder)     |
+| Investor, allocations waiting for REM      | `investor.draft@rem-invest.test`       | 100.000 € paid, 70.000 € pending               |
+| Investor, confirmed / pending / declined   | `investor.submitted@rem-invest.test`   | 200.000 € paid, 120.000 € confirmed (Figma 18) |
+| Invited, not accepted yet (cannot sign in) | `investor.pending.one@rem-invest.test` | Invitation pending                             |
 
 These are local demo credentials only; never use them in production.
 
@@ -78,6 +81,13 @@ The bundled images are architectural/interior photographs sourced from
 [construction](https://images.unsplash.com/photo-1486406146926-c627a92ad1ab),
 [equities](https://images.unsplash.com/photo-1511818966892-d7d671e672a2), and
 [businesses](https://images.unsplash.com/photo-1517248135467-4c7edcad34c4).
+
+## Invitations, reminders and notifications (task 18)
+
+- **No public sign-up.** An admin creates the investor in **Admin → Investors → New investor** with the first payment; the investor gets an email with a one-time link (valid 7 days) to set a password. The investor page shows the link to copy when the email does not arrive, and can send a new one.
+- **Emails** go through `MAIL_MAILER` (`log` locally: open `storage/logs/laravel.log` to find the invitation link).
+- **Reminders** about unallocated money run daily at 09:00 (Europe/Skopje): `php artisan reminders:unallocated`. Locally run `php artisan schedule:work`; in production add the cron entry `* * * * * php artisan schedule:run`. Rules: first after 3 days, then at most weekly, at most 3 times; investors can turn reminder emails off.
+- **Push notifications** need VAPID keys: run `php artisan webpush:vapid` once (it writes `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` to `.env`). Without keys, push is simply off. Browsers only allow push on `https` (or `localhost`).
 
 ## Presentation and release
 

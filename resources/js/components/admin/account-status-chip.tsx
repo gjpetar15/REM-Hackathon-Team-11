@@ -2,9 +2,10 @@ import type { AccountStatus } from '@/types/auth';
 import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
+// Task 18: "pending" now means invited, not accepted yet.
 const labels: Record<AccountStatus, string> = {
-    pending: 'Pending',
-    approved: 'Approved',
+    pending: 'Invited',
+    approved: 'Active',
     rejected: 'Rejected',
     deactivated: 'Deactivated',
 };

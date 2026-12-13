@@ -136,6 +136,6 @@ class ProfilePrivacyTest extends TestCase
 
         $this->actingAs(User::factory()->pending()->create())
             ->get(route('profile.show'))
-            ->assertRedirect(route('account.pending'));
+            ->assertRedirect(route('login'));
     }
 }

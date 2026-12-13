@@ -2,13 +2,13 @@
 
 namespace Tests\Feature\Audit;
 
-use App\Actions\SubmitInvestmentPlan;
+use App\Actions\Allocations\ConfirmAllocation;
+use App\Actions\Allocations\SubmitAllocations;
 use App\Enums\AccountStatus;
 use App\Enums\AuditAction;
 use App\Models\AuditLog;
 use App\Models\Category;
-use App\Models\InvestmentPlan;
-use App\Models\PlanAllocation;
+use App\Models\Payment;
 use App\Models\Project;
 use App\Models\User;
 use App\Support\Audit;
@@ -49,40 +49,46 @@ class AuditTrailTest extends TestCase
         $this->assertEquals([AuditAction::Created, AuditAction::Deleted], $actions);
     }
 
-    public function test_approving_an_account_records_which_admin_did_it(): void
+    public function test_deactivating_an_account_records_which_admin_did_it(): void
     {
         $admin = User::factory()->admin()->create();
-        $applicant = User::factory()->pending()->create();
+        $investor = User::factory()->create();
 
         $this->actingAs($admin);
-        $applicant->update(['name' => 'Renamed']); // not a tracked field: no entry
-        $applicant->changeAccountStatus(AccountStatus::Approved, $admin);
+        $investor->update(['name' => 'Renamed']); // not a tracked field: no entry
+        $investor->changeAccountStatus(AccountStatus::Deactivated, $admin);
 
-        $log = AuditLog::where('auditable_type', 'user')->where('auditable_id', $applicant->id)->sole();
+        $log = AuditLog::where('auditable_type', 'user')
+            ->where('auditable_id', $investor->id)
+            ->where('action', AuditAction::Updated)
+            ->sole();
 
         $this->assertSame($admin->id, $log->actor_id);
-        $this->assertSame('pending', $log->old_values['account_status'] ?? null);
-        $this->assertSame('approved', $log->new_values['account_status'] ?? null);
+        $this->assertSame('approved', $log->old_values['account_status'] ?? null);
+        $this->assertSame('deactivated', $log->new_values['account_status'] ?? null);
         $this->assertArrayNotHasKey('name', $log->new_values ?? []);
     }
 
-    public function test_sign_ups_and_draft_edits_are_not_logged_but_plan_submission_is(): void
+    public function test_allocations_are_logged_with_who_sent_and_who_confirmed_them(): void
     {
+        $admin = User::factory()->admin()->create();
         $investor = User::factory()->create();
-        $plan = InvestmentPlan::factory()->for($investor, 'investor')->create(['total_capital_eur' => 100000]);
-        PlanAllocation::factory()->for($plan, 'plan')->create(['percent' => 100]);
+        Payment::factory()->for($investor, 'investor')->create(['amount_eur' => 50000]);
+        $project = Project::factory()->create();
 
         $this->actingAs($investor);
-        $plan->update(['total_capital_eur' => 120000]);
+        $allocation = app(SubmitAllocations::class)->handle($investor, [$project->id => 2000000])->sole();
 
-        // (The category created for the allocation is content, so it is logged.)
-        $this->assertSame(0, AuditLog::whereIn('auditable_type', ['user', 'investment_plan'])->count());
+        $created = AuditLog::where('auditable_type', 'allocation')->where('action', AuditAction::Created)->sole();
+        $this->assertSame($investor->id, $created->actor_id);
+        $this->assertSame('pending', $created->new_values['status'] ?? null);
 
-        app(SubmitInvestmentPlan::class)->handle($investor, $plan);
+        $this->actingAs($admin);
+        app(ConfirmAllocation::class)->handle($admin, $allocation);
 
-        $log = AuditLog::where('auditable_type', 'investment_plan')->sole();
-        $this->assertSame($investor->id, $log->actor_id);
-        $this->assertSame('submitted', $log->new_values['status'] ?? null);
+        $confirmed = AuditLog::where('auditable_type', 'allocation')->where('action', AuditAction::Updated)->sole();
+        $this->assertSame($admin->id, $confirmed->actor_id);
+        $this->assertSame('confirmed', $confirmed->new_values['status'] ?? null);
     }
 
     public function test_bulk_jobs_can_switch_auditing_off(): void

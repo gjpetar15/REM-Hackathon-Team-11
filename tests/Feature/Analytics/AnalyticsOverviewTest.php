@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Analytics;
 
+use App\Models\Allocation;
 use App\Models\Category;
-use App\Models\InvestmentPlan;
-use App\Models\PlanAllocation;
+use App\Models\Project;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -43,9 +43,14 @@ class AnalyticsOverviewTest extends TestCase
         ]);
         Category::factory()->inactive()->create(['historical_return_pct' => 99]);
 
-        $plan = InvestmentPlan::factory()->for($investor, 'investor')->create();
-        PlanAllocation::factory()->for($plan, 'plan')->for($first)->create(['percent' => 25]);
-        PlanAllocation::factory()->for($plan, 'plan')->for($second)->create(['percent' => 75]);
+        // 25% of the allocated money in the first category, 75% in the second.
+        $inFirst = Allocation::factory()->for($investor, 'investor')
+            ->for(Project::factory()->for($first))->confirmed()->create(['amount_eur' => 25000]);
+        $inSecond = Allocation::factory()->for($investor, 'investor')
+            ->for(Project::factory()->for($second))->create(['amount_eur' => 75000]);
+        // Declined money does not count.
+        Allocation::factory()->for($investor, 'investor')
+            ->for(Project::factory()->for($second))->declined()->create(['amount_eur' => 500000]);
 
         $this->actingAs($investor)
             ->get(route('analytics.index'))
@@ -59,30 +64,30 @@ class AnalyticsOverviewTest extends TestCase
                 ->where('categories.0.selected', true)
                 ->where('categories.1.selected', true)
                 ->where('categories.2.selected', false)
-                ->where('plan.weightedReturnPct', 25)
-                ->where('plan.returnFigureType', 'simulated')
+                ->where('portfolio.weightedReturnPct', 25)
+                ->where('portfolio.returnFigureType', 'simulated')
             );
 
         $this->get(route('dashboard'))
             ->assertInertia(fn (Assert $page) => $page
-                ->where('plan.weightedReturnPct', 25)
+                ->where('portfolio.weightedReturnPct', 25)
             );
 
-        $plan->allocations()->where('category_id', $first->id)->update(['percent' => 75]);
-        $plan->allocations()->where('category_id', $second->id)->update(['percent' => 25]);
+        $inFirst->forceFill(['amount_eur' => 75000])->save();
+        $inSecond->forceFill(['amount_eur' => 25000])->save();
 
         $this->get(route('analytics.index'))
             ->assertInertia(fn (Assert $page) => $page
-                ->where('plan.weightedReturnPct', 15)
+                ->where('portfolio.weightedReturnPct', 15)
             );
 
         $this->get(route('dashboard'))
             ->assertInertia(fn (Assert $page) => $page
-                ->where('plan.weightedReturnPct', 15)
+                ->where('portfolio.weightedReturnPct', 15)
             );
     }
 
-    public function test_it_returns_active_categories_and_no_plan_for_a_new_investor(): void
+    public function test_it_returns_active_categories_and_no_portfolio_for_a_new_investor(): void
     {
         Category::factory()->create(['historical_return_pct' => 12]);
         Category::factory()->inactive()->create(['historical_return_pct' => 99]);
@@ -93,7 +98,7 @@ class AnalyticsOverviewTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('analytics/index')
                 ->has('categories', 1)
-                ->where('plan', null)
+                ->where('portfolio', null)
             );
     }
 }

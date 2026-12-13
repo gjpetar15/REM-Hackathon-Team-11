@@ -2,18 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use App\Domain\Portfolio\PortfolioCalculator;
-use App\Enums\FigureType;
+use App\Domain\Portfolio\InvestorPortfolio;
 use App\Models\Category;
-use App\Models\PlanAllocation;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
 use Inertia\Inertia;
 use Inertia\Response;
-use InvalidArgumentException;
 
 /**
- * Category-level historical performance and the investor's saved allocation.
+ * Category-level historical performance, the categories the investor has
+ * money in, and the weighted return of their allocations (task 18).
  */
 class AnalyticsController extends Controller
 {
@@ -25,8 +23,8 @@ class AnalyticsController extends Controller
             ->orderBy('id')
             ->get();
 
-        $plan = $user->investmentPlan()->with('allocations.category')->first();
-        $allocations = array_values($plan?->allocations->all() ?? []);
+        $portfolio = InvestorPortfolio::for($user);
+        $selected = array_column($portfolio['categories'] ?? [], 'categoryId');
 
         return Inertia::render('analytics/index', [
             'categories' => $categories->map(fn (Category $category): array => [
@@ -39,54 +37,12 @@ class AnalyticsController extends Controller
                     : (float) $category->historical_return_pct,
                 'returnPeriodLabel' => $category->return_period_label,
                 'figureType' => $category->return_figure_type->value,
-                'selected' => in_array($category->id, array_map(
-                    fn (PlanAllocation $allocation): int => $allocation->category_id,
-                    $allocations,
-                ), true),
+                'selected' => in_array($category->id, $selected, true),
             ])->values(),
-            'plan' => $plan === null ? null : [
-                'weightedReturnPct' => $this->weightedReturn($allocations),
-                'returnFigureType' => $this->returnFigureType($allocations),
+            'portfolio' => $portfolio === null ? null : [
+                'weightedReturnPct' => $portfolio['weightedReturnPct'],
+                'returnFigureType' => $portfolio['returnFigureType'],
             ],
         ]);
-    }
-
-    /**
-     * @param  list<PlanAllocation>  $allocations
-     */
-    private function weightedReturn(array $allocations): ?float
-    {
-        if ($allocations === []) {
-            return null;
-        }
-
-        try {
-            return PortfolioCalculator::weightedReturn(
-                array_map(fn (PlanAllocation $allocation): array => [
-                    'categoryId' => $allocation->category_id,
-                    'percent' => $allocation->percent,
-                ], $allocations),
-                array_map(fn (PlanAllocation $allocation): array => [
-                    'categoryId' => $allocation->category_id,
-                    'historicalReturnPct' => $allocation->category->historical_return_pct,
-                ], $allocations),
-            );
-        } catch (InvalidArgumentException) {
-            return null;
-        }
-    }
-
-    /**
-     * @param  list<PlanAllocation>  $allocations
-     */
-    private function returnFigureType(array $allocations): string
-    {
-        foreach ($allocations as $allocation) {
-            if ($allocation->category->return_figure_type === FigureType::Simulated) {
-                return FigureType::Simulated->value;
-            }
-        }
-
-        return FigureType::Historical->value;
     }
 }

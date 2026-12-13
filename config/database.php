@@ -95,8 +95,17 @@ return [
             'charset' => env('DB_CHARSET', 'utf8'),
             'prefix' => '',
             'prefix_indexes' => true,
-            'search_path' => 'public',
+            // Empty DB_SEARCH_PATH skips the "set search_path" statement Laravel
+            // sends on every connection: Postgres already defaults to public,
+            // and with a remote database each statement is a round trip.
+            'search_path' => env('DB_SEARCH_PATH', 'public') ?: null,
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // Reuse the connection between requests: with Supabase far away,
+            // opening a new TLS connection costs ~0.6 s on every page. Only
+            // with the session pooler (port 5432), not the transaction pooler.
+            'options' => extension_loaded('pdo_pgsql') ? array_filter([
+                PDO::ATTR_PERSISTENT => (bool) env('DB_PERSISTENT', false),
+            ]) : [],
         ],
 
         'sqlsrv' => [

@@ -104,6 +104,16 @@ class Project extends Model
     }
 
     /**
+     * Investors' money on this project (task 18).
+     *
+     * @return HasMany<Allocation, $this>
+     */
+    public function allocations(): HasMany
+    {
+        return $this->hasMany(Allocation::class);
+    }
+
+    /**
      * @return HasMany<ProjectUpdate, $this>
      */
     public function updates(): HasMany

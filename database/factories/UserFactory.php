@@ -70,6 +70,21 @@ class UserFactory extends Factory
     }
 
     /**
+     * Created by an admin, invitation not accepted yet (task 18): no usable
+     * password, email not verified, privacy not accepted.
+     */
+    public function invited(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'account_status' => AccountStatus::Pending,
+            'email_verified_at' => null,
+            'password' => Str::password(64),
+            'privacy_accepted_at' => null,
+            'invited_at' => now(),
+        ]);
+    }
+
+    /**
      * A sign-up an admin declined, optionally with the reason shown to the user.
      */
     public function rejected(?string $note = null): static

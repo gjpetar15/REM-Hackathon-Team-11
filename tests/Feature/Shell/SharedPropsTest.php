@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Shell;
 
+use App\Models\Allocation;
 use App\Models\User;
+use App\Notifications\UnallocatedFundsReminder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -27,14 +29,25 @@ class SharedPropsTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->where('demoMode', false));
     }
 
-    public function test_admin_pages_share_the_number_of_pending_access_requests(): void
+    public function test_admin_pages_share_the_number_of_allocations_waiting_for_rem(): void
     {
-        User::factory()->pending()->count(3)->create();
-        User::factory()->rejected()->create();
+        Allocation::factory()->count(3)->create();
+        Allocation::factory()->confirmed()->create();
+        Allocation::factory()->declined()->create();
 
         $this->actingAs(User::factory()->admin()->create())
-            ->get(route('admin.access-requests.index'))
-            ->assertInertia(fn (Assert $page) => $page->where('adminNav.pendingAccessRequests', 3));
+            ->get(route('admin.allocations.index'))
+            ->assertInertia(fn (Assert $page) => $page->where('adminNav.pendingAllocations', 3));
+    }
+
+    public function test_the_bell_shows_the_number_of_unread_notifications(): void
+    {
+        $investor = User::factory()->create();
+        $investor->notifyNow(new UnallocatedFundsReminder(500000), ['database']);
+        $investor->notifyNow(new UnallocatedFundsReminder(400000), ['database']);
+
+        $this->actingAs($investor)->get(route('dashboard'))
+            ->assertInertia(fn (Assert $page) => $page->where('notificationsUnread', 2));
     }
 
     public function test_investor_pages_do_not_query_admin_counts(): void

@@ -7,6 +7,8 @@ import LanguageSwitch from '@/components/language-switch';
 import { RemLogo } from '@/components/shell/rem-logo';
 import { useInitials } from '@/hooks/use-initials';
 import { useTranslation } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
+import { index as allocationsIndex } from '@/routes/admin/allocations';
 import { show as profile } from '@/routes/profile';
 
 type Props = {
@@ -24,10 +26,11 @@ const iconButton =
 /**
  * Top bar of the investor and admin layouts: logo slot (mobile; the sidebar
  * shows it on desktop), portal name, DEMO badge, language switch,
- * notification bell (placeholder) and avatar → Profile.
+ * bell (allocations waiting for REM) and avatar → Profile.
  */
 export function ShellHeader({ subtitle, homeHref, leading }: Props) {
-    const { auth } = usePage().props;
+    const { auth, adminNav } = usePage().props;
+    const pending = adminNav?.pendingAllocations ?? 0;
     const { t } = useTranslation();
     const getInitials = useInitials();
 
@@ -53,15 +56,24 @@ export function ShellHeader({ subtitle, homeHref, leading }: Props) {
                 <div className="ml-auto flex items-center gap-1 sm:gap-2">
                     <LanguageSwitch tone="light" />
 
-                    <button
-                        type="button"
-                        aria-disabled="true"
-                        title={t('Notifications are coming soon')}
-                        className={iconButton}
+                    {/* Task 18: for admins the bell is the confirmations queue. */}
+                    <Link
+                        href={allocationsIndex()}
+                        className={cn(iconButton, 'relative')}
                     >
                         <Bell aria-hidden className="size-5" />
-                        <span className="sr-only">{t('Notifications')}</span>
-                    </button>
+                        {pending > 0 && (
+                            <span
+                                aria-hidden
+                                className="absolute top-2 right-2 size-2.5 rounded-full border-2 border-ivory-50 bg-champagne-500"
+                            />
+                        )}
+                        <span className="sr-only">
+                            {pending > 0
+                                ? t(':count pending', { count: pending })
+                                : t('Confirmations')}
+                        </span>
+                    </Link>
 
                     {auth.user && (
                         <Link

@@ -42,7 +42,7 @@ function AdminSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             <SidebarNav
                 items={adminNavItems}
                 label={t('Admin navigation')}
-                badges={{ accessRequests: adminNav?.pendingAccessRequests }}
+                badges={{ confirmations: adminNav?.pendingAllocations }}
                 onNavigate={onNavigate}
             />
 
@@ -62,7 +62,8 @@ function AdminSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
 /**
  * Admin area layout (task 06): its own navy sidebar from 768px, a slide-in
- * menu below it. The "Access requests" item shows the pending count.
+ * menu below it. The "Confirmations" item shows how many allocations wait
+ * for REM (task 18).
  */
 export default function AdminLayout({ children, title, titleKey }: Props) {
     const { t } = useTranslation();

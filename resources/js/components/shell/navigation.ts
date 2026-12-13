@@ -10,17 +10,15 @@ import {
     Megaphone,
     Tags,
     User,
-    UserCheck,
     Users,
     Wallet,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { toUrl } from '@/lib/utils';
 import { dashboard } from '@/routes';
-import { index as adminAccessRequests } from '@/routes/admin/access-requests';
+import { index as adminAllocations } from '@/routes/admin/allocations';
 import { index as adminAuditLog } from '@/routes/admin/audit-log';
 import { index as adminCategories } from '@/routes/admin/categories';
-import { index as adminPlans } from '@/routes/admin/plans';
 import { index as adminProjects } from '@/routes/admin/projects';
 import { index as adminUpdates } from '@/routes/admin/updates';
 import { index as adminUsers } from '@/routes/admin/users';
@@ -77,25 +75,19 @@ export const investorNavItems: ShellNavItem[] = [
     },
 ];
 
-/** The admin sidebar. "accessRequests" carries the pending-count badge. */
+/** The admin sidebar (task 18). "confirmations" carries the pending-count badge. */
 export const adminNavItems: ShellNavItem[] = [
     {
-        key: 'accessRequests',
-        labelKey: 'Access requests',
-        href: adminAccessRequests(),
-        icon: UserCheck,
+        key: 'confirmations',
+        labelKey: 'Confirmations',
+        href: adminAllocations(),
+        icon: ClipboardCheck,
     },
     {
         key: 'users',
-        labelKey: 'Users',
+        labelKey: 'Investors',
         href: adminUsers(),
         icon: Users,
-    },
-    {
-        key: 'plans',
-        labelKey: 'Plan reviews',
-        href: adminPlans(),
-        icon: ClipboardCheck,
     },
     {
         key: 'categories',

@@ -37,5 +37,6 @@ export type PageLayoutProps = {
 
 /** Badge counts for the admin sidebar (shared on admin pages only). */
 export type AdminNav = {
-    pendingAccessRequests: number;
+    /** Allocations waiting for REM's confirmation (task 18). */
+    pendingAllocations: number;
 };

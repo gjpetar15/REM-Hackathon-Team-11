@@ -1,5 +1,5 @@
-import { Head, setLayoutProps } from '@inertiajs/react';
-import { EyeOff, MapPin } from 'lucide-react';
+import { Head, Link, setLayoutProps } from '@inertiajs/react';
+import { ArrowRight, EyeOff, MapPin } from 'lucide-react';
 import type {
     ProjectDetail,
     ProjectUpdateItem,
@@ -10,8 +10,10 @@ import { LifecycleStepper } from '@/components/projects/lifecycle-stepper';
 import { ProjectHero } from '@/components/projects/project-hero';
 import { UpdatesTimeline } from '@/components/projects/updates-timeline';
 import { Disclaimer } from '@/components/shared/disclaimer';
+import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/lib/i18n';
 import { useProjectsListUrl } from '@/lib/projects-list-url';
+import { allocate } from '@/routes/investments';
 import { index as projectsIndex } from '@/routes/projects';
 
 type Props = {
@@ -113,6 +115,24 @@ export default function ProjectShow({ project, updates }: Props) {
                         className="order-3 lg:order-none"
                         project={project}
                     />
+
+                    {/* Task 18: open the allocation guide with this project ticked. */}
+                    {!completed && (
+                        <Button
+                            asChild
+                            size="lg"
+                            className="order-3 min-h-12 lg:order-none"
+                        >
+                            <Link
+                                href={allocate({
+                                    query: { project: project.slug },
+                                })}
+                            >
+                                {t('Allocate to this project')}
+                                <ArrowRight aria-hidden />
+                            </Link>
+                        </Button>
+                    )}
 
                     {project.stage && (
                         <LifecycleStepper

@@ -3,18 +3,26 @@
 namespace Database\Seeders;
 
 use App\Enums\AccountStatus;
-use App\Enums\PlanStatus;
+use App\Enums\AllocationStatus;
 use App\Enums\Role;
 use App\Enums\UpdateKind;
+use App\Models\Allocation;
 use App\Models\Category;
-use App\Models\InvestmentPlan;
+use App\Models\Payment;
 use App\Models\Project;
 use App\Models\User;
+use App\Notifications\AllocationConfirmed;
+use App\Notifications\AllocationDeclined;
+use App\Notifications\PaymentRecorded;
+use App\Notifications\UnallocatedFundsReminder;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Seeder;
+use Illuminate\Notifications\Notification;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 class DemoContentSeeder extends Seeder
@@ -100,7 +108,7 @@ class DemoContentSeeder extends Seeder
             }
 
             $users = $this->seedUsers();
-            $this->seedPlans($users, $categories);
+            $this->seedMoney($users, $projects);
             $this->seedProjectUpdates($projects);
         });
     }
@@ -145,6 +153,10 @@ class DemoContentSeeder extends Seeder
     }
 
     /**
+     * Demo accounts (task 18 states): every approved investor signs in with
+     * the demo password; invited accounts have no usable password until they
+     * accept their invitation.
+     *
      * @return array<string, User>
      */
     private function seedUsers(): array
@@ -156,50 +168,57 @@ class DemoContentSeeder extends Seeder
                 'role' => Role::Admin,
                 'account_status' => AccountStatus::Approved,
             ],
+            // Paid in, nothing allocated yet: the reminder banner and guide.
             'investor.empty@rem-invest.test' => [
                 'name' => 'Elena Petrova',
                 'role' => Role::Investor,
                 'account_status' => AccountStatus::Approved,
             ],
+            // Part of the money waiting for REM, part still unallocated.
             'investor.draft@rem-invest.test' => [
                 'name' => 'Marko Stojanov',
                 'role' => Role::Investor,
                 'account_status' => AccountStatus::Approved,
             ],
+            // Confirmed (locked), pending and declined allocations, two payments.
             'investor.submitted@rem-invest.test' => [
                 'name' => 'Ana Dimitrova',
                 'role' => Role::Investor,
                 'account_status' => AccountStatus::Approved,
             ],
+            // Invited by REM, invitation not accepted yet.
             'investor.pending.one@rem-invest.test' => [
-                'name' => 'Demo Pending One',
+                'name' => 'Demo Invited One',
                 'role' => Role::Investor,
                 'account_status' => AccountStatus::Pending,
             ],
             'investor.pending.two@rem-invest.test' => [
-                'name' => 'Demo Pending Two',
+                'name' => 'Demo Invited Two',
                 'role' => Role::Investor,
                 'account_status' => AccountStatus::Pending,
             ],
             'investor.rejected@rem-invest.test' => [
-                'name' => 'Demo Rejected Investor',
+                'name' => 'Demo Deactivated Investor',
                 'role' => Role::Investor,
-                'account_status' => AccountStatus::Rejected,
-                'status_note' => 'This demo application was declined because the submitted profile could not be verified.',
+                'account_status' => AccountStatus::Deactivated,
+                'status_note' => 'Deactivated for the demo.',
             ],
         ];
         $result = [];
 
         foreach ($users as $email => $attributes) {
+            $invited = $attributes['account_status'] === AccountStatus::Pending;
             $user = User::query()->firstOrNew(['email' => $email]);
             $user->forceFill([
                 ...$attributes,
-                'email_verified_at' => now(),
-                'status_changed_at' => $attributes['account_status'] === AccountStatus::Pending ? null : now(),
+                'email_verified_at' => $invited ? null : now(),
+                'status_changed_at' => now(),
                 'status_changed_by' => null,
                 'status_note' => $attributes['status_note'] ?? null,
-                'privacy_accepted_at' => now(),
-                'password' => $password,
+                'privacy_accepted_at' => $invited ? null : now(),
+                'password' => $invited ? Str::password(64) : $password,
+                'invited_at' => $attributes['role'] === Role::Investor ? now()->subDays($invited ? 1 : 30) : null,
+                'email_reminders' => true,
                 'public_alias' => $user->public_alias ?? User::generatePublicAlias(),
             ]);
             $user->saveQuietly();
@@ -210,71 +229,107 @@ class DemoContentSeeder extends Seeder
     }
 
     /**
+     * Payments and allocations (task 18). Rebuilt on every run, so the demo
+     * always starts from the same balances. The figures match Figma 18.4.
+     *
      * @param  array<string, User>  $users
-     * @param  array<string, Category>  $categories
+     * @param  array<string, Project>  $projects
      */
-    private function seedPlans(array $users, array $categories): void
+    private function seedMoney(array $users, array $projects): void
     {
-        $draft = $this->seedPlan(
-            $users['investor.draft@rem-invest.test'],
-            PlanStatus::Draft,
-            100000,
-            null,
-        );
-        $this->syncAllocations($draft, $categories, [
-            ['category' => 'rental-resale', 'percentage' => 40],
-            ['category' => 'renovation', 'percentage' => 60],
-        ]);
+        $admin = $users['admin@rem-invest.test'];
+        $investors = array_filter($users, fn (User $user): bool => $user->role === Role::Investor);
 
-        $submitted = $this->seedPlan(
-            $users['investor.submitted@rem-invest.test'],
-            PlanStatus::Submitted,
-            200000,
-            now()->subDays(2),
-        );
-        $this->syncAllocations($submitted, $categories, [
-            ['category' => 'rental-resale', 'percentage' => 20],
-            ['category' => 'renovation', 'percentage' => 35],
-            ['category' => 'construction', 'percentage' => 35],
-            ['category' => 'furnishing-rental', 'percentage' => 10],
-        ]);
-    }
-
-    /**
-     * Dates are immutable in this app (AppServiceProvider), so accept any Carbon.
-     */
-    private function seedPlan(User $investor, PlanStatus $status, int $capital, ?CarbonInterface $submittedAt): InvestmentPlan
-    {
-        $plan = $investor->investmentPlan()->firstOrNew();
-        $plan->forceFill([
-            'total_capital_eur' => $capital,
-            'status' => $status,
-            'submitted_at' => $submittedAt,
-            'reviewed_at' => null,
-            'reviewed_by' => null,
-            'admin_note' => null,
-        ]);
-        $plan->saveQuietly();
-
-        return $plan;
-    }
-
-    /**
-     * @param  array<string, Category>  $categories
-     * @param  list<array{category: string, percentage: int}>  $allocations
-     */
-    private function syncAllocations(InvestmentPlan $plan, array $categories, array $allocations): void
-    {
-        $plan->allocations()->delete();
-
-        foreach ($allocations as $allocation) {
-            $category = $categories[$allocation['category']];
-
-            $plan->allocations()->create([
-                'category_id' => $category->id,
-                'percent' => $allocation['percentage'],
-            ]);
+        foreach ($investors as $investor) {
+            $investor->allocations()->delete();
+            $investor->payments()->delete();
+            $investor->notifications()->delete();
+            $investor->forceFill(['unallocated_since' => null, 'reminders_sent' => 0, 'last_reminded_at' => null])->saveQuietly();
         }
+
+        $elena = $users['investor.empty@rem-invest.test'];
+        $this->payment($elena, $admin, 150000, 20, 'REM-2026-104');
+        $elena->forceFill(['unallocated_since' => now()->subDays(4)])->saveQuietly();
+
+        $marko = $users['investor.draft@rem-invest.test'];
+        $this->payment($marko, $admin, 100000, 14, 'REM-2026-112');
+        $this->allocation($marko, $projects['grand-river-apartments'], 40000, AllocationStatus::Pending, 1);
+        $this->allocation($marko, $projects['diamond-residence-18'], 30000, AllocationStatus::Pending, 1);
+        $marko->forceFill(['unallocated_since' => now()->subDay()])->saveQuietly();
+
+        $ana = $users['investor.submitted@rem-invest.test'];
+        $first = $this->payment($ana, $admin, 150000, 31, 'REM-2026-071');
+        $second = $this->payment($ana, $admin, 50000, 8, 'REM-2026-118');
+        $urban = $this->allocation($ana, $projects['urban-living-development'], 80000, AllocationStatus::Confirmed, 3, $admin);
+        $river = $this->allocation($ana, $projects['grand-river-apartments'], 40000, AllocationStatus::Confirmed, 3, $admin);
+        $this->allocation($ana, $projects['diamond-residence-18'], 30000, AllocationStatus::Pending, 1);
+        $sky = $this->allocation($ana, $projects['sky-city-suites'], 20000, AllocationStatus::Declined, 2, $admin, 'Проектот е целосно финансиран.');
+        $ana->forceFill(['unallocated_since' => now()->subDays(2)])->saveQuietly();
+
+        // A few in-app notifications for the bell (database channel only: nothing is emailed).
+        $this->notifyAt($ana, new PaymentRecorded($first), now()->subDays(31));
+        $this->notifyAt($ana, new PaymentRecorded($second), now()->subDays(8));
+        $this->notifyAt($ana, new AllocationConfirmed($urban), now()->subDays(3));
+        $this->notifyAt($ana, new AllocationConfirmed($river), now()->subDays(3)->addMinutes(5));
+        $this->notifyAt($ana, new AllocationDeclined($sky), now()->subDays(2));
+        $ana->notifications()->update(['read_at' => now()]);
+        $this->notifyAt($ana, new UnallocatedFundsReminder(5000000), now()->subHours(2));
+
+        $this->notifyAt($elena, new UnallocatedFundsReminder(15000000), now()->subDay());
+
+        $this->payment($users['investor.pending.one@rem-invest.test'], $admin, 75000, 1, 'REM-2026-121');
+        $this->payment($users['investor.pending.two@rem-invest.test'], $admin, 120000, 1, 'REM-2026-122');
+    }
+
+    /**
+     * Store an in-app notification as if it had been sent at $at, so the
+     * bell shows a realistic, ordered history.
+     */
+    private function notifyAt(User $user, Notification $notification, CarbonInterface $at): void
+    {
+        Carbon::setTestNow($at);
+
+        try {
+            $user->notifyNow($notification, ['database']);
+        } finally {
+            Carbon::setTestNow();
+        }
+    }
+
+    private function payment(User $investor, User $admin, int $amount, int $daysAgo, string $reference): Payment
+    {
+        $payment = new Payment([
+            'amount_eur' => $amount,
+            'paid_on' => now()->subDays($daysAgo)->toDateString(),
+            'reference' => $reference,
+        ]);
+        $payment->forceFill(['investor_id' => $investor->id, 'created_by' => $admin->id])->saveQuietly();
+
+        return $payment;
+    }
+
+    private function allocation(
+        User $investor,
+        Project $project,
+        int $amount,
+        AllocationStatus $status,
+        int $daysAgo,
+        ?User $decidedBy = null,
+        ?string $reason = null,
+    ): Allocation {
+        $allocation = new Allocation;
+        $allocation->forceFill([
+            'investor_id' => $investor->id,
+            'project_id' => $project->id,
+            'amount_eur' => $amount,
+            'status' => $status,
+            'submitted_at' => now()->subDays($daysAgo + 1),
+            'decided_at' => $status === AllocationStatus::Pending ? null : now()->subDays($daysAgo),
+            'decided_by' => $decidedBy?->id,
+            'decline_reason' => $reason,
+        ])->saveQuietly();
+
+        return $allocation->setRelation('project', $project);
     }
 
     /**

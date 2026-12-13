@@ -1,5 +1,6 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import {
+    Bell,
     ChevronRight,
     KeyRound,
     Languages,
@@ -29,6 +30,7 @@ import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { logout } from '@/routes';
 import { index as adminIndex } from '@/routes/admin';
+import { index as notificationsIndex } from '@/routes/notifications';
 import { update as updateName } from '@/routes/profile/name';
 import { update as updateVisibility } from '@/routes/profile/visibility';
 import { edit as editSecurity } from '@/routes/security';
@@ -193,6 +195,14 @@ export default function ProfileShow({ publicAlias, publicDisplayName }: Props) {
                             {user.email}
                         </span>
                     </div>
+
+                    <Link
+                        href={notificationsIndex()}
+                        className={cn(row, 'hover:bg-ivory-50')}
+                    >
+                        <RowLabel icon={Bell} label={t('Notifications')} />
+                        <Chevron className="ml-auto" />
+                    </Link>
 
                     <Link
                         href={editSecurity()}

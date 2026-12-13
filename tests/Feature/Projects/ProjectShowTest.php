@@ -149,6 +149,6 @@ class ProjectShowTest extends TestCase
 
         $this->actingAs(User::factory()->pending()->create())
             ->get(route('projects.show', $project->slug))
-            ->assertRedirect(route('account.pending'));
+            ->assertRedirect(route('login'));
     }
 }

@@ -41,6 +41,8 @@ class AuditLogController
             'investment_plan' => 'investment_plans',
             'plan_allocation' => 'plan_allocations',
             'project_update' => 'project_updates',
+            'payment' => 'payments',
+            'allocation' => 'allocations',
             default => Str::snake(class_basename($type)),
         };
     }

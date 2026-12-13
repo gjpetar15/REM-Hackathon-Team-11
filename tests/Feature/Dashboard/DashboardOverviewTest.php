@@ -2,10 +2,8 @@
 
 namespace Tests\Feature\Dashboard;
 
-use App\Enums\PlanStatus;
-use App\Models\Category;
-use App\Models\InvestmentPlan;
-use App\Models\PlanAllocation;
+use App\Models\Allocation;
+use App\Models\Payment;
 use App\Models\Project;
 use App\Models\ProjectUpdate;
 use App\Models\User;
@@ -16,8 +14,9 @@ use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 /**
- * Investor dashboard (brief §03): capital, plan, portfolio KPIs and recent
- * activity, built from the signed-in investor's own plan only.
+ * Investor dashboard (brief §03, task 18): balance, money per category,
+ * portfolio KPIs and recent activity, built from the signed-in investor's
+ * own payments and allocations only.
  */
 class DashboardOverviewTest extends TestCase
 {
@@ -31,7 +30,7 @@ class DashboardOverviewTest extends TestCase
         $this->seed(DemoContentSeeder::class);
     }
 
-    public function test_the_seeded_submitted_plan_shows_the_figures_from_the_video(): void
+    public function test_the_seeded_investor_sees_their_balance_and_money_per_category(): void
     {
         $this->seedDemoContent();
 
@@ -42,16 +41,19 @@ class DashboardOverviewTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('dashboard')
-                ->where('plan.status', 'submitted')
-                ->where('plan.totalCapitalEur', 200000)
-                // Shown with one decimal: "+27,2%" / "+27.2%" (exact value 27.195).
-                ->where('plan.weightedReturnPct', fn (float $value) => round($value, 1) === 27.2)
-                ->where('plan.returnFigureType', 'simulated')
-                ->has('plan.allocations', 4)
-                // Catalogue order: rental & resale 20%, renovation 35%, construction 35%, furnishing 10%.
-                ->where('plan.allocations.0.percent', 20)
-                ->where('plan.allocations.0.amountEur', 40000)
-                ->where('plan.allocations.1.amountEur', 70000)
+                // Figma 18.3 / 18.4: 200.000 € paid, 120.000 € confirmed, 30.000 € pending, 50.000 € free.
+                ->where('balance.paidEur', 200000)
+                ->where('balance.confirmedEur', 120000)
+                ->where('balance.pendingEur', 30000)
+                ->where('balance.unallocatedEur', 50000)
+                // Catalogue order: rental & resale 40.000 €, renovation 30.000 €, construction 80.000 €.
+                ->has('portfolio.categories', 3)
+                ->where('portfolio.categories.0.amountEur', 40000)
+                ->where('portfolio.categories.1.amountEur', 30000)
+                ->where('portfolio.categories.2.amountEur', 80000)
+                ->where('portfolio.weightedReturnPct', fn (float $value) => round($value, 1) === 27.4)
+                ->where('portfolio.returnFigureType', 'simulated')
+                ->where('portfolio.projectCount', 3)
                 ->where('projects.activeCount', 6)
                 ->where('projects.completedCount', 7)
                 ->where('projects.profitFigureType', 'simulated')
@@ -74,7 +76,7 @@ class DashboardOverviewTest extends TestCase
             );
     }
 
-    public function test_a_brand_new_investor_sees_the_empty_state_with_project_figures(): void
+    public function test_a_brand_new_investor_sees_an_empty_balance_with_project_figures(): void
     {
         $this->seedDemoContent();
 
@@ -82,14 +84,16 @@ class DashboardOverviewTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->where('plan', null)
+                ->where('balance.paidEur', 0)
+                ->where('balance.unallocatedEur', 0)
+                ->where('portfolio', null)
                 ->where('projects.activeCount', 6)
                 ->where('projects.completedCount', 7)
                 ->has('recentUpdates', 5)
             );
     }
 
-    public function test_a_draft_plan_is_shown_as_a_draft(): void
+    public function test_pending_allocations_count_as_allocated_money(): void
     {
         $this->seedDemoContent();
 
@@ -98,30 +102,36 @@ class DashboardOverviewTest extends TestCase
         $this->actingAs($investor)
             ->get(route('dashboard'))
             ->assertInertia(fn (Assert $page) => $page
-                ->where('plan.status', PlanStatus::Draft->value)
-                ->where('plan.totalCapitalEur', 100000)
-                ->has('plan.allocations', 2)
+                ->where('balance.paidEur', 100000)
+                ->where('balance.confirmedEur', 0)
+                ->where('balance.pendingEur', 70000)
+                ->where('balance.unallocatedEur', 30000)
+                ->has('portfolio.categories', 2)
             );
     }
 
-    public function test_the_response_contains_only_the_signed_in_investors_plan(): void
+    public function test_the_response_contains_only_the_signed_in_investors_money(): void
     {
-        $category = Category::factory()->create();
+        $project = Project::factory()->create();
 
         $me = User::factory()->create(['name' => 'Ana Owner']);
-        $mine = InvestmentPlan::factory()->for($me, 'investor')->submitted()->create(['total_capital_eur' => 123456]);
-        PlanAllocation::factory()->for($mine, 'plan')->for($category)->create(['percent' => 100]);
+        Payment::factory()->for($me, 'investor')->create(['amount_eur' => 123456]);
+        Allocation::factory()->for($me, 'investor')->for($project)->create(['amount_eur' => 23456]);
 
         $other = User::factory()->create(['name' => 'Someone Else', 'email' => 'someone.else@example.test']);
-        $theirs = InvestmentPlan::factory()->for($other, 'investor')->submitted()->create(['total_capital_eur' => 987654]);
-        PlanAllocation::factory()->for($theirs, 'plan')->for($category)->create(['percent' => 100]);
+        Payment::factory()->for($other, 'investor')->create(['amount_eur' => 987654]);
+        Allocation::factory()->for($other, 'investor')->for($project)->confirmed()->create(['amount_eur' => 876543]);
 
         $response = $this->actingAs($me)->get(route('dashboard'));
 
-        $response->assertInertia(fn (Assert $page) => $page->where('plan.totalCapitalEur', 123456));
+        $response->assertInertia(fn (Assert $page) => $page
+            ->where('balance.paidEur', 123456)
+            ->where('balance.pendingEur', 23456)
+            ->where('portfolio.categories.0.amountEur', 23456));
 
         $html = $response->getContent();
         $this->assertStringNotContainsString('987654', $html);
+        $this->assertStringNotContainsString('876543', $html);
         $this->assertStringNotContainsString('Someone Else', $html);
         $this->assertStringNotContainsString('someone.else@example.test', $html);
     }
@@ -142,12 +152,12 @@ class DashboardOverviewTest extends TestCase
             );
     }
 
-    public function test_guests_and_pending_accounts_cannot_open_the_dashboard(): void
+    public function test_guests_and_invited_accounts_cannot_open_the_dashboard(): void
     {
         $this->get(route('dashboard'))->assertRedirect(route('login'));
 
         $this->actingAs(User::factory()->pending()->create())
             ->get(route('dashboard'))
-            ->assertRedirect(route('account.pending'));
+            ->assertRedirect(route('login'));
     }
 }

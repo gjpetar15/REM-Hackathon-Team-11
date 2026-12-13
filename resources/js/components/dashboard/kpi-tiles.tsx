@@ -34,15 +34,16 @@ function Tile({
 }
 
 /**
- * Active projects, completed projects, categories in the plan and project
+ * Active projects, completed projects, the investor's own projects and project
  * profit (simulated, definition from task 07).
  */
 export function KpiTiles({
     projects,
-    selectedCategories,
+    myProjects,
 }: {
     projects: DashboardProjects;
-    selectedCategories: number;
+    /** Projects the investor has money in (confirmed or pending). */
+    myProjects: number;
 }) {
     const { t } = useTranslation();
     const { formatEUR, formatNumber } = useFormat();
@@ -61,8 +62,8 @@ export function KpiTiles({
             />
             <Tile
                 icon={Layers}
-                label={t('Categories in the plan')}
-                value={formatNumber(selectedCategories)}
+                label={t('My projects')}
+                value={formatNumber(myProjects)}
             />
             <Tile
                 icon={TrendingUp}

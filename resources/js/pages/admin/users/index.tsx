@@ -1,5 +1,5 @@
-import { Head, router, useForm } from '@inertiajs/react';
-import { Search, ShieldCheck, UserRoundX } from 'lucide-react';
+import { Head, Link, router } from '@inertiajs/react';
+import { ChevronRight, Search, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { AccountStatusChip } from '@/components/admin/account-status-chip';
@@ -7,19 +7,20 @@ import {
     AdminPagination,
     type AdminPaginator,
 } from '@/components/admin/pagination';
-import { PlanStatusChip } from '@/components/shared/plan-status-chip';
 import { EmptyState } from '@/components/shared/empty-state';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useFormat } from '@/hooks/use-format';
 import { useTranslation } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 import {
+    create as usersCreate,
     index as usersIndex,
-    role as changeRole,
-    status as changeStatus,
+    show as usersShow,
 } from '@/routes/admin/users';
 import type { AccountStatus, Role } from '@/types/auth';
 import type { PageLayoutProps } from '@/types';
+import type { Balance } from '@/types/investments';
 
 type AdminUser = {
     id: number;
@@ -27,8 +28,8 @@ type AdminUser = {
     email: string;
     role: Role;
     status: AccountStatus;
-    statusNote: string | null;
-    planStatus: 'draft' | 'submitted' | 'reviewed' | null;
+    invitedAt: string | null;
+    balance: Balance | null;
     createdAt: string | null;
     isSelf: boolean;
 };
@@ -36,121 +37,35 @@ type AdminUser = {
 type Props = {
     users: AdminPaginator<AdminUser>;
     filters: { search: string; status: string };
+    counts: Partial<Record<AccountStatus, number>>;
 };
 
-function UserActions({ user }: { user: AdminUser }) {
+const statusFilters: { value: '' | AccountStatus; labelKey: string }[] = [
+    { value: '', labelKey: 'All' },
+    { value: 'approved', labelKey: 'Active investors' },
+    { value: 'pending', labelKey: 'Invited investors' },
+    { value: 'deactivated', labelKey: 'Deactivated investors' },
+];
+
+/**
+ * Admin → Investors (tasks 14 and 18, Figma 18.9): every account with its
+ * balance; investors join only through "New investor" (invitation).
+ */
+export default function AdminUsersIndex({ users, filters, counts }: Props) {
     const { t } = useTranslation();
-    const roleForm = useForm<{ role: Role }>({ role: user.role });
-    const statusForm = useForm<{ status: AccountStatus; reason: string }>({
-        status: user.status,
-        reason: '',
-    });
-
-    const updateRole = (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        roleForm.patch(changeRole(user.id).url, { preserveScroll: true });
-    };
-
-    const updateStatus = (status: AccountStatus) => {
-        statusForm.transform((data) => ({ ...data, status, reason: '' }));
-        statusForm.patch(changeStatus(user.id).url, { preserveScroll: true });
-    };
-
-    if (user.isSelf) {
-        return (
-            <span className="text-xs text-ink-400">{t('Current admin')}</span>
-        );
-    }
-
-    return (
-        <div className="grid min-w-36 gap-2">
-            {user.status === 'approved' && (
-                <form onSubmit={updateRole} className="flex items-center gap-1">
-                    <label className="sr-only" htmlFor={`role-${user.id}`}>
-                        {t('Role')}
-                    </label>
-                    <select
-                        id={`role-${user.id}`}
-                        value={roleForm.data.role}
-                        onChange={(event) =>
-                            roleForm.setData('role', event.target.value as Role)
-                        }
-                        className="h-9 min-w-0 flex-1 rounded-md border border-input bg-background px-2 text-sm"
-                    >
-                        <option value="investor">{t('Investor')}</option>
-                        <option value="admin">{t('Admin')}</option>
-                    </select>
-                    <Button
-                        type="submit"
-                        size="sm"
-                        variant="outline"
-                        disabled={
-                            roleForm.processing ||
-                            roleForm.data.role === user.role
-                        }
-                    >
-                        <ShieldCheck aria-hidden />
-                        <span className="sr-only">{t('Save role')}</span>
-                    </Button>
-                </form>
-            )}
-
-            {user.status === 'approved' && (
-                <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => updateStatus('deactivated')}
-                    disabled={statusForm.processing}
-                >
-                    <UserRoundX aria-hidden />
-                    {t('Deactivate')}
-                </Button>
-            )}
-            {user.status === 'deactivated' && (
-                <Button
-                    type="button"
-                    size="sm"
-                    onClick={() => updateStatus('approved')}
-                    disabled={statusForm.processing}
-                    className="bg-emerald-700 text-white hover:bg-emerald-800"
-                >
-                    {t('Reactivate')}
-                </Button>
-            )}
-            {user.status === 'rejected' && (
-                <Button
-                    type="button"
-                    size="sm"
-                    onClick={() => updateStatus('approved')}
-                    disabled={statusForm.processing}
-                    className="bg-emerald-700 text-white hover:bg-emerald-800"
-                >
-                    {t('Approve')}
-                </Button>
-            )}
-
-            {(roleForm.errors.role || statusForm.errors.status) && (
-                <p className="max-w-48 text-xs text-danger-600">
-                    {roleForm.errors.role || statusForm.errors.status}
-                </p>
-            )}
-        </div>
-    );
-}
-
-export default function AdminUsersIndex({ users, filters }: Props) {
-    const { t } = useTranslation();
-    const { formatDate } = useFormat();
+    const { formatDate, formatEUR } = useFormat();
     const [search, setSearch] = useState(filters.search);
-    const [status, setStatus] = useState(filters.status);
+    const total = Object.values(counts).reduce(
+        (sum, count) => sum + (count ?? 0),
+        0,
+    );
 
-    const visit = (nextStatus = status, nextSearch = search) => {
+    const visit = (status = filters.status, nextSearch = search) => {
         router.get(
             usersIndex.url(),
             {
                 search: nextSearch.trim() || undefined,
-                status: nextStatus || undefined,
+                status: status || undefined,
             },
             { preserveScroll: true, preserveState: true, replace: true },
         );
@@ -163,51 +78,77 @@ export default function AdminUsersIndex({ users, filters }: Props) {
 
     return (
         <>
-            <Head title={t('Users')} />
+            <Head title={t('Investors')} />
             <section className="grid gap-4">
-                <form
-                    role="search"
-                    onSubmit={submitSearch}
-                    className="grid gap-3 sm:grid-cols-[minmax(12rem,1fr)_12rem_auto]"
-                >
-                    <label className="relative">
-                        <span className="sr-only">{t('Search users')}</span>
-                        <Search
-                            aria-hidden
-                            className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-400"
-                        />
-                        <Input
-                            value={search}
-                            onChange={(event) => setSearch(event.target.value)}
-                            placeholder={t('Search by name, email or phone')}
-                            className="pl-9"
-                        />
-                    </label>
-                    <label>
-                        <span className="sr-only">{t('Filter by status')}</span>
-                        <select
-                            value={status}
-                            onChange={(event) => {
-                                setStatus(event.target.value);
-                                visit(event.target.value);
-                            }}
-                            className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
-                        >
-                            <option value="">
-                                {t('All account statuses')}
-                            </option>
-                            <option value="pending">{t('Pending')}</option>
-                            <option value="approved">{t('Approved')}</option>
-                            <option value="rejected">{t('Rejected')}</option>
-                            <option value="deactivated">
-                                {t('Deactivated')}
-                            </option>
-                        </select>
-                    </label>
-                    <Button type="submit" variant="outline">
-                        {t('Search')}
+                <p className="text-sm text-ink-500">
+                    {t(
+                        'Investors join by invitation only. Create the account, record the first payment and REM sends the invitation.',
+                    )}
+                </p>
+
+                <div className="flex flex-wrap items-center gap-3">
+                    <div
+                        className="flex flex-wrap gap-2"
+                        role="group"
+                        aria-label={t('Filter by status')}
+                    >
+                        {statusFilters.map((filter) => {
+                            const active = filters.status === filter.value;
+                            const count =
+                                filter.value === ''
+                                    ? total
+                                    : (counts[filter.value] ?? 0);
+
+                            return (
+                                <button
+                                    key={filter.value || 'all'}
+                                    type="button"
+                                    aria-pressed={active}
+                                    onClick={() => visit(filter.value)}
+                                    className={cn(
+                                        'min-h-9 rounded-full border px-3.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                                        active
+                                            ? 'border-navy-900 bg-navy-900 text-ivory-50'
+                                            : 'border-line bg-card text-ink-700 hover:border-line-strong',
+                                    )}
+                                >
+                                    {t(filter.labelKey)} · {count}
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    <form
+                        role="search"
+                        onSubmit={submitSearch}
+                        className="ml-auto flex min-w-0 flex-1 gap-2 sm:max-w-xs"
+                    >
+                        <label className="relative min-w-0 flex-1">
+                            <span className="sr-only">{t('Search users')}</span>
+                            <Search
+                                aria-hidden
+                                className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-400"
+                            />
+                            <Input
+                                value={search}
+                                onChange={(event) =>
+                                    setSearch(event.target.value)
+                                }
+                                placeholder={t(
+                                    'Search by name, email or phone',
+                                )}
+                                className="pl-9"
+                            />
+                        </label>
+                    </form>
+
+                    <Button asChild>
+                        <Link href={usersCreate()}>
+                            <UserPlus aria-hidden />
+                            {t('New investor')}
+                        </Link>
                     </Button>
-                </form>
+                </div>
 
                 {users.data.length === 0 ? (
                     <EmptyState
@@ -220,79 +161,116 @@ export default function AdminUsersIndex({ users, filters }: Props) {
                 ) : (
                     <>
                         <div className="overflow-x-auto rounded-xl border border-line bg-card">
-                            <table className="w-full min-w-[880px] text-left text-sm">
+                            <table className="w-full min-w-[860px] text-left text-sm">
                                 <thead className="border-b border-line bg-ivory-50 text-xs font-semibold tracking-wide text-ink-500 uppercase">
                                     <tr>
                                         <th className="px-4 py-3">
-                                            {t('User')}
-                                        </th>
-                                        <th className="px-4 py-3">
-                                            {t('Role')}
+                                            {t('Investor')}
                                         </th>
                                         <th className="px-4 py-3">
                                             {t('Account status')}
                                         </th>
-                                        <th className="px-4 py-3">
-                                            {t('Plan status')}
+                                        <th className="px-4 py-3 text-right">
+                                            {t('Paid in')}
+                                        </th>
+                                        <th className="px-4 py-3 text-right">
+                                            {t('Confirmed by REM')}
+                                        </th>
+                                        <th className="px-4 py-3 text-right">
+                                            {t('Unallocated')}
                                         </th>
                                         <th className="px-4 py-3">
-                                            {t('Created')}
-                                        </th>
-                                        <th className="px-4 py-3">
-                                            {t('Actions')}
+                                            <span className="sr-only">
+                                                {t('Open')}
+                                            </span>
                                         </th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-line">
                                     {users.data.map((user) => (
-                                        <tr key={user.id} className="align-top">
-                                            <td className="px-4 py-4">
-                                                <p className="font-medium text-navy-900">
+                                        <tr
+                                            key={user.id}
+                                            className="transition-colors hover:bg-ivory-50"
+                                        >
+                                            <td className="px-4 py-3.5">
+                                                <Link
+                                                    href={usersShow(user.id)}
+                                                    className="font-medium text-navy-900 hover:underline"
+                                                >
                                                     {user.name}
-                                                </p>
+                                                </Link>
                                                 <p className="text-ink-500">
                                                     {user.email}
+                                                    {user.role === 'admin' &&
+                                                        ` · ${t('Admin')}`}
                                                 </p>
-                                                {user.statusNote && (
-                                                    <p className="mt-1 max-w-xs text-xs text-ink-500">
-                                                        {t('Status note')}:{' '}
-                                                        {user.statusNote}
-                                                    </p>
-                                                )}
                                             </td>
-                                            <td className="px-4 py-4">
-                                                {t(
-                                                    user.role === 'admin'
-                                                        ? 'Admin'
-                                                        : 'Investor',
-                                                )}
-                                            </td>
-                                            <td className="px-4 py-4">
+                                            <td className="px-4 py-3.5">
                                                 <AccountStatusChip
                                                     status={user.status}
                                                 />
+                                                {user.status === 'pending' &&
+                                                    user.invitedAt && (
+                                                        <p className="mt-1 text-xs text-ink-500">
+                                                            {t(
+                                                                'Invited on :date',
+                                                                {
+                                                                    date: formatDate(
+                                                                        user.invitedAt,
+                                                                        'short',
+                                                                    ),
+                                                                },
+                                                            )}
+                                                        </p>
+                                                    )}
                                             </td>
-                                            <td className="px-4 py-4">
-                                                {user.planStatus ? (
-                                                    <PlanStatusChip
-                                                        status={user.planStatus}
-                                                    />
-                                                ) : (
-                                                    <span className="text-ink-400">
-                                                        {t('No plan')}
-                                                    </span>
-                                                )}
-                                            </td>
-                                            <td className="text-ink-600 px-4 py-4 whitespace-nowrap">
-                                                {user.createdAt
-                                                    ? formatDate(
-                                                          user.createdAt,
-                                                          'short',
+                                            <td className="px-4 py-3.5 text-right tabular-nums">
+                                                {user.balance
+                                                    ? formatEUR(
+                                                          user.balance.paidEur,
                                                       )
                                                     : '—'}
                                             </td>
-                                            <td className="px-4 py-4">
-                                                <UserActions user={user} />
+                                            <td className="px-4 py-3.5 text-right tabular-nums">
+                                                {user.balance
+                                                    ? formatEUR(
+                                                          user.balance
+                                                              .confirmedEur,
+                                                      )
+                                                    : '—'}
+                                            </td>
+                                            <td
+                                                className={cn(
+                                                    'px-4 py-3.5 text-right tabular-nums',
+                                                    user.balance &&
+                                                        user.balance
+                                                            .unallocatedEur >
+                                                            0 &&
+                                                        'font-semibold text-champagne-700',
+                                                )}
+                                            >
+                                                {user.balance
+                                                    ? formatEUR(
+                                                          user.balance
+                                                              .unallocatedEur,
+                                                      )
+                                                    : '—'}
+                                            </td>
+                                            <td className="px-4 py-3.5 text-right">
+                                                <Link
+                                                    href={usersShow(user.id)}
+                                                    className="inline-flex size-9 items-center justify-center rounded-full text-ink-500 hover:bg-ivory-100 hover:text-navy-900"
+                                                >
+                                                    <ChevronRight
+                                                        aria-hidden
+                                                        className="size-4"
+                                                    />
+                                                    <span className="sr-only">
+                                                        {t('Open :name', {
+                                                            name: user.name,
+                                                        })}
+                                                    </span>
+                                                </Link>
                                             </td>
                                         </tr>
                                     ))}
@@ -308,5 +286,5 @@ export default function AdminUsersIndex({ users, filters }: Props) {
 }
 
 AdminUsersIndex.layout = {
-    titleKey: 'Users',
+    titleKey: 'Investors',
 } satisfies PageLayoutProps;

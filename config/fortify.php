@@ -143,8 +143,9 @@ return [
     |
     */
 
+    // No Features::registration(): investors join by invitation only (task 18,
+    // App\Http\Controllers\InvitationController).
     'features' => [
-        Features::registration(),
         Features::resetPasswords(),
         Features::emailVerification(),
         Features::twoFactorAuthentication([

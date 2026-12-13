@@ -26,7 +26,7 @@ class AdminAreaTest extends TestCase
     {
         $this->actingAs(User::factory()->admin()->pending()->create())
             ->get(route('admin.index'))
-            ->assertRedirect(route('account.pending'));
+            ->assertRedirect(route('login'));
     }
 
     public function test_approved_admins_can_open_the_admin_area(): void

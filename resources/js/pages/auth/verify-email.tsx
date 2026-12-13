@@ -10,19 +10,20 @@ import { useTranslation } from '@/lib/i18n';
 import { logout } from '@/routes';
 import { send } from '@/routes/verification';
 
-// First screen after sign-up ("Request received"): confirm the email,
-// then the request goes to the REM team (see account-pending).
+// Confirm a new email address (e.g. after changing it in the settings).
+// Invited investors never see this: accepting the invitation confirms the
+// email (task 18).
 export default function VerifyEmail({ status }: { status?: string }) {
     const { t } = useTranslation();
 
     setLayoutProps({
-        title: t('Request received'),
-        description: t('Confirm your email address to complete your request.'),
+        title: t('Confirm your email'),
+        description: t('Confirm your email address to continue.'),
     });
 
     return (
         <>
-            <Head title={t('Request received')} />
+            <Head title={t('Confirm your email')} />
 
             <div className="flex gap-3 rounded-2xl border border-line bg-white p-5">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-champagne-100">
@@ -33,7 +34,7 @@ export default function VerifyEmail({ status }: { status?: string }) {
                 </span>
                 <p className="text-sm leading-relaxed text-ink-700">
                     {t(
-                        'We sent a confirmation link to your email. Once you confirm it, the REM team will review your request.',
+                        'We sent a confirmation link to your email. Open it to continue to the portal.',
                     )}
                 </p>
             </div>

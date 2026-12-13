@@ -2,9 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Portfolio\InvestorBalance;
+use App\Models\Allocation;
 use App\Models\Category;
-use App\Models\InvestmentPlan;
-use App\Models\PlanAllocation;
+use App\Models\Payment;
 use App\Models\Project;
 use App\Models\ProjectUpdate;
 use App\Models\User;
@@ -27,46 +28,32 @@ class DemoContentSeederTest extends TestCase
         $this->assertDatabaseCount('categories', 6);
         $this->assertDatabaseCount('projects', 13);
         $this->assertDatabaseCount('project_updates', 8);
-        $this->assertDatabaseCount('investment_plans', 2);
-        $this->assertDatabaseCount('plan_allocations', 6);
+        // Seeding twice rebuilds the money instead of doubling it.
+        $this->assertDatabaseCount('payments', 6);
+        $this->assertDatabaseCount('allocations', 6);
         $this->assertDatabaseCount('users', 7);
         $this->assertSame(6, Project::where('status', 'active')->count());
         $this->assertSame(7, Project::where('status', 'completed')->count());
 
         $this->assertSame(1, User::where('role', 'admin')->count());
         $this->assertSame(3, User::where('role', 'investor')->where('account_status', 'approved')->count());
-        $this->assertSame(2, User::where('account_status', 'pending')->count());
-        $this->assertSame(1, User::where('account_status', 'rejected')->whereNotNull('status_note')->count());
+        // Invited, not accepted yet: no usable password, email not verified.
+        $this->assertSame(2, User::where('account_status', 'pending')->whereNull('email_verified_at')->count());
         $this->assertDatabaseHas('users', [
             'email' => 'investor.rejected@rem-invest.test',
-            'account_status' => 'rejected',
+            'account_status' => 'deactivated',
         ]);
 
-        $this->assertDatabaseMissing('investment_plans', [
-            'investor_id' => User::where('email', 'investor.empty@rem-invest.test')->value('id'),
-        ]);
-        $this->assertDatabaseHas('investment_plans', [
-            'investor_id' => User::where('email', 'investor.draft@rem-invest.test')->value('id'),
-            'status' => 'draft',
-        ]);
+        $balance = fn (string $email) => InvestorBalance::for(User::where('email', $email)->firstOrFail())->toArray();
 
-        $submitted = InvestmentPlan::where('status', 'submitted')->with('allocations.category')->firstOrFail();
-        $this->assertSame('200000.00', $submitted->total_capital_eur);
-        $this->assertSame(100.0, (float) $submitted->allocations->sum('percent'));
-        $this->assertEqualsCanonicalizing(
-            [
-                'rental-resale' => ['20.00', '40000.00'],
-                'renovation' => ['35.00', '70000.00'],
-                'construction' => ['35.00', '70000.00'],
-                'furnishing-rental' => ['10.00', '20000.00'],
-            ],
-            $submitted->allocations->mapWithKeys(fn (PlanAllocation $allocation) => [
-                $allocation->category->slug => [
-                    $allocation->percent,
-                    number_format((float) $submitted->total_capital_eur * (float) $allocation->percent / 100, 2, '.', ''),
-                ],
-            ])->all(),
-        );
+        $this->assertSame(['paidEur' => 150000.0, 'confirmedEur' => 0.0, 'pendingEur' => 0.0, 'unallocatedEur' => 150000.0], $balance('investor.empty@rem-invest.test'));
+        $this->assertSame(['paidEur' => 100000.0, 'confirmedEur' => 0.0, 'pendingEur' => 70000.0, 'unallocatedEur' => 30000.0], $balance('investor.draft@rem-invest.test'));
+        $this->assertSame(['paidEur' => 200000.0, 'confirmedEur' => 120000.0, 'pendingEur' => 30000.0, 'unallocatedEur' => 50000.0], $balance('investor.submitted@rem-invest.test'));
+
+        $ana = User::where('email', 'investor.submitted@rem-invest.test')->firstOrFail();
+        $this->assertSame(1, $ana->allocations()->where('status', 'declined')->whereNotNull('decline_reason')->count());
+        $this->assertGreaterThan(0, $ana->notifications()->count());
+        $this->assertSame(1, $ana->unreadNotifications()->count());
 
         $centralFlip = Project::where('slug', 'central-flip-01')->firstOrFail();
         $this->assertSame('29.40', $centralFlip->realized_return_pct);
@@ -88,8 +75,8 @@ class DemoContentSeederTest extends TestCase
             Category::class,
             Project::class,
             ProjectUpdate::class,
-            InvestmentPlan::class,
-            PlanAllocation::class,
+            Payment::class,
+            Allocation::class,
         ] as $model) {
             $this->assertGreaterThan(0, $model::count());
         }
