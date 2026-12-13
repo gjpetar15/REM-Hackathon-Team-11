@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\AuditAction;
+use App\Enums\CategoryIcon;
 use App\Enums\ProjectStage;
 use App\Enums\ProjectStatus;
 use App\Models\Allocation;
@@ -56,7 +57,76 @@ class AdminCatalogueTest extends TestCase
         $this->get(route('admin.categories.index'))
             ->assertInertia(fn (Assert $page) => $page
                 ->component('admin/categories/index')
-                ->where('categories.data.0.slug', 'apartment-rental'));
+                ->where('categories.data.0.slug', 'apartment-rental')
+                ->where('categories.data.0.icon', 'building')
+                ->where('categories.data.0.returnFigureType', 'historical'));
+    }
+
+    public function test_the_category_form_offers_the_icons_to_pick_from(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->get(route('admin.categories.create'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('admin/categories/form')
+                ->has('icons', count(CategoryIcon::cases()))
+                ->where('icons.0', ['value' => 'building', 'label' => 'Building'])
+                ->where('icons.8', ['value' => 'hard-hat', 'label' => 'Hard hat']));
+
+        $this->get(route('admin.categories.edit', Category::factory()->create()))
+            ->assertInertia(fn (Assert $page) => $page->has('icons', count(CategoryIcon::cases())));
+    }
+
+    public function test_a_category_icon_must_be_one_of_the_offered_icons(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $category = Category::factory()->create(['icon' => 'building']);
+
+        $this->actingAs($admin)
+            ->put(route('admin.categories.update', $category), [
+                'slug' => $category->slug,
+                'name_mk' => $category->name_mk,
+                'name_en' => $category->name_en,
+                'icon' => 'rocket',
+                'return_figure_type' => 'historical',
+                'sort_order' => 1,
+                'is_active' => true,
+            ])
+            ->assertSessionHasErrors('icon');
+
+        $this->assertSame('building', $category->fresh()?->icon);
+    }
+
+    public function test_icon_and_figure_type_changes_read_as_names_in_the_audit_log(): void
+    {
+        $admin = User::factory()->admin()->create(['locale' => 'en']);
+        $category = Category::factory()->create(['icon' => 'building', 'return_figure_type' => 'historical']);
+
+        $this->actingAs($admin)
+            ->put(route('admin.categories.update', $category), [
+                'slug' => $category->slug,
+                'name_mk' => $category->name_mk,
+                'name_en' => $category->name_en,
+                'description_mk' => $category->description_mk,
+                'description_en' => $category->description_en,
+                'icon' => 'hard-hat',
+                'historical_return_pct' => $category->historical_return_pct,
+                'return_period_label' => $category->return_period_label,
+                'return_figure_type' => 'simulated',
+                'sort_order' => $category->sort_order,
+                'is_active' => true,
+            ])
+            ->assertRedirect(route('admin.categories.index'));
+
+        $this->get(route('admin.audit-log.index'))
+            ->assertInertia(function (Assert $page): void {
+                $changes = collect($page->toArray()['props']['entries']['data'][0]['changes'])->keyBy('field');
+
+                $this->assertSame(['kind' => 'text', 'value' => 'Building'], $changes['Icon']['from']);
+                $this->assertSame(['kind' => 'text', 'value' => 'Hard hat'], $changes['Icon']['to']);
+                $this->assertSame(['kind' => 'text', 'value' => 'Estimated'], $changes['Figure type']['to']);
+            });
     }
 
     public function test_category_return_edits_change_the_investors_dashboard_and_analytics_and_are_audited(): void

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\CategoryIcon;
 use App\Enums\FigureType;
 use App\Models\Category;
 use Illuminate\Http\RedirectResponse;
@@ -26,11 +27,13 @@ class CategoriesController
             ->through(fn (Category $category): array => [
                 'id' => $category->id,
                 'slug' => $category->slug,
+                'icon' => $category->icon,
                 'nameMk' => $category->name_mk,
                 'nameEn' => $category->name_en,
                 'historicalReturnPct' => $category->historical_return_pct === null ? null : (float) $category->historical_return_pct,
                 'returnPeriodLabel' => $category->return_period_label,
-                'returnFigureType' => ucfirst($category->return_figure_type->value),
+                // The raw value: the list labels it ("Estimated", never "Simulated").
+                'returnFigureType' => $category->return_figure_type->value,
                 'sortOrder' => $category->sort_order,
                 'isActive' => $category->is_active,
                 'projectsCount' => $category->projects_count,
@@ -48,6 +51,7 @@ class CategoriesController
         return Inertia::render('admin/categories/form', [
             'category' => null,
             'figureTypes' => $this->figureTypes(),
+            'icons' => CategoryIcon::options(),
         ]);
     }
 
@@ -69,6 +73,7 @@ class CategoriesController
         return Inertia::render('admin/categories/form', [
             'category' => $this->formData($category),
             'figureTypes' => $this->figureTypes(),
+            'icons' => CategoryIcon::options(),
         ]);
     }
 
@@ -94,7 +99,7 @@ class CategoriesController
             'name_en' => ['required', 'string', 'max:255'],
             'description_mk' => ['nullable', 'string'],
             'description_en' => ['nullable', 'string'],
-            'icon' => ['nullable', 'string', 'max:50'],
+            'icon' => ['nullable', Rule::enum(CategoryIcon::class)],
             'historical_return_pct' => ['nullable', 'numeric', 'decimal:0,2', 'between:-9999.99,9999.99'],
             'return_period_label' => ['nullable', 'string', 'max:50'],
             'return_figure_type' => ['required', Rule::enum(FigureType::class)],

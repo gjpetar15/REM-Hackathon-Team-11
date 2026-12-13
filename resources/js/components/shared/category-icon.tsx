@@ -13,11 +13,10 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-/** Icon names an admin can store in categories.icon (task 15). */
+/** The icons an admin picks from (App\Enums\CategoryIcon has the same names). */
 const byName: Record<string, LucideIcon> = {
     building: Building2,
     house: House,
-    home: House,
     key: KeyRound,
     wrench: Wrench,
     hammer: Hammer,
@@ -28,15 +27,33 @@ const byName: Record<string, LucideIcon> = {
     sofa: Sofa,
 };
 
-/** Fallback for the demo categories, which have no icon stored. */
-const bySlug: Record<string, LucideIcon> = {
-    'rental-resale': House,
-    renovation: Wrench,
-    equities: ChartLine,
-    businesses: BriefcaseBusiness,
-    construction: HardHat,
-    'furnishing-rental': Sofa,
+/** Older names that may still be stored. */
+const aliases: Record<string, string> = { home: 'house' };
+
+/** The seeded categories have no icon stored: theirs follows the slug. */
+const bySlug: Record<string, string> = {
+    'rental-resale': 'house',
+    renovation: 'wrench',
+    equities: 'chart-line',
+    businesses: 'briefcase',
+    construction: 'hard-hat',
+    'furnishing-rental': 'sofa',
 };
+
+/**
+ * The name of the icon a category shows: its own, else the one for its
+ * slug, else the building. The admin form preselects it.
+ */
+export function categoryIconName(icon?: string | null, slug?: string): string {
+    // Own-property checks: a stored "constructor" must not match Object's.
+    const own = icon && Object.hasOwn(aliases, icon) ? aliases[icon] : icon;
+
+    if (own && Object.hasOwn(byName, own)) {
+        return own;
+    }
+
+    return slug && Object.hasOwn(bySlug, slug) ? bySlug[slug] : 'building';
+}
 
 /**
  * <CategoryIcon icon={category.icon} slug={category.slug} />
@@ -50,10 +67,7 @@ export function CategoryIcon({
     slug?: string;
     className?: string;
 }) {
-    const Icon =
-        (icon ? byName[icon] : undefined) ??
-        (slug ? bySlug[slug] : undefined) ??
-        Building2;
+    const Icon = byName[categoryIconName(icon, slug)];
 
     return <Icon aria-hidden className={cn('size-5', className)} />;
 }
