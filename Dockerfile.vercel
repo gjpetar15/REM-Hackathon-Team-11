@@ -1,9 +1,12 @@
 # syntax=docker/dockerfile:1
 #
-# REM INVEST on Vercel's Container runtime (vercel.json): FrankenPHP serves
-# Laravel from /app/public. Vercel builds this file from the repository and
-# injects the environment variables when the container starts, so no .env
-# is ever copied in (.dockerignore).
+# REM INVEST on Vercel's Container runtime: FrankenPHP serves Laravel from
+# /app/public. The ".vercel" name makes Vercel pick the Container preset even
+# though it also sees Vite in package.json, and send all traffic here.
+# Vercel injects the environment variables when the container starts, so no
+# .env is ever copied in (.dockerignore).
+#
+#   docker build -f Dockerfile.vercel -t rem-invest .
 
 # 1. PHP with the extensions the app uses (pdo_pgsql for Supabase).
 FROM dunglas/frankenphp:1-php8.4-bookworm AS base

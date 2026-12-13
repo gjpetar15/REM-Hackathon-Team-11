@@ -56,8 +56,9 @@ do not include production credentials or real investor data.
 ## Deployment prerequisites
 
 **Vercel.** The repository deploys to Vercel's Container runtime: Vercel builds
-`Dockerfile` (PHP 8.4 on FrankenPHP, `Caddyfile`, front end built inside the
-image) and `vercel.json` sets the Frankfurt region (`fra1`, next to Supabase) and
+`Dockerfile.vercel` (PHP 8.4 on FrankenPHP, `Caddyfile`, front end built inside the
+image; the name makes Vercel choose the Container preset over the Vite it also
+detects) and `vercel.json` sets the Frankfurt region (`fra1`, next to Supabase) and
 a daily cron for the reminder emails (`/cron/reminders`, protected by
 `CRON_SECRET`). In the import screen pick the **Container** preset, leave the
 build, output and install commands empty, and add the environment variables

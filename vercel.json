@@ -1,19 +1,7 @@
 {
     "$schema": "https://openapi.vercel.sh/vercel.json",
+    "framework": "container",
     "regions": ["fra1"],
-    "services": {
-        "app": {
-            "root": ".",
-            "entrypoint": "Dockerfile",
-            "runtime": "container"
-        }
-    },
-    "rewrites": [
-        {
-            "source": "/(.*)",
-            "destination": { "service": "app" }
-        }
-    ],
     "crons": [
         {
             "path": "/cron/reminders",
