@@ -35,26 +35,38 @@ jobs:
       - name: Start the container
         run: |
           docker run -d --name app -p 8080:80 \
+            -e APP_NAME="REM INVEST" \
             -e APP_KEY="base64:$(openssl rand -base64 32)" \
             -e APP_URL=http://localhost:8080 \
             -e DB_CONNECTION=sqlite -e DB_DATABASE=/tmp/ci.sqlite \
             -e SESSION_DRIVER=array -e CACHE_STORE=array \
             rem-invest
-          for i in $(seq 1 30); do curl -fsS http://localhost:8080/up > /dev/null && break; sleep 1; done
+          for i in $(seq 1 30); do curl -fsS -o /dev/null http://localhost:8080/up && break; sleep 1; done
 
+      # Each failed check becomes an annotation with the details (readable
+      # on the run page and through the API without admin rights).
       - name: Smoke test
         run: |
-          set -euo pipefail
-          curl -fsS -o /dev/null http://localhost:8080/up
-          html=$(curl -fsS http://localhost:8080/login)
-          echo "$html" | grep -q 'REM INVEST'
-          js=$(echo "$html" | grep -oE '/build/assets/app-[A-Za-z0-9_-]+\.js' | head -1)
-          css=$(echo "$html" | grep -oE '/build/assets/app-[A-Za-z0-9_-]+\.css' | head -1)
-          test -n "$js" && test -n "$css"
-          curl -fsSI "http://localhost:8080$js" | grep -i 'cache-control: public, max-age=31536000'
-          curl -fsS -o /dev/null "http://localhost:8080$css"
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/cron/reminders)" = 404
-          echo "image OK: $js $css"
+          fail() {
+            details=$(printf '%s' "$2" | head -c 1500 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')
+            echo "::error title=$1::$details"
+            exit 1
+          }
+          code=$(curl -s -o /tmp/up.html -w '%{http_code}' http://localhost:8080/up)
+          [ "$code" = 200 ] || fail "GET /up returned $code" "$(cat /tmp/up.html; docker logs app 2>&1 | tail -n 40)"
+          code=$(curl -s -o /tmp/login.html -w '%{http_code}' http://localhost:8080/login)
+          [ "$code" = 200 ] || fail "GET /login returned $code" "$(head -c 800 /tmp/login.html; docker logs app 2>&1 | tail -n 40)"
+          grep -q 'REM INVEST' /tmp/login.html || fail "login page without the app name" "$(head -c 1200 /tmp/login.html)"
+          js=$(grep -m1 -oE '/build/assets/app-[A-Za-z0-9_-]+\.js' /tmp/login.html || true)
+          css=$(grep -m1 -oE '/build/assets/app-[A-Za-z0-9_-]+\.css' /tmp/login.html || true)
+          [ -n "$js" ] && [ -n "$css" ] || fail "built assets missing from the page" "$(grep -oE '<(script|link)[^>]*>' /tmp/login.html | head -n 20)"
+          curl -s -D /tmp/js.headers -o /dev/null "http://localhost:8080$js"
+          grep -qi 'cache-control: public, max-age=31536000' /tmp/js.headers || fail "no long cache on $js" "$(cat /tmp/js.headers)"
+          code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8080$css")
+          [ "$code" = 200 ] || fail "GET $css returned $code" ""
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/cron/reminders)
+          [ "$code" = 404 ] || fail "/cron/reminders without the secret returned $code" ""
+          echo "::notice title=Image OK::$js $css"
 
       - name: Container logs
         if: always()
