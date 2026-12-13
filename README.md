@@ -40,7 +40,14 @@ composer dev                  # app on http://localhost:8000
 
 **No database access yet?** Set `DB_CONNECTION=sqlite` in `.env`, run `touch database/database.sqlite` and `php artisan migrate`, and you can work offline.
 
-**Pages feel slow on the shared database?** Every round trip to Supabase (Frankfurt) costs ~0.15 s, and opening a connection ~0.6 s more. Set `DB_PERSISTENT=true` and an empty `DB_SEARCH_PATH=` in `.env` to keep the connection open between requests (only with the session pooler on port 5432). Local development with Vite is also slower than the built app: the first visit to each page compiles it.
+**Pages feel slow on the shared database?** Almost all of a page's time is waiting for Supabase, so:
+
+1. **Keep `DB_EMULATE_PREPARES` on** (the default): each query is one network round trip instead of a prepare plus an execute (~55 ms instead of ~190 ms per query from Skopje).
+2. **Set `DB_PERSISTENT=true` and an empty `DB_SEARCH_PATH=`** in `.env`: the connection stays open between requests (session pooler on port 5432 only).
+3. **Turn on OPcache** in your `php.ini` (`php --ini` shows which file): uncomment `zend_extension=opcache` and set `opcache.enable=1` and `opcache.enable_cli=1` (`php artisan serve` runs PHP's built-in server). Without it PHP recompiles the framework on every request (~0.12 s each).
+4. For a demo, use the built app (`npm run build`, then stop Vite): with Vite the first visit to each page loads its code module by module.
+
+Pages also keep their query count low on purpose: the signed-in user comes with the bell counts (`App\Auth\PortalUserProvider`), categories are loaded once per page, and paginators reuse counts already made.
 
 ## Sample dataset
 

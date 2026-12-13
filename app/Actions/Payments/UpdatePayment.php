@@ -21,8 +21,8 @@ class UpdatePayment
     {
         Gate::forUser($admin)->authorize('update', $payment);
 
-        $change = DB::transaction(function () use ($payment, $data): int {
-            $investor = $this->lockInvestor($payment->investor);
+        [$change, $investor] = DB::transaction(function () use ($payment, $data): array {
+            $investor = $this->lockInvestor($payment->investor_id);
             $change = $data->amountCents - Money::toCents($payment->amount_eur);
 
             if ($change < 0) {
@@ -31,12 +31,12 @@ class UpdatePayment
 
             $payment->fill($data->attributes())->save();
 
-            return $change;
+            return [$change, $investor];
         });
 
         $change > 0
-            ? UnallocatedReminders::restart($payment->investor)
-            : UnallocatedReminders::sync($payment->investor);
+            ? UnallocatedReminders::restart($investor)
+            : UnallocatedReminders::sync($investor);
 
         return $payment;
     }

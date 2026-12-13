@@ -62,8 +62,10 @@ return [
     */
 
     'providers' => [
+        // "portal": Eloquent, plus the bell counts in the same query
+        // (App\Auth\PortalUserProvider).
         'users' => [
-            'driver' => 'eloquent',
+            'driver' => 'portal',
             'model' => env('AUTH_MODEL', User::class),
         ],
 

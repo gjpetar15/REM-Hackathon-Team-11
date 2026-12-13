@@ -21,12 +21,12 @@ class DeletePayment
     {
         Gate::forUser($admin)->authorize('delete', $payment);
 
-        $investor = $payment->investor;
-
-        DB::transaction(function () use ($payment): void {
-            $investor = $this->lockInvestor($payment->investor);
+        $investor = DB::transaction(function () use ($payment): User {
+            $investor = $this->lockInvestor($payment->investor_id);
             $this->ensureStillCovered($investor, -Money::toCents($payment->amount_eur));
             $payment->delete();
+
+            return $investor;
         });
 
         UnallocatedReminders::sync($investor);

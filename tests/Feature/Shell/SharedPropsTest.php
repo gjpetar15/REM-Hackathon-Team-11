@@ -6,6 +6,7 @@ use App\Models\Allocation;
 use App\Models\User;
 use App\Notifications\UnallocatedFundsReminder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -59,5 +60,17 @@ class SharedPropsTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.allocations.index'))
             ->assertInertia(fn (Assert $page) => $page->where('notificationsUnread', 0));
+    }
+
+    public function test_the_signed_in_user_is_loaded_with_the_bell_counts_in_one_query(): void
+    {
+        $investor = User::factory()->create();
+        $investor->notifyNow(new UnallocatedFundsReminder(500000), ['database']);
+        Allocation::factory()->count(2)->create();
+
+        $loaded = Auth::guard('web')->getProvider()->retrieveById($investor->id);
+
+        $this->assertSame(1, (int) $loaded?->getAttribute('unread_notifications_count'));
+        $this->assertSame(2, (int) $loaded?->getAttribute('pending_allocations_count'));
     }
 }

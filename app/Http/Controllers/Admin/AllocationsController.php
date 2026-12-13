@@ -33,6 +33,13 @@ class AllocationsController
         ]);
         $status = AllocationStatus::from($validated['status'] ?? AllocationStatus::Pending->value);
 
+        // The per-status counts double as the paginator's total: no second
+        // count query (each query is a round trip to the remote database).
+        $counts = Allocation::query()
+            ->selectRaw('status, count(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
         $allocations = Allocation::query()
             ->with(['investor:id,name,email', 'project.category', 'decider:id,name'])
             ->where('status', $status)
@@ -41,16 +48,13 @@ class AllocationsController
                 fn ($query) => $query->orderBy('submitted_at')->orderBy('id'),
                 fn ($query) => $query->orderByDesc('decided_at')->orderByDesc('id'),
             )
-            ->paginate(25)
+            ->paginate(25, ['*'], 'page', null, (int) ($counts[$status->value] ?? 0))
             ->withQueryString();
 
         return Inertia::render('admin/allocations/index', [
             'allocations' => $allocations->through(fn (Allocation $allocation): array => AllocationData::forAdmin($allocation)),
             'filters' => ['status' => $status->value],
-            'counts' => Allocation::query()
-                ->selectRaw('status, count(*) as total')
-                ->groupBy('status')
-                ->pluck('total', 'status'),
+            'counts' => $counts,
         ]);
     }
 

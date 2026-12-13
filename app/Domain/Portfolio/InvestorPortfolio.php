@@ -17,6 +17,9 @@ use InvalidArgumentException;
  */
 final class InvestorPortfolio
 {
+    /** The category columns the portfolio needs, read through the join. */
+    private const CATEGORY_COLUMNS = ['id', 'slug', 'icon', 'name_mk', 'name_en', 'historical_return_pct', 'return_figure_type', 'sort_order'];
+
     /**
      * Null when nothing is allocated yet.
      *
@@ -29,22 +32,33 @@ final class InvestorPortfolio
      */
     public static function for(User $investor): ?array
     {
-        // Two queries (allocations joined with their project, then the
-        // categories): each round trip to the database is expensive.
+        // One query: allocations joined with their project and its category
+        // (each round trip to the remote database is expensive).
         $rows = Allocation::query()
             ->join('projects', 'projects.id', '=', 'allocations.project_id')
+            ->join('categories', 'categories.id', '=', 'projects.category_id')
             ->where('allocations.investor_id', $investor->id)
             ->whereIn('allocations.status', AllocationStatus::committed())
-            ->get(['allocations.amount_eur', 'allocations.project_id', 'projects.category_id']);
+            ->get([
+                'allocations.amount_eur',
+                'allocations.project_id',
+                'projects.category_id',
+                ...array_map(fn (string $column): string => "categories.{$column} as category_{$column}", self::CATEGORY_COLUMNS),
+            ]);
 
         if ($rows->isEmpty()) {
             return null;
         }
 
-        $categories = Category::query()
-            ->whereIn('id', $rows->pluck('category_id')->unique()->values())
-            ->get()
-            ->keyBy('id');
+        // The joined columns become Category models, so casts and localized() work.
+        $categories = $rows
+            ->unique('category_id')
+            ->mapWithKeys(fn (Allocation $row): array => [
+                (int) $row->getAttribute('category_id') => (new Category)->newFromBuilder(array_combine(
+                    self::CATEGORY_COLUMNS,
+                    array_map(fn (string $column): mixed => $row->getAttribute("category_{$column}"), self::CATEGORY_COLUMNS),
+                )),
+            ]);
 
         $totalCents = $rows->sum(fn (Allocation $row): int => Money::toCents($row->amount_eur));
 

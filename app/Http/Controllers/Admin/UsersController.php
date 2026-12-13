@@ -43,6 +43,14 @@ class UsersController
         $search = trim($validated['search'] ?? '');
         $status = $validated['status'] ?? '';
 
+        // The per-status counts (for the filter chips) also give the list's
+        // total when there is no search: no separate count query.
+        $counts = User::query()
+            ->selectRaw('account_status, count(*) as total')
+            ->groupBy('account_status')
+            ->pluck('total', 'account_status');
+        $total = $search !== '' ? null : (int) ($status !== '' ? ($counts[$status] ?? 0) : $counts->sum());
+
         $users = User::query()
             ->withBalanceTotals()
             ->when($search !== '', fn ($query) => $query->where(function ($query) use ($search): void {
@@ -53,7 +61,7 @@ class UsersController
             ->when($status !== '', fn ($query) => $query->where('account_status', $status))
             ->orderByDesc('created_at')
             ->orderByDesc('id')
-            ->paginate(20)
+            ->paginate(20, ['*'], 'page', null, $total)
             ->withQueryString();
 
         return Inertia::render('admin/users/index', [
@@ -69,10 +77,7 @@ class UsersController
                 'isSelf' => $user->is($admin),
             ]),
             'filters' => ['search' => $search, 'status' => $status],
-            'counts' => User::query()
-                ->selectRaw('account_status, count(*) as total')
-                ->groupBy('account_status')
-                ->pluck('total', 'account_status'),
+            'counts' => $counts,
         ]);
     }
 
@@ -126,7 +131,8 @@ class UsersController
     {
         Gate::forUser($admin)->authorize('view', $user);
 
-        $user->load(['invitedBy:id,name', 'payments.creator:id,name', 'allocations.project.category', 'allocations.decider:id,name']);
+        $user->load(['payments', 'allocations.project.category']);
+        $this->loadPeopleNames($user);
 
         return Inertia::render('admin/users/show', [
             'investor' => [
@@ -207,6 +213,25 @@ class UsersController
         Inertia::flash('toast', $result->emailSent
             ? ['type' => 'success', 'message' => $message.' '.__('The invitation email was sent.')]
             : ['type' => 'warning', 'message' => $message.' '.__('The email could not be sent: copy the invitation link instead.')]);
+    }
+
+    /**
+     * Who invited the user, recorded each payment and decided each allocation:
+     * one query for all those names instead of three eager loads.
+     */
+    private function loadPeopleNames(User $user): void
+    {
+        $ids = collect([$user->invited_by])
+            ->merge($user->payments->pluck('created_by'))
+            ->merge($user->allocations->pluck('decided_by'))
+            ->filter()
+            ->unique()
+            ->values();
+        $people = $ids->isEmpty() ? collect() : User::query()->whereKey($ids)->get(['id', 'name'])->keyBy('id');
+
+        $user->setRelation('invitedBy', $people->get((int) $user->invited_by));
+        $user->payments->each(fn (Payment $payment) => $payment->setRelation('creator', $people->get((int) $payment->created_by)));
+        $user->allocations->each(fn (Allocation $allocation) => $allocation->setRelation('decider', $people->get((int) $allocation->decided_by)));
     }
 
     private function balanceFromTotals(User $user): InvestorBalance

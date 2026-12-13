@@ -17,28 +17,32 @@ class IndexController extends Controller
 {
     public function __invoke(Request $request): Response
     {
+        // Every category in one query: the filter chips, the check of the
+        // ?category= slug and each card's category come from this list, so
+        // there is no exists() query and no eager load (each query is a
+        // round trip to the remote database).
+        $categories = Category::query()->orderBy('sort_order')->orderBy('id')->get()->keyBy('id');
+        $active = $categories->filter(fn (Category $category): bool => $category->is_active);
+
         $filters = $request->validate([
             'status' => ['nullable', Rule::in(['active', 'completed'])],
             'q' => ['nullable', 'string', 'max:100'],
-            'category' => ['nullable', Rule::exists('categories', 'slug')->where('is_active', true)],
+            'category' => ['nullable', Rule::in($active->pluck('slug')->all())],
         ]);
         $status = $filters['status'] ?? ProjectStatus::Active->value;
         $search = trim($filters['q'] ?? '');
         $categorySlug = $filters['category'] ?? '';
+        $categoryId = $categorySlug === '' ? null : $active->firstWhere('slug', $categorySlug)?->id;
 
         $query = Project::query()
             ->published()
-            ->with('category')
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $query->where(function (Builder $query) use ($search): void {
                     $query->whereLike('name', "%{$search}%")
                         ->orWhereLike('location', "%{$search}%");
                 });
             })
-            ->when($categorySlug !== '', fn (Builder $query) => $query->whereHas(
-                'category',
-                fn (Builder $query) => $query->where('slug', $categorySlug),
-            ));
+            ->when($categoryId !== null, fn (Builder $query) => $query->where('category_id', $categoryId));
 
         // One grouped count for both tabs; the paginator reuses it as its
         // total instead of counting again (each query is a round trip).
@@ -58,15 +62,16 @@ class IndexController extends Controller
             ->orderByDesc('id')
             ->paginate(4, ['*'], 'page', null, $counts[$status])
             ->withQueryString()
-            ->through(fn (Project $project): array => ProjectCard::data($project));
+            ->through(function (Project $project) use ($categories): array {
+                $project->setRelation('category', $categories->get($project->category_id));
+
+                return ProjectCard::data($project);
+            });
 
         return Inertia::render('projects/index', [
             'projects' => $projects,
             'counts' => $counts,
-            'categories' => Category::query()
-                ->active()
-                ->orderBy('sort_order')
-                ->get()
+            'categories' => $active
                 ->map(fn (Category $category): array => [
                     'slug' => $category->slug,
                     'name' => $locale === 'mk' ? $category->name_mk : $category->name_en,

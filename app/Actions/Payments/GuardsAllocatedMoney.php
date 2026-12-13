@@ -17,9 +17,14 @@ trait GuardsAllocatedMoney
     /**
      * Lock the investor row so a concurrent allocation cannot slip in.
      */
-    protected function lockInvestor(User $investor): User
+    /**
+     * Lock and (re)load the investor; pass the id to skip loading it first.
+     */
+    protected function lockInvestor(User|int $investor): User
     {
-        return User::query()->whereKey($investor->id)->lockForUpdate()->firstOrFail();
+        $id = $investor instanceof User ? $investor->id : $investor;
+
+        return User::query()->whereKey($id)->lockForUpdate()->firstOrFail();
     }
 
     /**
