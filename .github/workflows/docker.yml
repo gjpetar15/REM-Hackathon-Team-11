@@ -57,8 +57,11 @@ jobs:
           code=$(curl -s -o /tmp/login.html -w '%{http_code}' http://localhost:8080/login)
           [ "$code" = 200 ] || fail "GET /login returned $code" "$(head -c 800 /tmp/login.html; docker logs app 2>&1 | tail -n 40)"
           grep -q 'REM INVEST' /tmp/login.html || fail "login page without the app name" "$(head -c 1200 /tmp/login.html)"
-          js=$(grep -m1 -oE '/build/assets/app-[A-Za-z0-9_-]+\.js' /tmp/login.html || true)
-          css=$(grep -m1 -oE '/build/assets/app-[A-Za-z0-9_-]+\.css' /tmp/login.html || true)
+          page=$(cat /tmp/login.html)
+          # First match only (a line can hold several asset links).
+          js=; css=
+          [[ $page =~ (/build/assets/app-[A-Za-z0-9_-]+\.js) ]] && js=${BASH_REMATCH[1]}
+          [[ $page =~ (/build/assets/app-[A-Za-z0-9_-]+\.css) ]] && css=${BASH_REMATCH[1]}
           [ -n "$js" ] && [ -n "$css" ] || fail "built assets missing from the page" "$(grep -oE '<(script|link)[^>]*>' /tmp/login.html | head -n 20)"
           curl -s -D /tmp/js.headers -o /dev/null "http://localhost:8080$js"
           grep -qi 'cache-control: public, max-age=31536000' /tmp/js.headers || fail "no long cache on $js" "$(cat /tmp/js.headers)"
