@@ -3,6 +3,7 @@ import { CategoryIcon } from '@/components/shared/category-icon';
 import { FigureLabel } from '@/components/shared/figure-label';
 import { useFormat } from '@/hooks/use-format';
 import { useTranslation } from '@/lib/i18n';
+import { growRef } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { index as analytics } from '@/routes/analytics';
 import type { DashboardAllocation } from '@/types/dashboard';
@@ -74,6 +75,7 @@ export function CategoryReturns({
                                 </div>
                                 <div className="h-1.5 overflow-hidden rounded-full bg-ivory-200">
                                     <div
+                                        ref={growRef}
                                         className={cn(
                                             'h-full rounded-full',
                                             (value ?? 0) >= 0

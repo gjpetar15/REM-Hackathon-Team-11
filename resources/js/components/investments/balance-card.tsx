@@ -1,5 +1,7 @@
+import { CountUp } from '@/components/shared/count-up';
 import { useFormat } from '@/hooks/use-format';
 import { useTranslation } from '@/lib/i18n';
+import { growRef } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import type { Balance } from '@/types/investments';
 
@@ -58,7 +60,7 @@ export function BalanceCard({
             </div>
 
             <p className="mt-2 text-4xl font-semibold text-navy-900 tabular-nums">
-                {formatEUR(balance.paidEur)}
+                <CountUp value={balance.paidEur} format={formatEUR} />
             </p>
 
             <div
@@ -68,14 +70,16 @@ export function BalanceCard({
                     .map((row) => `${row.label} ${formatEUR(row.value)}`)
                     .join(', ')}
             >
-                <span
-                    className="bg-emerald-600"
-                    style={{ width: `${share(balance.confirmedEur)}%` }}
-                />
-                <span
-                    className="bg-champagne-500"
-                    style={{ width: `${share(balance.pendingEur)}%` }}
-                />
+                <span ref={growRef} className="flex size-full">
+                    <span
+                        className="bg-emerald-600"
+                        style={{ width: `${share(balance.confirmedEur)}%` }}
+                    />
+                    <span
+                        className="bg-champagne-500"
+                        style={{ width: `${share(balance.pendingEur)}%` }}
+                    />
+                </span>
             </div>
 
             <dl className="mt-4 grid gap-2.5 text-sm">
@@ -99,7 +103,7 @@ export function BalanceCard({
                                     : 'text-ink-900',
                             )}
                         >
-                            {formatEUR(row.value)}
+                            <CountUp value={row.value} format={formatEUR} />
                         </dd>
                     </div>
                 ))}

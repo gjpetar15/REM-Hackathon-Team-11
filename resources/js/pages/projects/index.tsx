@@ -1,14 +1,16 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Building2, Search, SlidersHorizontal } from 'lucide-react';
 import type { FormEvent } from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ProjectCard } from '@/components/projects/project-card';
 import type { ProjectCardData } from '@/components/projects/project-card';
 import { EmptyState } from '@/components/shared/empty-state';
+import { Expand } from '@/components/shared/expand';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from '@/lib/i18n';
+import { staggerIn } from '@/lib/motion';
 import { useRememberProjectsListUrl } from '@/lib/projects-list-url';
 import { cn } from '@/lib/utils';
 import { index as projectsIndex } from '@/routes/projects';
@@ -100,6 +102,35 @@ export default function ProjectsIndex({
     const [category, setCategory] = useState(filters.category);
     const [filtersExpanded, setFiltersExpanded] = useState(true);
     const [loading, setLoading] = useState(false);
+    // The tab the visitor just picked: the switch moves before the list arrives.
+    const [pendingStatus, setPendingStatus] = useState<
+        'active' | 'completed' | null
+    >(null);
+    const shownStatus = pendingStatus ?? filters.status;
+    // Bumped after every reload of the list, so its new cards rise in.
+    const [listVersion, setListVersion] = useState(0);
+    const gridRef = useRef<HTMLDivElement>(null);
+
+    const finishLoading = () => {
+        setLoading(false);
+        setPendingStatus(null);
+        setListVersion((version) => version + 1);
+    };
+
+    useLayoutEffect(() => {
+        // The first list comes in with the page itself (ShellMain).
+        if (listVersion === 0 || !gridRef.current) {
+            return;
+        }
+
+        const animations = staggerIn(Array.from(gridRef.current.children), {
+            distance: 10,
+            step: 45,
+            maxSteps: 6,
+        });
+
+        return () => animations.forEach((animation) => animation.cancel());
+    }, [listVersion]);
 
     useEffect(() => {
         setSearch(filters.q);
@@ -122,7 +153,7 @@ export default function ProjectsIndex({
             {
                 preserveScroll: true,
                 preserveState: true,
-                onFinish: () => setLoading(false),
+                onFinish: finishLoading,
             },
         );
     };
@@ -182,7 +213,7 @@ export default function ProjectsIndex({
                     </button>
                 </form>
 
-                {filtersExpanded && (
+                <Expand open={filtersExpanded}>
                     <div
                         id="project-category-filters"
                         role="group"
@@ -192,7 +223,7 @@ export default function ProjectsIndex({
                         <Link
                             href={projectsUrl(filters.status, filters.q, '')}
                             onStart={() => setLoading(true)}
-                            onFinish={() => setLoading(false)}
+                            onFinish={finishLoading}
                             aria-current={!category ? 'page' : undefined}
                             className={cn(
                                 'max-w-full rounded-full border px-4 py-2 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-champagne-500 focus-visible:outline-none',
@@ -215,7 +246,7 @@ export default function ProjectsIndex({
                                         option.slug,
                                     )}
                                     onStart={() => setLoading(true)}
-                                    onFinish={() => setLoading(false)}
+                                    onFinish={finishLoading}
                                     aria-current={selected ? 'page' : undefined}
                                     className={cn(
                                         'max-w-full rounded-full border px-4 py-2 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-champagne-500 focus-visible:outline-none',
@@ -229,11 +260,20 @@ export default function ProjectsIndex({
                             );
                         })}
                     </div>
-                )}
+                </Expand>
 
-                <div className="flex rounded-full bg-ivory-200 p-1">
+                <div className="relative flex rounded-full bg-ivory-200 p-1">
+                    {/* The white pill slides to the chosen tab. */}
+                    <span
+                        aria-hidden
+                        className={cn(
+                            'absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-card shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.3,0.7,0.2,1)] motion-reduce:transition-none',
+                            shownStatus === 'completed' && 'translate-x-full',
+                        )}
+                    />
                     {(['active', 'completed'] as const).map((status) => {
                         const selected = filters.status === status;
+                        const shown = shownStatus === status;
                         const label =
                             status === 'active'
                                 ? t('Active (:count)', {
@@ -247,13 +287,14 @@ export default function ProjectsIndex({
                             <Link
                                 key={status}
                                 href={projectsUrl(status, filters.q, category)}
+                                onClick={() => setPendingStatus(status)}
                                 onStart={() => setLoading(true)}
-                                onFinish={() => setLoading(false)}
+                                onFinish={finishLoading}
                                 aria-current={selected ? 'page' : undefined}
                                 className={cn(
-                                    'flex min-h-10 flex-1 items-center justify-center rounded-full px-4 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-champagne-500 focus-visible:outline-none',
-                                    selected
-                                        ? 'bg-card text-navy-900 shadow-sm'
+                                    'relative flex min-h-10 flex-1 items-center justify-center rounded-full px-4 text-sm font-semibold transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-champagne-500 focus-visible:outline-none',
+                                    shown
+                                        ? 'text-navy-900'
                                         : 'text-ink-500 hover:text-navy-900',
                                 )}
                             >
@@ -288,7 +329,10 @@ export default function ProjectsIndex({
                     />
                 ) : (
                     <>
-                        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                        <div
+                            ref={gridRef}
+                            className="grid gap-5 md:grid-cols-2 xl:grid-cols-3"
+                        >
                             {projects.data.map((project) => (
                                 <ProjectCard
                                     key={project.slug}
@@ -317,7 +361,7 @@ export default function ProjectsIndex({
                                     <Link
                                         href={projects.prev_page_url}
                                         onStart={() => setLoading(true)}
-                                        onFinish={() => setLoading(false)}
+                                        onFinish={finishLoading}
                                         className="text-sm font-medium text-navy-800 underline-offset-4 hover:underline"
                                     >
                                         {t('Previous')}
@@ -337,7 +381,7 @@ export default function ProjectsIndex({
                                     <Link
                                         href={projects.next_page_url}
                                         onStart={() => setLoading(true)}
-                                        onFinish={() => setLoading(false)}
+                                        onFinish={finishLoading}
                                         className="text-sm font-medium text-navy-800 underline-offset-4 hover:underline"
                                     >
                                         {t('Next')}

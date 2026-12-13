@@ -1,5 +1,6 @@
 import { useFormat } from '@/hooks/use-format';
 import { useTranslation } from '@/lib/i18n';
+import { growRef } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 type Props = {
@@ -52,6 +53,7 @@ export function ProgressBar({
                 className="h-2 overflow-hidden rounded-full bg-ivory-200"
             >
                 <div
+                    ref={growRef}
                     className={cn(
                         'h-full rounded-full',
                         tone === 'positive'

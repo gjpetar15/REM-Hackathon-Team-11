@@ -1,0 +1,690 @@
+/*
+ * The entrance after signing in (components/shell/entrance-doors.tsx):
+ * REM's double doors in a dark lobby open into the bright portal and the
+ * camera walks through. Plain CSS 3D: the root holds the perspective, the
+ * doors turn on their hinges and the whole scene moves towards the camera.
+ *
+ * Timeline (ms after the doors appear), matched by ENTRANCE_REVEAL_MS:
+ *     0  dark veil lifts, the camera drifts towards the doors
+ *   380  latch: the doors give a few degrees, light flares in the gap
+ *   ~600 the doors swing open (to 1630), light spills across the floor
+ *   990  the camera walks through the doorway (to 2350)
+ *  1500  the bright room fades and the page shows (sections rise from 1650)
+ *  1950  the scene fades out (to 2350) and is removed
+ */
+
+.entrance {
+    --door-h: min(72svh, 150vw);
+    --door-w: min(calc(var(--door-h) * 0.8), 84vw);
+    --leaf-w: calc(var(--door-w) / 2);
+    --floor-y: 89svh;
+    --door-top: calc(var(--floor-y) - var(--door-h));
+    --casing: max(10px, calc(var(--door-w) * 0.055));
+    --jamb: calc(var(--door-w) * 0.09);
+    --recess: calc(var(--jamb) * -0.5);
+    --pull-w: max(5px, calc(var(--leaf-w) * 0.042));
+    --pull-z: max(6px, calc(var(--leaf-w) * 0.07));
+    --p: clamp(700px, 110vmax, 1700px);
+    /* Warm light of the room behind the doors: rgb(var(--light) / alpha). */
+    --light: 255 240 212;
+    --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='640'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.09 0.0035' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.8 0 0 0 0 0.86 0 0 0 0 0.96 0.2 0 0 0 -0.07'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+
+    position: fixed;
+    inset: 0;
+    /* Above everything, toasts included. */
+    z-index: 2147483000;
+    overflow: hidden;
+    perspective: var(--p);
+    perspective-origin: 50% calc(var(--door-top) + var(--door-h) * 0.4);
+    user-select: none;
+    animation: entrance-out 400ms ease-in 1950ms forwards;
+}
+
+/* The first frames come out of the dark, softening the cut from the login page. */
+.entrance::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #05080e;
+    pointer-events: none;
+    animation: entrance-veil 420ms ease-out forwards;
+}
+
+.entrance-scene {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    animation: entrance-camera 2350ms both;
+}
+
+/* Lobby wall with the doorway cut out of it. */
+.entrance-wall {
+    position: absolute;
+    top: -12svh;
+    left: -12vw;
+    right: -12vw;
+    height: calc(var(--floor-y) + 12svh);
+    background:
+        var(--noise),
+        radial-gradient(
+            calc(var(--door-w) * 0.62) calc(var(--door-top) + 6svh) at 50% 12svh,
+            rgb(226 207 166 / 0.18),
+            transparent 75%
+        ),
+        radial-gradient(
+            calc(var(--door-w) * 0.36) 75% at calc(50% - var(--door-w) * 1.05)
+                12svh,
+            rgb(226 207 166 / 0.085),
+            transparent 78%
+        ),
+        radial-gradient(
+            calc(var(--door-w) * 0.36) 75% at calc(50% + var(--door-w) * 1.05)
+                12svh,
+            rgb(226 207 166 / 0.085),
+            transparent 78%
+        ),
+        radial-gradient(
+            120% 95% at 50% 55%,
+            transparent 40%,
+            rgb(2 5 10 / 0.62) 100%
+        ),
+        linear-gradient(180deg, #0a1321 0%, #101c30 60%, #0d1829 100%);
+    mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+    mask-size:
+        100% 100%,
+        var(--door-w) var(--door-h);
+    mask-position:
+        0 0,
+        50% calc(var(--door-top) + 12svh);
+    mask-repeat: no-repeat;
+    mask-composite: exclude;
+}
+
+/* Polished stone floor; the doors are faintly mirrored in it. */
+.entrance-floor {
+    position: absolute;
+    top: var(--floor-y);
+    left: -12vw;
+    right: -12vw;
+    bottom: -12svh;
+    background:
+        linear-gradient(180deg, rgb(0 0 0 / 0.5), transparent 22%),
+        radial-gradient(
+            calc(var(--door-w) * 0.75) 100% at 50% 0,
+            rgb(46 66 96 / 0.45),
+            transparent 70%
+        ),
+        linear-gradient(180deg, #0a121f, #0c1626 60%, #08101b);
+    box-shadow: 0 -1px 0 rgb(198 166 107 / 0.2);
+}
+
+/* Light from under the closed doors… */
+.entrance-underglow {
+    position: absolute;
+    top: calc(var(--floor-y) - 1px);
+    left: 50%;
+    width: calc(var(--door-w) * 1.1);
+    height: calc(var(--door-h) * 0.07);
+    margin-left: calc(var(--door-w) * -0.55);
+    background: radial-gradient(
+        50% 100% at 50% 0,
+        rgb(var(--light) / 0.32),
+        transparent
+    );
+}
+
+/* …that pours across the floor once they open. */
+.entrance-spill {
+    position: absolute;
+    top: var(--floor-y);
+    left: 50%;
+    width: calc(var(--door-w) * 2.4);
+    height: calc(100svh - var(--floor-y) + 12svh);
+    margin-left: calc(var(--door-w) * -1.2);
+    clip-path: polygon(29.17% 0, 70.83% 0, 100% 100%, 0 100%);
+    background: linear-gradient(
+        180deg,
+        rgb(var(--light) / 0.62),
+        rgb(var(--light) / 0.16) 45%,
+        transparent 85%
+    );
+    transform-origin: 50% 0;
+    animation: entrance-spill 1150ms cubic-bezier(0.45, 0.05, 0.3, 1) 450ms both;
+}
+
+/* REM's logo in brass letters above the doors. */
+.entrance-sign {
+    --sign-h: clamp(22px, calc((var(--door-top) - var(--casing)) * 0.34), 64px);
+    position: absolute;
+    left: 50%;
+    top: calc((var(--door-top) - var(--casing) - var(--sign-h)) / 2);
+    width: calc(var(--sign-h) * 2.3207);
+    height: var(--sign-h);
+    margin-left: calc(var(--sign-h) * -1.16);
+    filter: drop-shadow(0 3px 2px rgb(0 0 0 / 0.65))
+        drop-shadow(0 0 22px rgb(226 207 166 / 0.22));
+}
+
+/* Door casing: brass bead, moulding, its shadow on the wall. */
+.entrance-casing {
+    position: absolute;
+    left: 50%;
+    top: var(--door-top);
+    width: var(--door-w);
+    height: var(--door-h);
+    margin-left: calc(var(--door-w) / -2);
+    clip-path: inset(calc(var(--casing) * -4) calc(var(--casing) * -4) 0);
+    box-shadow:
+        0 0 0 1.5px rgb(198 166 107 / 0.75),
+        0 0 0 calc(var(--casing) * 0.42) #1d2d45,
+        0 0 0 calc(var(--casing) * 0.5) #0b1422,
+        0 0 0 calc(var(--casing) * 0.56) rgb(198 166 107 / 0.3),
+        0 0 0 var(--casing) #223350,
+        0 0 0 calc(var(--casing) + 1px) rgb(198 166 107 / 0.25),
+        0 calc(var(--casing) * 0.8) calc(var(--casing) * 2.6)
+            calc(var(--casing) * 0.8) rgb(0 0 0 / 0.55);
+}
+
+/* Light from the open doors on the wall around them. */
+.entrance-bloom {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--door-top) - var(--door-h) * 0.35);
+    width: calc(var(--door-w) * 2.6);
+    height: calc(var(--door-h) * 1.7);
+    margin-left: calc(var(--door-w) * -1.3);
+    background: radial-gradient(
+        closest-side,
+        rgb(var(--light) / 0.2),
+        rgb(var(--light) / 0.07) 55%,
+        transparent
+    );
+    opacity: 0;
+    animation: entrance-light-on 1100ms ease-out 520ms both;
+}
+
+.entrance-doorway {
+    position: absolute;
+    left: 50%;
+    top: var(--door-top);
+    width: var(--door-w);
+    height: var(--door-h);
+    margin-left: calc(var(--door-w) / -2);
+    transform-style: preserve-3d;
+}
+
+/* The bright room behind the doors; it fades as the eyes adjust. */
+.entrance-room {
+    position: absolute;
+    inset: -45% -70%;
+    transform: translateZ(calc(var(--leaf-w) * -1.5));
+    background: radial-gradient(
+        42% 48% at 50% 46%,
+        #fffefa,
+        #fcf5e7 45%,
+        #f1e2c3 78%,
+        #e0c899
+    );
+    animation: entrance-fade 700ms ease-in-out 1500ms both;
+}
+
+/* Depth of the opening: sides, head and a brass threshold. */
+.entrance-jamb {
+    position: absolute;
+}
+
+.entrance-jamb::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    animation: entrance-light-on 900ms ease-out 620ms both;
+}
+
+.entrance-jamb--left,
+.entrance-jamb--right {
+    top: 0;
+    width: var(--jamb);
+    height: 100%;
+}
+
+.entrance-jamb--left {
+    left: 0;
+    transform-origin: 0 50%;
+    transform: rotateY(90deg);
+    background: linear-gradient(90deg, #0b1422, #17263d);
+}
+
+.entrance-jamb--left::after {
+    background: linear-gradient(
+        90deg,
+        transparent 10%,
+        rgb(var(--light) / 0.55)
+    );
+}
+
+.entrance-jamb--right {
+    right: 0;
+    transform-origin: 100% 50%;
+    transform: rotateY(-90deg);
+    background: linear-gradient(270deg, #0b1422, #17263d);
+}
+
+.entrance-jamb--right::after {
+    background: linear-gradient(
+        270deg,
+        transparent 10%,
+        rgb(var(--light) / 0.55)
+    );
+}
+
+.entrance-jamb--top {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: var(--jamb);
+    transform-origin: 50% 0;
+    transform: rotateX(-90deg);
+    background: linear-gradient(180deg, #08101c, #132036);
+}
+
+.entrance-jamb--top::after {
+    background: linear-gradient(
+        180deg,
+        transparent 10%,
+        rgb(var(--light) / 0.4)
+    );
+}
+
+.entrance-jamb--bottom {
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: var(--jamb);
+    transform-origin: 50% 100%;
+    transform: rotateX(90deg);
+    background: linear-gradient(0deg, #6f5428, #b6955c 55%, #d8bd88);
+}
+
+.entrance-jamb--bottom::after {
+    background: linear-gradient(0deg, transparent, rgb(var(--light) / 0.6));
+}
+
+/* A door leaf, hinged on its outer edge and set back in the opening. */
+.entrance-leaf {
+    position: absolute;
+    top: 0;
+    width: calc(var(--leaf-w) - 1px);
+    height: 99%;
+    transform-style: preserve-3d;
+    animation: 1250ms linear 380ms both;
+}
+
+.entrance-leaf--left {
+    left: 0;
+    transform-origin: 0 50%;
+    animation-name: entrance-swing-left;
+}
+
+.entrance-leaf--right {
+    right: 0;
+    transform-origin: 100% 50%;
+    animation-name: entrance-swing-right;
+}
+
+/* Lacquered wood: grain, light from above, edges. */
+.entrance-leaf-face {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background:
+        var(--grain),
+        linear-gradient(
+            180deg,
+            rgb(255 255 255 / 0.07),
+            transparent 28%,
+            transparent 70%,
+            rgb(0 0 0 / 0.3)
+        ),
+        linear-gradient(90deg, #172740, #1d3050 50%, #172740);
+    background-size:
+        calc(var(--leaf-w) * 1.2) auto,
+        auto,
+        auto;
+    box-shadow:
+        inset 0 0 0 1px rgb(0 0 0 / 0.45),
+        inset 0 1px 0 1px rgb(255 255 255 / 0.04);
+}
+
+/* Raised and fielded panels with a brass inlay. */
+.entrance-panel {
+    position: absolute;
+    left: 13%;
+    right: 13%;
+    border-radius: 1px;
+    background: linear-gradient(
+        180deg,
+        rgb(0 0 0 / 0.2),
+        rgb(255 255 255 / 0.025)
+    );
+    box-shadow:
+        inset 0 0 0 1px rgb(198 166 107 / 0.55),
+        inset 0 3px 5px rgb(0 0 0 / 0.55),
+        inset 0 -1px 0 1px rgb(255 255 255 / 0.035),
+        0 1px 0 rgb(255 255 255 / 0.05),
+        0 -1px 0 rgb(0 0 0 / 0.4);
+}
+
+.entrance-panel::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--leaf-w) * 0.065);
+    background: linear-gradient(
+        180deg,
+        rgb(255 255 255 / 0.045),
+        rgb(0 0 0 / 0.14)
+    );
+    box-shadow:
+        0 2px 3px rgb(0 0 0 / 0.45),
+        inset 0 1px 0 rgb(255 255 255 / 0.07);
+}
+
+.entrance-panel--upper {
+    top: 6.5%;
+    height: 53%;
+}
+
+.entrance-panel--lower {
+    top: 65%;
+    height: 28.5%;
+}
+
+/* Brass pull bars, standing off the door on two posts. */
+.entrance-pull,
+.entrance-pull-shadow {
+    position: absolute;
+    top: 33%;
+    width: var(--pull-w);
+    height: 32%;
+}
+
+.entrance-leaf--left :is(.entrance-pull, .entrance-pull-shadow) {
+    right: calc(var(--leaf-w) * 0.09);
+}
+
+.entrance-leaf--right :is(.entrance-pull, .entrance-pull-shadow) {
+    left: calc(var(--leaf-w) * 0.09);
+}
+
+.entrance-pull {
+    transform-style: preserve-3d;
+}
+
+.entrance-pull-shadow {
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.6);
+    filter: blur(3px);
+    transform: translate(2px, 8px);
+}
+
+.entrance-pull-bar {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    transform: translateZ(var(--pull-z));
+    background: linear-gradient(
+        90deg,
+        #4a3518,
+        #9c7b45 20%,
+        #f5e6c3 42%,
+        #d0b077 56%,
+        #7d5d2d 80%,
+        #3f2d13
+    );
+    box-shadow:
+        inset 0 2px 1px rgb(255 248 230 / 0.5),
+        inset 0 -2px 2px rgb(0 0 0 / 0.4);
+}
+
+.entrance-pull-post {
+    position: absolute;
+    left: 50%;
+    width: var(--pull-z);
+    height: calc(var(--pull-w) * 0.75);
+    margin-top: calc(var(--pull-w) * -0.375);
+    transform-origin: 0 50%;
+    transform: rotateY(-90deg);
+    background: linear-gradient(180deg, #8e6f3c, #d2b27a 45%, #6b5026);
+}
+
+.entrance-pull-post--top {
+    top: 12%;
+}
+
+.entrance-pull-post--bottom {
+    top: 88%;
+}
+
+/* As a leaf turns away from the lobby light it darkens… */
+.entrance-leaf-shade {
+    position: absolute;
+    inset: 0;
+    background: rgb(2 5 10);
+    opacity: 0;
+    animation: entrance-shade 1250ms cubic-bezier(0.55, 0.04, 0.22, 1) 380ms
+        both;
+}
+
+/* …a reflection slides across the lacquer… */
+.entrance-leaf-sheen {
+    position: absolute;
+    inset: 0 -100%;
+    background: linear-gradient(
+        100deg,
+        transparent 42%,
+        rgb(255 255 255 / 0.08) 50%,
+        transparent 58%
+    );
+    animation: entrance-sheen 1250ms ease-in-out 380ms both;
+}
+
+.entrance-leaf--right .entrance-leaf-sheen {
+    animation-direction: reverse;
+}
+
+/* …and its free edge catches the light of the room. */
+.entrance-leaf-rim {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: max(2px, calc(var(--leaf-w) * 0.014));
+    opacity: 0;
+    animation: entrance-rim 1250ms linear 380ms both;
+}
+
+.entrance-leaf--left .entrance-leaf-rim {
+    right: 0;
+    background: linear-gradient(90deg, transparent, rgb(var(--light) / 0.9));
+}
+
+.entrance-leaf--right .entrance-leaf-rim {
+    left: 0;
+    background: linear-gradient(270deg, transparent, rgb(var(--light) / 0.9));
+}
+
+/* Glow in the gap between the closed doors. */
+.entrance-seam {
+    position: absolute;
+    top: -2%;
+    bottom: -2%;
+    left: 50%;
+    width: calc(var(--door-w) * 0.16);
+    margin-left: calc(var(--door-w) * -0.08);
+    transform: translateZ(calc(var(--recess) + 1px));
+    background: radial-gradient(
+        50% 50% at 50% 50%,
+        rgb(var(--light) / 0.45),
+        rgb(var(--light) / 0.12) 40%,
+        transparent 70%
+    );
+    animation: entrance-seam 1100ms linear both;
+}
+
+@keyframes entrance-veil {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes entrance-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes entrance-fade {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes entrance-light-on {
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes entrance-camera {
+    0% {
+        transform: translateZ(calc(var(--p) * -0.08));
+        animation-timing-function: cubic-bezier(0.3, 0.5, 0.45, 1);
+    }
+
+    42% {
+        transform: translateZ(calc(var(--p) * -0.012));
+        animation-timing-function: cubic-bezier(0.62, 0, 0.38, 1);
+    }
+
+    100% {
+        transform: translateZ(calc(var(--p) * 0.9));
+    }
+}
+
+@keyframes entrance-swing-left {
+    0% {
+        transform: translateZ(var(--recess)) rotateY(0deg);
+        animation-timing-function: cubic-bezier(0.3, 0.7, 0.4, 1);
+    }
+
+    11% {
+        transform: translateZ(var(--recess)) rotateY(3deg);
+        animation-timing-function: ease-in-out;
+    }
+
+    17% {
+        transform: translateZ(var(--recess)) rotateY(2.4deg);
+        animation-timing-function: cubic-bezier(0.55, 0.04, 0.22, 1);
+    }
+
+    100% {
+        transform: translateZ(var(--recess)) rotateY(84deg);
+    }
+}
+
+@keyframes entrance-swing-right {
+    0% {
+        transform: translateZ(var(--recess)) rotateY(0deg);
+        animation-timing-function: cubic-bezier(0.3, 0.7, 0.4, 1);
+    }
+
+    11% {
+        transform: translateZ(var(--recess)) rotateY(-3deg);
+        animation-timing-function: ease-in-out;
+    }
+
+    17% {
+        transform: translateZ(var(--recess)) rotateY(-2.4deg);
+        animation-timing-function: cubic-bezier(0.55, 0.04, 0.22, 1);
+    }
+
+    100% {
+        transform: translateZ(var(--recess)) rotateY(-84deg);
+    }
+}
+
+@keyframes entrance-shade {
+    0%,
+    15% {
+        opacity: 0;
+    }
+
+    100% {
+        opacity: 0.55;
+    }
+}
+
+@keyframes entrance-sheen {
+    from {
+        transform: translateX(-25%);
+    }
+
+    to {
+        transform: translateX(30%);
+    }
+}
+
+@keyframes entrance-rim {
+    0% {
+        opacity: 0.45;
+    }
+
+    12% {
+        opacity: 1;
+    }
+
+    60% {
+        opacity: 0.8;
+    }
+
+    100% {
+        opacity: 0.3;
+    }
+}
+
+@keyframes entrance-seam {
+    0% {
+        opacity: 0.35;
+    }
+
+    34% {
+        opacity: 0.5;
+    }
+
+    44% {
+        opacity: 1;
+    }
+
+    80%,
+    100% {
+        opacity: 0;
+    }
+}
+
+@keyframes entrance-spill {
+    from {
+        opacity: 0.15;
+        transform: scaleX(0.03);
+    }
+
+    to {
+        opacity: 1;
+        transform: scaleX(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .entrance {
+        display: none;
+    }
+}

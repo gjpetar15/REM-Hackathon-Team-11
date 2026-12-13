@@ -4,6 +4,7 @@ import { BottomNav } from '@/components/shell/bottom-nav';
 import { InvestorHeader } from '@/components/shell/investor-header';
 import { investorNavItems } from '@/components/shell/navigation';
 import { RemLogo } from '@/components/shell/rem-logo';
+import { ShellMain } from '@/components/shell/shell-main';
 import { SidebarAccount } from '@/components/shell/sidebar-account';
 import { SidebarNav } from '@/components/shell/sidebar-nav';
 import { MAIN_CONTENT_ID, SkipLink } from '@/components/shell/skip-link';
@@ -82,13 +83,13 @@ export default function InvestorLayout({ children, title, titleKey }: Props) {
                     title={titleKey ? t(titleKey) : title}
                 />
 
-                <main
+                <ShellMain
                     id={MAIN_CONTENT_ID}
                     tabIndex={-1}
                     className="mx-auto w-full max-w-6xl flex-1 px-4 pt-5 pb-28 focus:outline-none md:px-8 md:pt-6 md:pb-12"
                 >
                     {children}
-                </main>
+                </ShellMain>
             </div>
 
             <BottomNav items={investorNavItems} label={t('Main navigation')} />

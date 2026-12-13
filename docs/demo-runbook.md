@@ -18,9 +18,16 @@ one browser and an admin session in a second browser or private window.
 For a shorter run, use the seeded accounts in the README: `investor.submitted@`
 already has confirmed, pending and declined allocations.
 
+Right after signing in (login, two-factor or an accepted invitation) REM's
+doors open and the camera walks into the portal, about 2.4 seconds. It plays
+once per sign-in; a click, tap, scroll or any key skips it, and it is left out
+when the device asks for reduced motion. Pages then rise in section by
+section, key figures count up and bars fill.
+
 ## Smoke-test checklist
 
-- [ ] There is no sign-up page; the login says access is by invitation only.
+- [ ] There is no sign-up page; the login shows REM's logo and says access is by invitation only.
+- [ ] Signing in plays the entrance doors once (investor and admin); a click skips them; reloading the page does not replay them.
 - [ ] Admin creates an investor with a payment; the invitation email (or copied link) works once and expires after 7 days.
 - [ ] The new investor sees the reminder banner and the full amount as unallocated.
 - [ ] The allocation screen refuses more than the unallocated money; a valid allocation shows "Waiting for REM".

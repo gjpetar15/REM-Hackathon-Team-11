@@ -1,7 +1,8 @@
 import { Link } from '@inertiajs/react';
-import { Landmark } from 'lucide-react';
 import LanguageSwitch from '@/components/language-switch';
 import { BrainsterCredit } from '@/components/shell/brainster-credit';
+import { RemLogoMark } from '@/components/shell/rem-logo-mark';
+import { ShellMain } from '@/components/shell/shell-main';
 import { useTranslation } from '@/lib/i18n';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
@@ -12,6 +13,7 @@ import type { AuthLayoutProps } from '@/types';
  * Desktop: navy brand panel on the left, the form on the right.
  *
  * Pages pass an already translated title/description via setLayoutProps().
+ * The brand fades in once; each screen's form rises in when it opens.
  */
 export default function RemAuthLayout({
     children,
@@ -39,23 +41,22 @@ export default function RemAuthLayout({
 
                 <Link
                     href={home()}
-                    className="mx-auto mt-6 flex flex-col items-center gap-3 text-center lg:mx-0 lg:mt-auto lg:items-start lg:text-left"
+                    className="mx-auto mt-6 flex flex-col items-center gap-4 rounded-md text-center focus-visible:ring-2 focus-visible:ring-champagne-500 focus-visible:outline-none motion-safe:animate-in motion-safe:duration-700 motion-safe:fade-in-0 motion-safe:zoom-in-95 lg:mx-0 lg:mt-auto lg:items-start lg:text-left"
                 >
-                    <span className="flex size-14 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/15">
-                        <Landmark
-                            className="size-7 text-champagne-500"
-                            aria-hidden
-                        />
-                    </span>
-                    <span className="font-display text-3xl font-semibold tracking-wide lg:text-4xl">
-                        REM INVEST
-                    </span>
+                    <RemLogoMark
+                        title="REM INVEST"
+                        className="h-12 text-ivory-50 lg:h-16"
+                    />
+                    <span
+                        aria-hidden
+                        className="h-px w-10 bg-champagne-500/70"
+                    />
                     <span className="text-[11px] font-semibold tracking-[0.2em] text-champagne-300 uppercase">
                         {t('Private investor portal')}
                     </span>
                 </Link>
 
-                <div className="hidden lg:mt-10 lg:mb-auto lg:block lg:max-w-sm">
+                <div className="hidden motion-safe:animate-in motion-safe:delay-150 motion-safe:duration-700 motion-safe:fade-in-0 motion-safe:fill-mode-both motion-safe:slide-in-from-bottom-2 lg:mt-10 lg:mb-auto lg:block lg:max-w-sm">
                     <p className="font-display text-2xl leading-snug">
                         {t('Secure access for REM investors')}
                     </p>
@@ -73,7 +74,7 @@ export default function RemAuthLayout({
                 />
             </aside>
 
-            <main className="relative -mt-8 rounded-t-[28px] bg-ivory-50 px-6 pt-8 pb-8 lg:mt-0 lg:flex lg:items-center lg:justify-center lg:rounded-none lg:px-16 lg:py-12">
+            <ShellMain className="relative -mt-8 rounded-t-[28px] bg-ivory-50 px-6 pt-8 pb-8 lg:mt-0 lg:flex lg:items-center lg:justify-center lg:rounded-none lg:px-16 lg:py-12">
                 <div className="mx-auto w-full max-w-md">
                     {title && (
                         <h1 className="font-display text-[28px] leading-tight font-semibold text-navy-900">
@@ -92,7 +93,7 @@ export default function RemAuthLayout({
 
                     <BrainsterCredit className="mt-10 lg:hidden" />
                 </div>
-            </main>
+            </ShellMain>
         </div>
     );
 }

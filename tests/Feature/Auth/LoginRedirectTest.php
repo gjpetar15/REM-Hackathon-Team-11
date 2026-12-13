@@ -22,13 +22,35 @@ class LoginRedirectTest extends TestCase
     public function test_admins_land_in_the_admin_area(): void
     {
         $this->signIn(User::factory()->admin()->create())
-            ->assertRedirect(route('admin.index'));
+            ->assertRedirect(route('admin.index'))
+            ->assertSessionHas('inertia.flash_data.entrance', true);
     }
 
     public function test_approved_investors_land_on_the_dashboard(): void
     {
         $this->signIn(User::factory()->create())
-            ->assertRedirect(route('dashboard'));
+            ->assertRedirect(route('dashboard'))
+            ->assertSessionHas('inertia.flash_data.entrance', true);
+    }
+
+    public function test_the_entrance_doors_play_on_the_first_page_after_signing_in_only(): void
+    {
+        $this->signIn(User::factory()->create());
+
+        $this->get(route('dashboard'))
+            ->assertInertia(fn ($page) => $page->hasFlash('entrance', true));
+
+        $this->get(route('dashboard'))
+            ->assertInertia(fn ($page) => $page->missingFlash('entrance'));
+    }
+
+    public function test_users_who_are_turned_away_get_no_entrance(): void
+    {
+        $this->signIn(User::factory()->rejected()->create())
+            ->assertSessionMissing('inertia.flash_data.entrance');
+
+        $this->signIn(User::factory()->deactivated()->create())
+            ->assertSessionMissing('inertia.flash_data.entrance');
     }
 
     public function test_an_invited_user_who_has_not_accepted_yet_is_signed_out_with_a_hint(): void
