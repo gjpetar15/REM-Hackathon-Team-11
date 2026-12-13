@@ -47,7 +47,7 @@ class ProjectsIndexTest extends TestCase
                 ->where('counts.completed', 1)
                 ->where('projects.data.0.slug', $newest->slug)
                 ->where('projects.data.0.return_type', 'target')
-                ->where('projects.data.0.cover_image_url', Storage::disk('public')->url('projects/cover.jpg'))
+                ->where('projects.data.0.cover_image_url', '/storage/projects/cover.jpg')
                 ->where('projects.data.1.slug', $older->slug)
                 ->etc());
 
