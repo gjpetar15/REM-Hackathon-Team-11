@@ -55,9 +55,20 @@ do not include production credentials or real investor data.
 
 ## Deployment prerequisites
 
-This repository does not choose or configure a hosting provider. Before a live
-release, the deployment owner must provision a PHP 8.3+ host and provide its
-private environment configuration. Set `APP_ENV=production`, `APP_DEBUG=false`,
+**Vercel.** The repository deploys to Vercel's Container runtime: Vercel builds
+`Dockerfile` (PHP 8.4 on FrankenPHP, `Caddyfile`, front end built inside the
+image) and `vercel.json` sets the Frankfurt region (`fra1`, next to Supabase) and
+a daily cron for the reminder emails (`/cron/reminders`, protected by
+`CRON_SECRET`). In the import screen pick the **Container** preset, leave the
+build, output and install commands empty, and add the environment variables
+below plus `CRON_SECRET`. Sessions and cache use the database
+(`SESSION_DRIVER=database`, `CACHE_STORE=database`) because files inside a
+container are lost when it restarts. Vercel limits a request body to about
+4.5 MB, so upload project images in several saves. The `docker image`
+workflow builds and smoke-tests the same image on GitHub.
+
+Any other host works too: provision a PHP 8.3+ host and provide its private
+environment configuration. Set `APP_ENV=production`, `APP_DEBUG=false`,
 the public HTTPS `APP_URL`, a generated `APP_KEY`, Supabase database connection
 values, the SMTP provider, and the `s3` disk credentials for the
 `project-images` bucket. Use secure cookies and HTTPS. Run

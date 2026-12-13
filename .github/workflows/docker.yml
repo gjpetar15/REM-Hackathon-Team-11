@@ -1,0 +1,61 @@
+name: docker image
+
+# Builds the Vercel image (Dockerfile) exactly as Vercel does, starts it and
+# checks the login page, the built assets and the health URL. It never
+# touches the shared Supabase database: the container gets a throwaway
+# SQLite path and in-memory sessions.
+on:
+  push:
+    paths:
+      - Dockerfile
+      - Caddyfile
+      - .dockerignore
+      - vercel.json
+      - composer.lock
+      - package-lock.json
+      - bootstrap/app.php
+      - .github/workflows/docker.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the image
+        run: docker build --progress=plain -t rem-invest .
+
+      - name: Start the container
+        run: |
+          docker run -d --name app -p 8080:80 \
+            -e APP_KEY="base64:$(openssl rand -base64 32)" \
+            -e APP_URL=http://localhost:8080 \
+            -e DB_CONNECTION=sqlite -e DB_DATABASE=/tmp/ci.sqlite \
+            -e SESSION_DRIVER=array -e CACHE_STORE=array \
+            rem-invest
+          for i in $(seq 1 30); do curl -fsS http://localhost:8080/up > /dev/null && break; sleep 1; done
+
+      - name: Smoke test
+        run: |
+          set -euo pipefail
+          curl -fsS -o /dev/null http://localhost:8080/up
+          html=$(curl -fsS http://localhost:8080/login)
+          echo "$html" | grep -q 'REM INVEST'
+          js=$(echo "$html" | grep -oE '/build/assets/app-[A-Za-z0-9_-]+\.js' | head -1)
+          css=$(echo "$html" | grep -oE '/build/assets/app-[A-Za-z0-9_-]+\.css' | head -1)
+          test -n "$js" && test -n "$css"
+          curl -fsSI "http://localhost:8080$js" | grep -i 'cache-control: public, max-age=31536000'
+          curl -fsS -o /dev/null "http://localhost:8080$css"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/cron/reminders)" = 404
+          echo "image OK: $js $css"
+
+      - name: Container logs
+        if: always()
+        run: docker logs app 2>&1 | tail -n 80

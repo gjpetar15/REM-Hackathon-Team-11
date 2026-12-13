@@ -1,0 +1,20 @@
+# FrankenPHP web server inside the Docker image. Vercel terminates HTTPS in
+# front of it, so Caddy only speaks plain HTTP on $PORT.
+{
+	frankenphp
+	admin off
+	auto_https off
+}
+
+:{$PORT:80} {
+	root * /app/public
+	encode zstd br gzip
+
+	# Vite's files have a content hash in their name: cache them for a year.
+	@assets path /build/assets/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+
+	php_server {
+		try_files {path} index.php
+	}
+}
