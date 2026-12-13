@@ -1,5 +1,7 @@
 import { CheckCircle2, ClipboardList, Layers, TrendingUp } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { CountUp } from '@/components/shared/count-up';
 import { FigureLabel } from '@/components/shared/figure-label';
 import type { FigureType } from '@/components/shared/figure-label';
 import { useFormat } from '@/hooks/use-format';
@@ -14,7 +16,7 @@ function Tile({
 }: {
     icon: LucideIcon;
     label: string;
-    value: string;
+    value: ReactNode;
     figureType?: FigureType;
 }) {
     return (
@@ -53,22 +55,38 @@ export function KpiTiles({
             <Tile
                 icon={ClipboardList}
                 label={t('Active projects')}
-                value={formatNumber(projects.activeCount)}
+                value={
+                    <CountUp
+                        value={projects.activeCount}
+                        format={formatNumber}
+                        integer
+                    />
+                }
             />
             <Tile
                 icon={CheckCircle2}
                 label={t('Completed projects')}
-                value={formatNumber(projects.completedCount)}
+                value={
+                    <CountUp
+                        value={projects.completedCount}
+                        format={formatNumber}
+                        integer
+                    />
+                }
             />
             <Tile
                 icon={Layers}
                 label={t('My projects')}
-                value={formatNumber(myProjects)}
+                value={
+                    <CountUp value={myProjects} format={formatNumber} integer />
+                }
             />
             <Tile
                 icon={TrendingUp}
                 label={t('Project profit')}
-                value={formatEUR(projects.profitEur)}
+                value={
+                    <CountUp value={projects.profitEur} format={formatEUR} />
+                }
                 figureType={projects.profitFigureType}
             />
         </dl>

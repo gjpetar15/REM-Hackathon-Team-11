@@ -2,6 +2,8 @@
 
 @import 'tw-animate-css';
 
+@import './entrance.css';
+
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
@@ -272,5 +274,58 @@
     .stack-table td:empty,
     .stack-table td[data-stack='hide'] {
         display: none;
+    }
+}
+
+/*
+ * <Expand> (components/shared/expand.tsx): content that slides open and
+ * closed. The grid row grows from 0fr to 1fr, so it works for any height;
+ * the content is clipped only while it moves, so focus rings stay visible.
+ */
+.expand {
+    display: grid;
+    grid-template-rows: 1fr;
+}
+
+.expand-content {
+    min-height: 0;
+}
+
+.expand[data-state='closed'] > .expand-content {
+    overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .expand[data-state='open'] {
+        animation: expand-open 320ms cubic-bezier(0.2, 0.75, 0.25, 1);
+    }
+
+    .expand[data-state='open'] > .expand-content {
+        animation: expand-clip 320ms;
+    }
+
+    .expand[data-state='closed'] {
+        animation: expand-close 240ms cubic-bezier(0.4, 0, 0.6, 1) forwards;
+    }
+}
+
+@keyframes expand-open {
+    from {
+        grid-template-rows: 0fr;
+        opacity: 0;
+    }
+}
+
+@keyframes expand-close {
+    to {
+        grid-template-rows: 0fr;
+        opacity: 0;
+    }
+}
+
+@keyframes expand-clip {
+    from,
+    to {
+        overflow: hidden;
     }
 }

@@ -222,18 +222,20 @@ export default function ProfileShow({
                             />
                             <Chevron className="ml-auto transition-transform group-data-[state=open]:rotate-90" />
                         </CollapsibleTrigger>
-                        <CollapsibleContent className="grid gap-2 px-4 pb-4 text-sm leading-relaxed text-ink-700">
-                            {/* Placeholder until REM supplies the legal text. */}
-                            <p>
-                                {t(
-                                    'REM will publish the full privacy policy here once the legal text is ready.',
-                                )}
-                            </p>
-                            <p>
-                                {t(
-                                    'In short: other investors only see your name if you choose to be visible, otherwise your anonymous alias. Your capital, plan, documents and financial data are never shown to other investors.',
-                                )}
-                            </p>
+                        <CollapsibleContent className="overflow-hidden motion-safe:data-[state=closed]:animate-collapsible-up motion-safe:data-[state=open]:animate-collapsible-down">
+                            <div className="grid gap-2 px-4 pb-4 text-sm leading-relaxed text-ink-700">
+                                {/* Placeholder until REM supplies the legal text. */}
+                                <p>
+                                    {t(
+                                        'REM will publish the full privacy policy here once the legal text is ready.',
+                                    )}
+                                </p>
+                                <p>
+                                    {t(
+                                        'In short: other investors only see your name if you choose to be visible, otherwise your anonymous alias. Your capital, plan, documents and financial data are never shown to other investors.',
+                                    )}
+                                </p>
+                            </div>
                         </CollapsibleContent>
                     </Collapsible>
 

@@ -40,7 +40,7 @@ export function ProjectCard({ project }: Props) {
     const completed = project.status === 'completed';
 
     return (
-        <article className="overflow-hidden rounded-2xl border border-line bg-card shadow-sm">
+        <article className="group overflow-hidden rounded-2xl border border-line bg-card shadow-sm transition-[translate,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-lg hover:shadow-navy-900/10 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
             <div className="relative aspect-[1.9] overflow-hidden bg-ivory-200">
                 {project.cover_image_url && !imageFailed ? (
                     <img
@@ -51,7 +51,7 @@ export function ProjectCard({ project }: Props) {
                         loading="lazy"
                         decoding="async"
                         sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw"
-                        className="size-full object-cover"
+                        className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                         onError={() => setImageFailed(true)}
                     />
                 ) : (

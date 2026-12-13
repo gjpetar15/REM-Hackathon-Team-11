@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { useFormat } from '@/hooks/use-format';
 import { useTranslation } from '@/lib/i18n';
 import { allocate } from '@/routes/investments';
+import { growRef } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import type { AnalyticsCategory, AnalyticsProps } from '@/types/analytics';
 import type { PageLayoutProps } from '@/types';
@@ -106,6 +107,7 @@ function CategoryReturn({
                 }
             >
                 <div
+                    ref={growRef}
                     aria-hidden
                     className={cn(
                         'h-full rounded-full',

@@ -181,7 +181,8 @@ class InvitationTest extends TestCase
             'password' => 'a-new-Password-1',
             'password_confirmation' => 'a-new-Password-1',
             'privacy' => '1',
-        ])->assertRedirect(route('admin.index'));
+        ])->assertRedirect(route('admin.index'))
+            ->assertSessionHas('inertia.flash_data.entrance', true);
 
         $this->assertTrue($newAdmin->refresh()->isAdmin());
         $this->get(route('dashboard'))->assertRedirect(route('admin.index'));
@@ -214,7 +215,8 @@ class InvitationTest extends TestCase
             'password' => 'a-new-Password-1',
             'password_confirmation' => 'a-new-Password-1',
             'privacy' => '1',
-        ])->assertRedirect(route('dashboard'));
+        ])->assertRedirect(route('dashboard'))
+            ->assertSessionHas('inertia.flash_data.entrance', true);
 
         $this->assertAuthenticatedAs($investor);
         $investor->refresh();

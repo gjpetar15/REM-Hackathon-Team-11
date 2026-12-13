@@ -7,6 +7,7 @@ import { adminNavItems } from '@/components/shell/navigation';
 import { PageHeading } from '@/components/shell/page-heading';
 import { RemLogo } from '@/components/shell/rem-logo';
 import { ShellHeader } from '@/components/shell/shell-header';
+import { ShellMain } from '@/components/shell/shell-main';
 import { SidebarAccount } from '@/components/shell/sidebar-account';
 import { SidebarNav } from '@/components/shell/sidebar-nav';
 import { MAIN_CONTENT_ID, SkipLink } from '@/components/shell/skip-link';
@@ -117,14 +118,14 @@ export default function AdminLayout({ children, title, titleKey }: Props) {
                     }
                 />
 
-                <main
+                <ShellMain
                     id={MAIN_CONTENT_ID}
                     tabIndex={-1}
                     className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 focus:outline-none md:px-8 md:pb-12"
                 >
                     <PageHeading title={title} titleKey={titleKey} />
                     {children}
-                </main>
+                </ShellMain>
             </div>
         </div>
     );

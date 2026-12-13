@@ -50,6 +50,7 @@ class InvitationController extends Controller
         $request->session()->regenerate();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Welcome to REM INVEST! Your account is active.')]);
+        Inertia::flash('entrance', true);
 
         return $user->isAdmin() ? to_route('admin.index') : to_route('dashboard');
     }

@@ -26,6 +26,8 @@ declare module '@inertiajs/core' {
             toast?: FlashToast;
             /** The invitation link, shown once to the admin (task 18). */
             invitation?: { url: string; expiresAt: string; emailSent: boolean };
+            /** Set right after signing in: the shell plays the entrance doors once. */
+            entrance?: boolean;
         };
     }
 }

@@ -1,6 +1,7 @@
 import { ChevronDown } from 'lucide-react';
 import { AmountSlider } from '@/components/investments/amount-slider';
 import { CategoryIcon } from '@/components/shared/category-icon';
+import { Expand } from '@/components/shared/expand';
 import { Input } from '@/components/ui/input';
 import { useFormat } from '@/hooks/use-format';
 import { useTranslation } from '@/lib/i18n';
@@ -241,25 +242,22 @@ export function AllocationCategory({
                 </button>
             </h2>
 
-            {open && (
-                <div
-                    id={panelId}
-                    className="border-t border-line bg-ivory-50 p-3 sm:p-4"
-                >
-                    <ul className="grid gap-3">
-                        {category.projects.map((project) => (
-                            <ProjectRow
-                                key={project.id}
-                                project={project}
-                                highlighted={
-                                    project.id === highlightedProjectId
-                                }
-                                {...shared}
-                            />
-                        ))}
-                    </ul>
-                </div>
-            )}
+            <Expand
+                open={open}
+                id={panelId}
+                className="border-t border-line bg-ivory-50 p-3 sm:p-4"
+            >
+                <ul className="grid gap-3">
+                    {category.projects.map((project) => (
+                        <ProjectRow
+                            key={project.id}
+                            project={project}
+                            highlighted={project.id === highlightedProjectId}
+                            {...shared}
+                        />
+                    ))}
+                </ul>
+            </Expand>
         </li>
     );
 }
