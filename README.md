@@ -11,7 +11,7 @@ Built during the Brainster Next hackathon for REM Real Estate. Tasks live in the
 | Backend  | Laravel 13 (PHP 8.3+), Fortify auth (sign-up, email verification, password reset, 2FA) |
 | Frontend | React 19 + TypeScript through Inertia, Wayfinder for typed routes                      |
 | Styling  | Tailwind CSS 4 + shadcn/ui components, REM design tokens in `resources/css/app.css`    |
-| Database | Supabase Postgres (EU, eu-west-1 / Ireland), accessed only by Laravel                  |
+| Database | Supabase Postgres (EU, eu-central-1 / Frankfurt), accessed only by Laravel             |
 | Files    | Supabase Storage (bucket `project-images`) through its S3-compatible API               |
 
 ## Prerequisites
@@ -40,7 +40,7 @@ composer dev                  # app on http://localhost:8000
 
 **No database access yet?** Set `DB_CONNECTION=sqlite` in `.env`, run `touch database/database.sqlite` and `php artisan migrate`, and you can work offline.
 
-**Pages feel slow on the shared database?** Every round trip to Supabase (Ireland) costs ~0.2 s, and opening a connection ~0.6 s more. Set `DB_PERSISTENT=true` and an empty `DB_SEARCH_PATH=` in `.env` to keep the connection open between requests (only with the session pooler on port 5432). Local development with Vite is also slower than the built app: the first visit to each page compiles it.
+**Pages feel slow on the shared database?** Every round trip to Supabase (Frankfurt) costs ~0.15 s, and opening a connection ~0.6 s more. Set `DB_PERSISTENT=true` and an empty `DB_SEARCH_PATH=` in `.env` to keep the connection open between requests (only with the session pooler on port 5432). Local development with Vite is also slower than the built app: the first visit to each page compiles it.
 
 ## Sample dataset
 
@@ -131,7 +131,7 @@ Macedonian is the default language; the МК | EN switch saves the choice per se
 - Change the schema **only through Laravel migrations** in `database/migrations`, never by hand in the Supabase dashboard.
 - Each new migration is a new file. Don't edit a migration that is already on `main`.
 - **Security is automatic:** the first migration removes the public Supabase Data API's access to our tables, and every migration run switches on row-level security for new tables (`app/Support/SupabaseSecurity.php`). Laravel connects as the database owner, so neither step affects the app. Authorization lives in Laravel (policies, middleware, form requests).
-- Sessions and cache are stored locally (`file`) to avoid extra round trips to the database in Ireland.
+- Sessions and cache are stored locally (`file`) to avoid extra round trips to the database in Frankfurt.
 
 ## Building a page in the app shell
 
