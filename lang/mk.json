@@ -721,5 +721,19 @@
     "REM has invited you to manage REM INVEST as an administrator.": "REM ве покани да управувате со REM INVEST како администратор.",
     "Set your password to activate your account.": "Поставете лозинка за да го активирате профилот.",
     "Estimated": "Проценето",
-    "Estimated figures are projections based on current assumptions, not realised results.": "Проценетите бројки се проекции врз основа на тековните претпоставки, а не остварени резултати."
+    "Estimated figures are projections based on current assumptions, not realised results.": "Проценетите бројки се проекции врз основа на тековните претпоставки, а не остварени резултати.",
+    "Building": "Зграда",
+    "House": "Куќа",
+    "Key": "Клуч",
+    "Tools": "Алат",
+    "Hammer": "Чекан",
+    "Chart": "Графикон",
+    "Growth": "Раст",
+    "Briefcase": "Актовка",
+    "Hard hat": "Градежен шлем",
+    "Sofa": "Тросед",
+    "Shown next to the category name everywhere in the portal.": "Се прикажува до името на категоријата насекаде во порталот.",
+    "Edit category": "Уреди категорија",
+    "Edit project": "Уреди проект",
+    "Edit update": "Уреди новост"
 }

@@ -4,6 +4,7 @@ import {
     AdminPagination,
     type AdminPaginator,
 } from '@/components/admin/pagination';
+import { CategoryIcon } from '@/components/shared/category-icon';
 import { figureTypeLabels } from '@/components/shared/figure-label';
 import type { FigureType } from '@/components/shared/figure-label';
 import { Button } from '@/components/ui/button';
@@ -15,6 +16,7 @@ import type { PageLayoutProps } from '@/types';
 type Category = {
     id: number;
     slug: string;
+    icon: string | null;
     nameMk: string;
     nameEn: string;
     historicalReturnPct: number | null;
@@ -92,15 +94,26 @@ export default function AdminCategoriesIndex({
                                             className="align-top"
                                         >
                                             <td className="px-4 py-4">
-                                                <p className="font-medium text-navy-900">
-                                                    {category.nameMk}
-                                                </p>
-                                                <p className="text-ink-500">
-                                                    {category.nameEn}
-                                                </p>
-                                                <p className="mt-1 text-xs text-ink-400">
-                                                    {category.slug}
-                                                </p>
+                                                <div className="flex items-start gap-3">
+                                                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-ivory-100 text-champagne-700">
+                                                        <CategoryIcon
+                                                            icon={category.icon}
+                                                            slug={category.slug}
+                                                            className="size-[1.125rem]"
+                                                        />
+                                                    </span>
+                                                    <div className="min-w-0">
+                                                        <p className="font-medium text-navy-900">
+                                                            {category.nameMk}
+                                                        </p>
+                                                        <p className="text-ink-500">
+                                                            {category.nameEn}
+                                                        </p>
+                                                        <p className="mt-1 text-xs text-ink-400">
+                                                            {category.slug}
+                                                        </p>
+                                                    </div>
+                                                </div>
                                             </td>
                                             <td
                                                 data-label={t(

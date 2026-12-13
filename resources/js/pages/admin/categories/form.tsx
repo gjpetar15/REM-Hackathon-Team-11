@@ -1,6 +1,9 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import { AdminFormField } from '@/components/admin/form-field';
+import { IconPicker } from '@/components/admin/icon-picker';
+import type { IconOption } from '@/components/admin/icon-picker';
+import { categoryIconName } from '@/components/shared/category-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useTranslation } from '@/lib/i18n';
@@ -32,9 +35,11 @@ type Data = Omit<Category, 'id'>;
 export default function AdminCategoryForm({
     category,
     figureTypes,
+    icons,
 }: {
     category: Category | null;
     figureTypes: FigureType[];
+    icons: IconOption[];
 }) {
     const { t } = useTranslation();
     const form = useForm<Data>({
@@ -43,7 +48,8 @@ export default function AdminCategoryForm({
         name_en: category?.name_en ?? '',
         description_mk: category?.description_mk ?? '',
         description_en: category?.description_en ?? '',
-        icon: category?.icon ?? '',
+        // The icon the category shows today (seeded ones follow their slug).
+        icon: categoryIconName(category?.icon, category?.slug),
         historical_return_pct: category?.historical_return_pct ?? '',
         return_period_label: category?.return_period_label ?? '',
         return_figure_type: category?.return_figure_type ?? 'simulated',
@@ -76,35 +82,6 @@ export default function AdminCategoryForm({
                 >
                     <div className="grid gap-4 sm:grid-cols-2">
                         <AdminFormField
-                            id="slug"
-                            label={t('Slug')}
-                            error={form.errors.slug}
-                        >
-                            <Input
-                                id="slug"
-                                value={form.data.slug}
-                                onChange={(event) =>
-                                    form.setData('slug', event.target.value)
-                                }
-                                required
-                                maxLength={255}
-                            />
-                        </AdminFormField>
-                        <AdminFormField
-                            id="icon"
-                            label={t('Icon')}
-                            error={form.errors.icon}
-                        >
-                            <Input
-                                id="icon"
-                                value={form.data.icon ?? ''}
-                                onChange={(event) =>
-                                    form.setData('icon', event.target.value)
-                                }
-                                maxLength={50}
-                            />
-                        </AdminFormField>
-                        <AdminFormField
                             id="name_mk"
                             label={t('Name (Macedonian)')}
                             error={form.errors.name_mk}
@@ -132,6 +109,50 @@ export default function AdminCategoryForm({
                                 }
                                 required
                                 maxLength={255}
+                            />
+                        </AdminFormField>
+                        <IconPicker
+                            name="icon"
+                            options={icons}
+                            value={form.data.icon ?? ''}
+                            onChange={(icon) => form.setData('icon', icon)}
+                            error={form.errors.icon}
+                            className="sm:col-span-2"
+                        />
+                        <AdminFormField
+                            id="slug"
+                            label={t('Slug')}
+                            error={form.errors.slug}
+                        >
+                            <Input
+                                id="slug"
+                                value={form.data.slug}
+                                onChange={(event) =>
+                                    form.setData('slug', event.target.value)
+                                }
+                                required
+                                maxLength={255}
+                            />
+                        </AdminFormField>
+                        <AdminFormField
+                            id="sort_order"
+                            label={t('Sort order')}
+                            error={form.errors.sort_order}
+                        >
+                            <Input
+                                id="sort_order"
+                                type="number"
+                                min="0"
+                                max="65535"
+                                step="1"
+                                value={form.data.sort_order}
+                                onChange={(event) =>
+                                    form.setData(
+                                        'sort_order',
+                                        Number(event.target.value),
+                                    )
+                                }
+                                required
                             />
                         </AdminFormField>
                         <AdminFormField
@@ -191,27 +212,6 @@ export default function AdminCategoryForm({
                                     </option>
                                 ))}
                             </select>
-                        </AdminFormField>
-                        <AdminFormField
-                            id="sort_order"
-                            label={t('Sort order')}
-                            error={form.errors.sort_order}
-                        >
-                            <Input
-                                id="sort_order"
-                                type="number"
-                                min="0"
-                                max="65535"
-                                step="1"
-                                value={form.data.sort_order}
-                                onChange={(event) =>
-                                    form.setData(
-                                        'sort_order',
-                                        Number(event.target.value),
-                                    )
-                                }
-                                required
-                            />
                         </AdminFormField>
                     </div>
                     <AdminFormField

@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Enums\AuditAction;
+use App\Enums\CategoryIcon;
 use App\Models\Allocation;
 use App\Models\AuditLog;
 use App\Models\Category;
@@ -89,7 +90,7 @@ class AuditTrail
             'return_figure_type' => ['Figure type', 'enum'],
             'sort_order' => ['Sort order', 'number'],
             'is_active' => ['Active', 'bool'],
-            'icon' => ['Icon', 'text'],
+            'icon' => ['Icon', 'enum'],
             'description_mk' => ['Description (Macedonian)', 'text'],
             'description_en' => ['Description (English)', 'text'],
         ],
@@ -119,6 +120,7 @@ class AuditTrail
             'income_return' => 'Income & return',
         ],
         'figure_type' => ['actual' => 'Actual', 'historical' => 'Historical', 'target' => 'Target', 'simulated' => 'Estimated'],
+        'return_figure_type' => ['actual' => 'Actual', 'historical' => 'Historical', 'target' => 'Target', 'simulated' => 'Estimated'],
         'kind' => ['progress' => 'Progress', 'milestone' => 'Milestone', 'sold' => 'Sold', 'news' => 'News'],
     ];
 
@@ -238,7 +240,7 @@ class AuditTrail
             'bool' => ['kind' => 'bool', 'value' => filter_var($raw, FILTER_VALIDATE_BOOLEAN)],
             'date' => $this->dateValue($raw, 'date'),
             'datetime' => $this->dateValue($raw, 'datetime'),
-            'enum' => ['kind' => 'text', 'value' => $this->t(self::ENUMS[$type.'.'.$key][(string) $raw] ?? self::ENUMS[$key][(string) $raw] ?? Str::headline((string) $raw))],
+            'enum' => ['kind' => 'text', 'value' => $this->t(self::ENUMS[$type.'.'.$key][(string) $raw] ?? self::ENUMS[$key][(string) $raw] ?? ($key === 'icon' ? CategoryIcon::tryFrom((string) $raw)?->label() : null) ?? Str::headline((string) $raw))],
             'user' => ['kind' => 'text', 'value' => $this->users[(int) $raw] ?? '#'.$raw],
             'project' => ['kind' => 'text', 'value' => $this->projects[(int) $raw] ?? '#'.$raw],
             'category' => ['kind' => 'text', 'value' => $this->categories[(int) $raw] ?? '#'.$raw],
