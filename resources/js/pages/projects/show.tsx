@@ -116,7 +116,7 @@ export default function ProjectShow({ project, updates }: Props) {
                         project={project}
                     />
 
-                    {/* Task 18: open the allocation guide with this project ticked. */}
+                    {/* Task 18: open the allocation screen at this project. */}
                     {!completed && (
                         <Button
                             asChild

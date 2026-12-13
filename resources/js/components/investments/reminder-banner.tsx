@@ -7,7 +7,7 @@ import { allocate } from '@/routes/investments';
 
 /**
  * Figma "Reminder banner" (task 18): shown while money is unallocated, with
- * the way into the allocation guide. Not dismissible on purpose: it goes
+ * the way into the allocation screen. Not dismissible on purpose: it goes
  * away once everything is allocated.
  */
 export function ReminderBanner({

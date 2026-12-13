@@ -57,7 +57,7 @@ class AllocationsTest extends TestCase
         $this->assertStringNotContainsString('876543', $html);
     }
 
-    public function test_the_guide_offers_only_active_published_projects_grouped_by_category(): void
+    public function test_the_allocation_screen_offers_only_active_published_projects_grouped_by_category(): void
     {
         $investor = $this->investorWith(50000);
         $construction = Category::factory()->create(['name_mk' => 'Градење', 'name_en' => 'Construction', 'sort_order' => 2]);
@@ -214,7 +214,7 @@ class AllocationsTest extends TestCase
         $this->assertSame(AllocationStatus::Pending, $someoneElses->refresh()->status);
     }
 
-    public function test_admins_cannot_allocate_and_unapproved_accounts_cannot_reach_the_guide(): void
+    public function test_admins_cannot_allocate_and_unapproved_accounts_cannot_reach_the_allocation_screen(): void
     {
         $project = Project::factory()->create();
         $admin = User::factory()->admin()->create();

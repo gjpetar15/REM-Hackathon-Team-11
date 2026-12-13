@@ -112,7 +112,7 @@ function Payments({
 /**
  * My Investments (task 18, Figma 18.4): the balance REM recorded, the
  * allocations with their status, the payments, and the way into the
- * allocation guide. Confirmed allocations are locked.
+ * allocation screen. Confirmed allocations are locked.
  */
 export default function InvestmentsIndex({
     balance,

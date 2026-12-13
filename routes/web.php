@@ -40,7 +40,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::middleware(['auth', 'verified', 'approved'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
     // Task 18: My Investments. Balance, allocations, payments and the
-    // allocation guide; always the signed-in investor's own data.
+    // allocation screen; always the signed-in investor's own data.
     Route::get('investments', [InvestmentsController::class, 'index'])->name('investments.index');
     Route::get('investments/allocate', [InvestmentsController::class, 'allocate'])->name('investments.allocate');
     Route::post('investments/allocations', [InvestmentsController::class, 'store'])->name('investments.allocations.store');

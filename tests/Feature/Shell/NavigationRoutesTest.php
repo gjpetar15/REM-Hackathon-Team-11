@@ -27,7 +27,7 @@ class NavigationRoutesTest extends TestCase
             'projects' => ['projects.index', 'projects/index'],
             'analytics' => ['analytics.index', 'analytics/index'],
             'profile' => ['profile.show', 'profile/show'],
-            'allocation guide' => ['investments.allocate', 'investments/allocate'],
+            'allocation screen' => ['investments.allocate', 'investments/allocate'],
             'notifications' => ['notifications.index', 'notifications/index'],
         ];
     }

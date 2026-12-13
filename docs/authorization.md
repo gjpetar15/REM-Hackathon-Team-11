@@ -18,13 +18,13 @@ There is no public sign-up (task 18): a REM admin creates every investor, and th
 
 ## Routes
 
-| Group                                                                                          | Middleware                              | Where                 |
-| ---------------------------------------------------------------------------------------------- | --------------------------------------- | --------------------- |
-| Login, password reset, invitation link                                                         | `guest` / Fortify                       | `routes/web.php`      |
-| Declined page (old sign-up accounts)                                                           | `auth`, `verified`                      | `routes/web.php`      |
-| Investor portal (dashboard, investments, allocation guide, projects, analytics, notifications) | `auth`, `verified`, `approved`          | `routes/web.php`      |
-| Settings (profile, password, 2FA)                                                              | `auth`, `approved` (+ `verified`)       | `routes/settings.php` |
-| Admin area (`/admin`)                                                                          | `auth`, `verified`, `approved`, `admin` | `routes/admin.php`    |
+| Group                                                                                           | Middleware                              | Where                 |
+| ----------------------------------------------------------------------------------------------- | --------------------------------------- | --------------------- |
+| Login, password reset, invitation link                                                          | `guest` / Fortify                       | `routes/web.php`      |
+| Declined page (old sign-up accounts)                                                            | `auth`, `verified`                      | `routes/web.php`      |
+| Investor portal (dashboard, investments, allocation screen, projects, analytics, notifications) | `auth`, `verified`, `approved`          | `routes/web.php`      |
+| Settings (profile, password, 2FA)                                                               | `auth`, `approved` (+ `verified`)       | `routes/settings.php` |
+| Admin area (`/admin`)                                                                           | `auth`, `verified`, `approved`, `admin` | `routes/admin.php`    |
 
 **Adding a page:** put investor pages inside the `approved` group and admin pages inside `routes/admin.php`, then authorize the record with its policy (`Gate::authorize('view', $project)` or `$this->authorize(...)`).
 

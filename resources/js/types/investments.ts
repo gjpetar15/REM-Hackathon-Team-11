@@ -43,3 +43,24 @@ export type AdminPayment = InvestorPayment & {
     createdBy: string | null;
     createdAt: string | null;
 };
+
+/** An open project offered on the allocation screen. */
+export type AllocatableProject = {
+    id: number;
+    slug: string;
+    name: string;
+    location: string | null;
+    targetReturnPct: number | null;
+    coverImageUrl: string | null;
+};
+
+/** A category on the allocation screen, with its open projects. */
+export type AllocatableCategory = {
+    id: number;
+    slug: string;
+    name: string | null;
+    icon: string | null;
+    historicalReturnPct: number | null;
+    figureType: string;
+    projects: AllocatableProject[];
+};

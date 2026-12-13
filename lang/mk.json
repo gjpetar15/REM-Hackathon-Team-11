@@ -666,5 +666,13 @@
     "Deactivated investors": "Деактивирани",
     "Confirm your email": "Потврдете ја е-поштата",
     "Confirm your email address to continue.": "Потврдете ја вашата е-пошта за да продолжите.",
-    "We sent a confirmation link to your email. Open it to continue to the portal.": "Ви испративме линк за потврда на е-пошта. Отворете го за да продолжите кон порталот."
+    "We sent a confirmation link to your email. Open it to continue to the portal.": "Ви испративме линк за потврда на е-пошта. Отворете го за да продолжите кон порталот.",
+    "Open a category to see its projects, then move the sliders to choose how much goes to each. You can combine several categories and send everything at once.": "Отворете категорија за да ги видите нејзините проекти, а потоа со лизгачите одредете колку оди во секој. Можете да комбинирате повеќе категории и да испратите сè одеднаш.",
+    "of :total you can allocate": "од :total што можете да ги распределите",
+    "Placed on projects": "Распоредено во проекти",
+    "Your allocation": "Ваша распределба",
+    "Nothing chosen yet. Open a category and move a slider.": "Сè уште ништо не е избрано. Отворете категорија и поместете лизгач.",
+    "Amount for :project": "Износ за :project",
+    ":percent of your money": ":percent од вашите средства",
+    "Move the slider or type an amount.": "Поместете го лизгачот или внесете износ."
 }
