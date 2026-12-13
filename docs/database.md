@@ -1,6 +1,6 @@
 # Database schema
 
-PostgreSQL on Supabase (EU, eu-west-1), created only through Laravel migrations in `database/migrations`. The same migrations run on SQLite for the tests. Money is stored as `decimal(14,2)` and percentages as decimals, never floats.
+PostgreSQL on Supabase (EU, eu-central-1 / Frankfurt), created only through Laravel migrations in `database/migrations`. The same migrations run on SQLite for the tests. Money is stored as `decimal(14,2)` and percentages as decimals, never floats.
 
 ## Entity relationships
 

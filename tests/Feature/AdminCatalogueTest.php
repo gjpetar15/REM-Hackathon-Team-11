@@ -307,6 +307,37 @@ class AdminCatalogueTest extends TestCase
             ->count());
     }
 
+    public function test_a_new_update_can_be_started_without_a_project_and_the_admin_picks_one(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $first = Project::factory()->create(['name' => 'Aurora Residence']);
+        $second = Project::factory()->create(['name' => 'Blue Harbour']);
+
+        // "All projects" in the list: the form asks which project.
+        $this->actingAs($admin)
+            ->get(route('admin.updates.create'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('admin/updates/form')
+                ->where('project', null)
+                ->where('update', null)
+                ->has('projects', 2)
+                ->where('projects.0.name', 'Aurora Residence'));
+
+        // Filtered to one project: it comes pre-selected.
+        $this->get(route('admin.updates.create', ['project_id' => $second->id]))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('project.id', $second->id)
+                ->where('project.name', 'Blue Harbour'));
+
+        $this->post(route('admin.updates.store', $first), [
+            'title_mk' => 'Почеток на градба',
+            'kind' => 'news',
+        ])->assertRedirect(route('admin.updates.index', ['project_id' => $first->id]));
+
+        $this->assertDatabaseHas('project_updates', ['project_id' => $first->id, 'title_mk' => 'Почеток на градба']);
+    }
+
     public function test_investors_cannot_view_or_mutate_admin_catalogue_routes(): void
     {
         $investor = User::factory()->create();

@@ -1,11 +1,13 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ArrowLeft, Menu } from 'lucide-react';
+import { Menu } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
+import LanguageSwitch from '@/components/language-switch';
 import { adminNavItems } from '@/components/shell/navigation';
 import { PageHeading } from '@/components/shell/page-heading';
 import { RemLogo } from '@/components/shell/rem-logo';
 import { ShellHeader } from '@/components/shell/shell-header';
+import { SidebarAccount } from '@/components/shell/sidebar-account';
 import { SidebarNav } from '@/components/shell/sidebar-nav';
 import { MAIN_CONTENT_ID, SkipLink } from '@/components/shell/skip-link';
 import {
@@ -16,15 +18,18 @@ import {
     SheetTrigger,
 } from '@/components/ui/sheet';
 import { useTranslation } from '@/lib/i18n';
-import { dashboard } from '@/routes';
 import { index as adminIndex } from '@/routes/admin';
+import { edit as editSecurity } from '@/routes/security';
 import type { PageLayoutProps } from '@/types';
 
 type Props = PageLayoutProps & {
     children: ReactNode;
 };
 
-/** Navy sidebar content: logo, admin sections, link back to the portal. */
+/**
+ * Navy sidebar content: logo, admin sections and the signed-in admin with a
+ * sign-out button. In the phone menu it also holds the language switch.
+ */
 function AdminSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
     const { adminNav } = usePage().props;
     const { t } = useTranslation();
@@ -46,15 +51,15 @@ function AdminSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                 onNavigate={onNavigate}
             />
 
-            <div className="mt-auto px-3">
-                <Link
-                    href={dashboard()}
-                    onClick={onNavigate}
-                    className="flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium text-navy-100 transition-colors hover:bg-navy-800 hover:text-ivory-50 focus-visible:ring-2 focus-visible:ring-champagne-500 focus-visible:outline-none"
-                >
-                    <ArrowLeft aria-hidden className="size-4" />
-                    {t('Back to the portal')}
-                </Link>
+            <div className="mt-auto grid gap-3 px-3">
+                <div className="px-2 md:hidden">
+                    <LanguageSwitch className="w-fit" />
+                </div>
+                <SidebarAccount
+                    href={editSecurity()}
+                    subtitle={t('Administrator')}
+                    onNavigate={onNavigate}
+                />
             </div>
         </div>
     );

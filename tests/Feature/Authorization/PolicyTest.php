@@ -123,7 +123,7 @@ class PolicyTest extends TestCase
         $this->assertFalse($pending->can('viewAny', Category::class));
     }
 
-    public function test_nobody_can_change_their_own_status_or_role(): void
+    public function test_nobody_can_change_their_own_status(): void
     {
         $admin = User::factory()->admin()->create();
         $investor = User::factory()->create();
@@ -131,7 +131,6 @@ class PolicyTest extends TestCase
 
         $this->assertTrue($admin->can('changeStatus', $other));
         $this->assertFalse($admin->can('changeStatus', $admin));
-        $this->assertFalse($admin->can('changeRole', $admin));
         $this->assertFalse($investor->can('changeStatus', $other));
         $this->assertFalse($investor->can('changeStatus', $investor));
     }

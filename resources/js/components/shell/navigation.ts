@@ -85,7 +85,7 @@ export const adminNavItems: ShellNavItem[] = [
     },
     {
         key: 'users',
-        labelKey: 'Investors',
+        labelKey: 'Users',
         href: adminUsers(),
         icon: Users,
     },

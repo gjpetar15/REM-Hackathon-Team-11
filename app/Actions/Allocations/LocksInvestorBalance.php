@@ -15,9 +15,15 @@ use Illuminate\Validation\ValidationException;
  */
 trait LocksInvestorBalance
 {
-    protected function lockInvestor(User $investor): User
+    /**
+     * Lock and (re)load the investor. Pass the id when the model isn't loaded
+     * yet: it saves a query (each one is a round trip to the remote database).
+     */
+    protected function lockInvestor(User|int $investor): User
     {
-        return User::query()->whereKey($investor->id)->lockForUpdate()->firstOrFail();
+        $id = $investor instanceof User ? $investor->id : $investor;
+
+        return User::query()->whereKey($id)->lockForUpdate()->firstOrFail();
     }
 
     /**

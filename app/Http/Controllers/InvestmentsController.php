@@ -23,7 +23,7 @@ use Inertia\Response;
 
 /**
  * My Investments (task 18): the investor's balance, allocations and
- * payments, and the step-by-step guide to allocate unallocated money.
+ * payments, and the one-screen allocation of unallocated money.
  * Always the signed-in investor's own data; allocation routes are checked
  * by AllocationPolicy (own + pending only).
  */
@@ -50,8 +50,8 @@ class InvestmentsController extends Controller
     }
 
     /**
-     * The guide: 1 category → 2 projects & amounts → 3 review and send.
-     * The steps run in the browser; only open projects are offered.
+     * The allocation screen: categories open into their projects, each with a
+     * slider. It all runs in the browser; only open projects are offered.
      */
     public function allocate(Request $request, #[CurrentUser] User $user): Response
     {

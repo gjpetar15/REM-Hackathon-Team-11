@@ -5,15 +5,15 @@
 Use the demo accounts documented in the README. Keep an investor session in
 one browser and an admin session in a second browser or private window.
 
-| Time      | Action                                                                                                                                       | Show                                                                                                     |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| 0:00–0:40 | In the admin browser, open Investors → New investor. Create an investor with a first payment of €150,000.                                    | Invitation-only access; the invitation link to copy (with `MAIL_MAILER=log` it is in the log).           |
-| 0:40–1:20 | Open the link in the investor browser, set a password and accept the privacy policy.                                                         | The investor lands on the Dashboard with the reminder: €150,000 to allocate.                             |
-| 1:20–2:30 | Click "Allocate now": choose Construction, tick Urban Living Development, use "50%", add Renovation → Diamond Residence 18, review and send. | The 3-step guide, the live "left to allocate", the lock explanation; allocations show "Waiting for REM". |
-| 2:30–3:00 | Change the amount of one pending allocation, then switch the portal language to English.                                                     | Pending allocations stay editable; MK / EN.                                                              |
-| 3:00–3:50 | In the admin browser, open Confirmations: confirm one allocation and decline the other with a reason.                                        | The queue, the lock on confirmed allocations, the reason the investor will see.                          |
-| 3:50–4:30 | Back in the investor browser: open the bell, then My Investments.                                                                            | Confirmed (locked) and declined allocations, the reason, the money back to unallocated.                  |
-| 4:30–5:00 | Open Analytics and Profile → Notifications.                                                                                                  | Weighted return of the allocated money; reminder emails and push settings.                               |
+| Time      | Action                                                                                                                                                    | Show                                                                                                                                                 |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0:00–0:40 | In the admin browser, open Investors → New investor. Create an investor with a first payment of €150,000.                                                 | Invitation-only access; the invitation link to copy (with `MAIL_MAILER=log` it is in the log).                                                       |
+| 0:40–1:20 | Open the link in the investor browser, set a password and accept the privacy policy.                                                                      | The investor lands on the Dashboard with the reminder: €150,000 to allocate.                                                                         |
+| 1:20–2:30 | Click "Allocate now": open Construction, slide Urban Living Development to about €75,000, open Renovation, "All remaining" on Diamond Residence 18, send. | One screen: categories open into their projects with sliders, the live "left to allocate", the lock explanation; allocations show "Waiting for REM". |
+| 2:30–3:00 | Change the amount of one pending allocation, then switch the portal language to English.                                                                  | Pending allocations stay editable; MK / EN.                                                                                                          |
+| 3:00–3:50 | In the admin browser, open Confirmations: confirm one allocation and decline the other with a reason.                                                     | The queue, the lock on confirmed allocations, the reason the investor will see.                                                                      |
+| 3:50–4:30 | Back in the investor browser: open the bell (a dropdown), then My Investments.                                                                            | Confirmed (locked) and declined allocations, the reason, the money back to unallocated.                                                              |
+| 4:30–5:00 | Open Analytics, then the notification settings on Profile.                                                                                                | Weighted return of the allocated money; reminder emails and push settings.                                                                           |
 
 For a shorter run, use the seeded accounts in the README: `investor.submitted@`
 already has confirmed, pending and declined allocations.
@@ -23,16 +23,17 @@ already has confirmed, pending and declined allocations.
 - [ ] There is no sign-up page; the login says access is by invitation only.
 - [ ] Admin creates an investor with a payment; the invitation email (or copied link) works once and expires after 7 days.
 - [ ] The new investor sees the reminder banner and the full amount as unallocated.
-- [ ] The guide refuses more than the unallocated money; a valid allocation shows "Waiting for REM".
+- [ ] The allocation screen refuses more than the unallocated money; a valid allocation shows "Waiting for REM".
 - [ ] A pending allocation can be changed and withdrawn; a confirmed one shows a lock and can't be changed.
 - [ ] Admin confirms and declines allocations; the investor gets in-app notifications (and emails).
 - [ ] Recording a new payment raises the unallocated amount and notifies the investor.
 - [ ] `php artisan reminders:unallocated` sends nothing before 3 days and at most one reminder a week.
 - [ ] Dashboard and Analytics show the same weighted return.
-- [ ] Investor can open a published project and its project updates; "Allocate to this project" opens the guide.
+- [ ] Investor can open a published project and its project updates; "Allocate to this project" opens the allocation screen at that project.
 - [ ] Investor privacy toggle saves.
 - [ ] An unpublished project is absent from the investor Projects page and its detail URL.
-- [ ] Payments, allocations, invitations, category, project and update changes appear in Audit log.
+- [ ] Payments, allocations, invitations, category, project and update changes appear in Audit log, in plain words (names, amounts, old → new).
+- [ ] On a phone (390px): no page scrolls sideways, admin tables show as cards, the top bar stays visible while scrolling.
 - [ ] Check the full journey in Macedonian and English on desktop Chrome and Firefox, iOS Safari, and Android Chrome.
 - [ ] Check browser console/network errors and confirm no storage credentials or service-role keys are in JavaScript or Inertia props.
 - [ ] With only the Supabase publishable key, confirm the Data API returns no application rows.

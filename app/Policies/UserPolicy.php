@@ -2,8 +2,6 @@
 
 namespace App\Policies;
 
-use App\Enums\AccountStatus;
-use App\Enums\Role;
 use App\Models\User;
 
 /**
@@ -24,7 +22,8 @@ class UserPolicy
     }
 
     /**
-     * Create an investor account (invitation only, task 18).
+     * Create an account (invitation only, task 18): an investor, or another
+     * admin. Existing accounts never change role.
      */
     public function create(User $user): bool
     {
@@ -32,11 +31,11 @@ class UserPolicy
     }
 
     /**
-     * (Re)send the invitation of an investor who has not accepted it yet.
+     * (Re)send the invitation of an account that has not accepted it yet.
      */
     public function invite(User $user, User $model): bool
     {
-        return $user->isAdmin() && $model->role === Role::Investor && $model->isInvited();
+        return $user->isAdmin() && $model->isInvited();
     }
 
     /**
@@ -45,13 +44,5 @@ class UserPolicy
     public function changeStatus(User $user, User $model): bool
     {
         return $user->isAdmin() && ! $user->is($model);
-    }
-
-    public function changeRole(User $user, User $model): bool
-    {
-        return $user->isAdmin()
-            && ! $user->is($model)
-            && $model->account_status === AccountStatus::Approved
-            && in_array($model->role, [Role::Admin, Role::Investor], true);
     }
 }

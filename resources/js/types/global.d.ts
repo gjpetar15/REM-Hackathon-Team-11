@@ -16,7 +16,6 @@ declare module '@inertiajs/core' {
             locale: Locale;
             translations: Record<string, string>;
             sidebarOpen: boolean;
-            demoMode: boolean;
             adminNav: AdminNav | null;
             /** Unread in-app notifications: the dot on the bell (task 18). */
             notificationsUnread: number;

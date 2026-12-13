@@ -11,6 +11,7 @@ use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -44,7 +45,7 @@ class AdminWorkflowsTest extends TestCase
             ->assertSessionHasErrors('status');
     }
 
-    public function test_admin_can_search_users_change_roles_and_deactivate_accounts_with_audit_entries(): void
+    public function test_admin_can_search_users_and_deactivate_accounts_with_audit_entries(): void
     {
         $admin = User::factory()->admin()->create();
         $investor = User::factory()->create([
@@ -63,12 +64,6 @@ class AdminWorkflowsTest extends TestCase
                 ->where('filters.search', 'searchable')
                 ->where('filters.status', 'approved'));
 
-        $this->patch(route('admin.users.role', $investor), ['role' => 'admin'])
-            ->assertRedirect();
-
-        $investor->refresh();
-        $this->assertSame(Role::Admin, $investor->role);
-
         $this->patch(route('admin.users.status', $investor), ['status' => 'deactivated'])
             ->assertRedirect();
 
@@ -82,11 +77,23 @@ class AdminWorkflowsTest extends TestCase
             ->orderBy('id')
             ->get();
 
-        $this->assertCount(2, $logs);
-        $this->assertSame('investor', $logs[0]->old_values['role']);
-        $this->assertSame('admin', $logs[0]->new_values['role']);
-        $this->assertSame('approved', $logs[1]->old_values['account_status']);
-        $this->assertSame('deactivated', $logs[1]->new_values['account_status']);
+        $this->assertCount(1, $logs);
+        $this->assertSame('approved', $logs[0]->old_values['account_status']);
+        $this->assertSame('deactivated', $logs[0]->new_values['account_status']);
+    }
+
+    public function test_existing_accounts_never_change_role(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $investor = User::factory()->create();
+
+        // There is no role switch any more: roles are chosen when the account is created.
+        $this->assertFalse(Route::has('admin.users.role'));
+        $this->actingAs($admin)
+            ->patch('/admin/users/'.$investor->id.'/role', ['role' => 'admin'])
+            ->assertNotFound();
+
+        $this->assertSame(Role::Investor, $investor->refresh()->role);
     }
 
     public function test_admin_confirms_an_allocation_from_the_queue_and_the_investor_sees_it_locked(): void
@@ -142,7 +149,6 @@ class AdminWorkflowsTest extends TestCase
         $this->get(route('admin.users.create'))->assertForbidden();
         $this->post(route('admin.users.store'), [])->assertForbidden();
         $this->post(route('admin.users.invitation', $invited))->assertForbidden();
-        $this->patch(route('admin.users.role', $other), ['role' => 'admin'])->assertForbidden();
         $this->patch(route('admin.allocations.confirm', $allocation))->assertForbidden();
         $this->patch(route('admin.allocations.decline', $allocation), ['reason' => 'No'])->assertForbidden();
         $this->post(route('admin.allocations.confirm-all', $other))->assertForbidden();
@@ -156,22 +162,46 @@ class AdminWorkflowsTest extends TestCase
         $this->assertSame(0, AuditLog::where('actor_id', $investor->id)->count());
     }
 
-    public function test_audit_log_screen_shows_admin_actions(): void
+    public function test_audit_log_screen_shows_admin_actions_in_plain_words(): void
     {
-        $admin = User::factory()->admin()->create();
-        $investor = User::factory()->create();
+        $admin = User::factory()->admin()->create(['locale' => 'en']);
+        $investor = User::factory()->create(['name' => 'Ana Dimitrova']);
 
         $this->actingAs($admin)
             ->patch(route('admin.users.status', $investor), ['status' => 'deactivated'])
             ->assertRedirect();
 
+        // No raw attribute names or JSON: labels, names and translated values.
         $this->get(route('admin.audit-log.index'))
             ->assertInertia(fn (Assert $page) => $page
                 ->component('admin/audit-log/index')
                 ->where('entries.data.0.actor', $admin->name)
-                ->where('entries.data.0.table', 'users')
-                ->where('entries.data.0.action', 'updated')
-                ->where('entries.data.0.oldValues.account_status', 'approved')
-                ->where('entries.data.0.newValues.account_status', 'deactivated'));
+                ->where('entries.data.0.action', 'Updated')
+                ->where('entries.data.0.actionKind', 'updated')
+                ->where('entries.data.0.subject', 'Investor')
+                ->where('entries.data.0.subjectName', 'Ana Dimitrova')
+                ->has('entries.data.0.changes', 1)
+                ->where('entries.data.0.changes.0.field', 'Account status')
+                ->where('entries.data.0.changes.0.from', ['kind' => 'text', 'value' => 'Active'])
+                ->where('entries.data.0.changes.0.to', ['kind' => 'text', 'value' => 'Deactivated'])
+                ->missing('entries.data.0.oldValues'));
+    }
+
+    public function test_audit_log_names_the_people_and_projects_behind_ids(): void
+    {
+        $admin = User::factory()->admin()->create(['locale' => 'en']);
+        $investor = User::factory()->create(['name' => 'Marko Petrov']);
+        $this->actingAs($admin);
+
+        $this->post(route('admin.payments.store', $investor), ['amount_eur' => 25000, 'paid_on' => '2026-12-01'])->assertRedirect();
+
+        $this->get(route('admin.audit-log.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('entries.data.0.subject', 'Payment')
+                ->where('entries.data.0.subjectName', 'Marko Petrov')
+                ->where('entries.data.0.action', 'Created')
+                ->where('entries.data.0.changes', fn ($changes) => collect($changes)->contains(fn (array $change): bool => $change['field'] === 'Investor' && $change['to'] === ['kind' => 'text', 'value' => 'Marko Petrov'])
+                    && collect($changes)->contains(fn (array $change): bool => $change['field'] === 'Amount' && $change['to'] == ['kind' => 'money', 'value' => 25000])
+                    && collect($changes)->contains(fn (array $change): bool => $change['field'] === 'Paid on' && $change['to'] === ['kind' => 'date', 'value' => '2026-12-01'])));
     }
 }

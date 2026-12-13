@@ -57,12 +57,21 @@ class ProjectUpdatesController
         ]);
     }
 
-    public function create(Project $project): Response
+    /**
+     * The form for a new update: the admin chooses its project there. The list's
+     * project filter (?project_id=) comes pre-selected.
+     */
+    public function create(Request $request): Response
     {
         Gate::authorize('create', ProjectUpdate::class);
 
+        $projectId = $request->integer('project_id');
+        $projects = $this->projects();
+        $preselected = collect($projects)->firstWhere('id', $projectId);
+
         return Inertia::render('admin/updates/form', [
-            'project' => ['id' => $project->id, 'name' => $project->name],
+            'project' => $preselected,
+            'projects' => $projects,
             'update' => null,
             'kinds' => $this->kinds(),
         ]);
@@ -86,6 +95,7 @@ class ProjectUpdatesController
 
         return Inertia::render('admin/updates/form', [
             'project' => ['id' => $project->id, 'name' => $project->name],
+            'projects' => [],
             'update' => [
                 'id' => $update->id,
                 'title_mk' => $update->title_mk,

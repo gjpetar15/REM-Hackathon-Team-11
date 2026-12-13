@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Auth\PortalUserProvider;
 use App\Models\Allocation;
 use App\Models\Category;
 use App\Models\Payment;
@@ -10,8 +11,11 @@ use App\Models\ProjectUpdate;
 use App\Models\User;
 use App\Support\SupabaseSecurity;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\Hashing\Hasher;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Events\MigrationsEnded;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -34,6 +38,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+
+        // The signed-in user comes with the bell counts (one query fewer per page).
+        Auth::provider('portal', fn (Application $app, array $config): PortalUserProvider => new PortalUserProvider($app->make(Hasher::class), $config['model']));
 
         // Every table Laravel creates on Supabase gets row-level security
         // switched on, so it is never readable through the public Data API.

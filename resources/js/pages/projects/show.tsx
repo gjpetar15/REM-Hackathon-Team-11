@@ -116,7 +116,7 @@ export default function ProjectShow({ project, updates }: Props) {
                         project={project}
                     />
 
-                    {/* Task 18: open the allocation guide with this project ticked. */}
+                    {/* Task 18: open the allocation screen at this project. */}
                     {!completed && (
                         <Button
                             asChild
@@ -146,7 +146,7 @@ export default function ProjectShow({ project, updates }: Props) {
                     <Disclaimer className="order-7 rounded-xl bg-ivory-100 p-3 lg:order-none">
                         {project.figure_type === 'simulated'
                             ? t(
-                                  'All figures for this project are simulated for the demo and are not a guaranteed return.',
+                                  'The figures for this project are estimates, not a guaranteed return.',
                               )
                             : t(
                                   'Target figures are goals, not guarantees. Historical returns are not a guarantee of future results.',

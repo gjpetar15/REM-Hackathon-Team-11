@@ -8,37 +8,37 @@ There is no public sign-up (task 18): a REM admin creates every investor, and th
 
 ## Roles and account status
 
-|              | Pending (invited)                             | Approved                               | Rejected (old sign-up flow)           | Deactivated               |
-| ------------ | --------------------------------------------- | -------------------------------------- | ------------------------------------- | ------------------------- |
-| **Investor** | Signed out with "accept your invitation" hint | Investor portal, own data only         | "Request declined" page (with reason) | Signed out with a message |
-| **Admin**    | Signed out with a message                     | Admin area + read access to everything | "Request declined" page               | Signed out with a message |
+|              | Pending (invited)                             | Approved                                        | Rejected (old sign-up flow)           | Deactivated               |
+| ------------ | --------------------------------------------- | ----------------------------------------------- | ------------------------------------- | ------------------------- |
+| **Investor** | Signed out with "accept your invitation" hint | Investor portal, own data only                  | "Request declined" page (with reason) | Signed out with a message |
+| **Admin**    | Signed out with a message                     | Admin area only (investor pages redirect there) | "Request declined" page               | Signed out with a message |
 
-- Admins create investors as `investor` + `pending` with an unusable password (`App\Actions\Investors\InviteInvestor`). `AcceptInvitation` sets the password, verifies the email and approves the account. `role`, `account_status`, `status_*`, `invited_*`, the reminder columns and `public_alias` are not mass-assignable.
-- Status and role change only through `User::changeAccountStatus()` / `User::changeRole()`, after checking `UserPolicy` (admins only, never on themselves). An invited account can't be approved by a status change: only by accepting the invitation.
+- Admins create accounts as `pending` with an unusable password (`App\Actions\Investors\InviteInvestor`): an `investor` with the first payment, or another `admin` with only a name, email and language. The role is chosen at creation and never changes afterwards. `AcceptInvitation` sets the password, verifies the email and approves the account. `role`, `account_status`, `status_*`, `invited_*`, the reminder columns and `public_alias` are not mass-assignable.
+- Status changes only through `User::changeAccountStatus()`, after checking `UserPolicy` (admins only, never on themselves). An invited account can't be approved by a status change: only by accepting the invitation.
 
 ## Routes
 
-| Group                                                                                          | Middleware                              | Where                 |
-| ---------------------------------------------------------------------------------------------- | --------------------------------------- | --------------------- |
-| Login, password reset, invitation link                                                         | `guest` / Fortify                       | `routes/web.php`      |
-| Declined page (old sign-up accounts)                                                           | `auth`, `verified`                      | `routes/web.php`      |
-| Investor portal (dashboard, investments, allocation guide, projects, analytics, notifications) | `auth`, `verified`, `approved`          | `routes/web.php`      |
-| Settings (profile, password, 2FA)                                                              | `auth`, `approved` (+ `verified`)       | `routes/settings.php` |
-| Admin area (`/admin`)                                                                          | `auth`, `verified`, `approved`, `admin` | `routes/admin.php`    |
+| Group                                                                                           | Middleware                                 | Where                 |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------ | --------------------- |
+| Login, password reset, invitation link                                                          | `guest` / Fortify                          | `routes/web.php`      |
+| Declined page (old sign-up accounts)                                                            | `auth`, `verified`                         | `routes/web.php`      |
+| Investor portal (dashboard, investments, allocation screen, projects, analytics, notifications) | `auth`, `verified`, `approved`, `investor` | `routes/web.php`      |
+| Settings (profile, password, 2FA)                                                               | `auth`, `approved` (+ `verified`)          | `routes/settings.php` |
+| Admin area (`/admin`)                                                                           | `auth`, `verified`, `approved`, `admin`    | `routes/admin.php`    |
 
 **Adding a page:** put investor pages inside the `approved` group and admin pages inside `routes/admin.php`, then authorize the record with its policy (`Gate::authorize('view', $project)` or `$this->authorize(...)`).
 
 ## Policies
 
-| Model           | Investor (approved)                                                               | Admin                                                                                                                    |
-| --------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `Allocation`    | view **own**; create; update / withdraw own **pending** ones (confirmed = locked) | view all; `confirm` / `decline` pending ones; never changes amounts                                                      |
-| `Payment`       | view **own** (never the admin note)                                               | create / update / delete (only while they cover the allocations)                                                         |
-| `Category`      | view active                                                                       | full management                                                                                                          |
-| `Project`       | view published                                                                    | full management, sees unpublished                                                                                        |
-| `ProjectUpdate` | view published updates of published projects                                      | full management                                                                                                          |
-| `User`          | view self                                                                         | view all; `create` (invite) investors; `invite` again while invited; `changeStatus` / `changeRole` on others, never self |
-| `AuditLog`      | none                                                                              | view                                                                                                                     |
+| Model           | Investor (approved)                                                               | Admin                                                                                                                |
+| --------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `Allocation`    | view **own**; create; update / withdraw own **pending** ones (confirmed = locked) | view all; `confirm` / `decline` pending ones; never changes amounts                                                  |
+| `Payment`       | view **own** (never the admin note)                                               | create / update / delete (only while they cover the allocations)                                                     |
+| `Category`      | view active                                                                       | full management                                                                                                      |
+| `Project`       | view published                                                                    | full management, sees unpublished                                                                                    |
+| `ProjectUpdate` | view published updates of published projects                                      | full management                                                                                                      |
+| `User`          | view self                                                                         | view all; `create` (invite) investors and admins; `invite` again while invited; `changeStatus` on others, never self |
+| `AuditLog`      | none                                                                              | view                                                                                                                 |
 
 Always load investor data from the signed-in user (`$request->user()->allocations()`), never from an ID taken from the request. Routes that take an allocation ID (change / withdraw) are checked by `AllocationPolicy` inside the action.
 

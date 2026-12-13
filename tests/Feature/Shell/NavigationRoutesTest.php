@@ -27,8 +27,7 @@ class NavigationRoutesTest extends TestCase
             'projects' => ['projects.index', 'projects/index'],
             'analytics' => ['analytics.index', 'analytics/index'],
             'profile' => ['profile.show', 'profile/show'],
-            'allocation guide' => ['investments.allocate', 'investments/allocate'],
-            'notifications' => ['notifications.index', 'notifications/index'],
+            'allocation screen' => ['investments.allocate', 'investments/allocate'],
         ];
     }
 
@@ -47,6 +46,14 @@ class NavigationRoutesTest extends TestCase
             'updates' => ['admin.updates.index', 'admin/updates/index'],
             'audit log' => ['admin.audit-log.index', 'admin/audit-log/index'],
         ];
+    }
+
+    #[DataProvider('investorRoutes')]
+    public function test_admins_are_sent_from_every_investor_page_to_the_admin_area(string $route, string $component): void
+    {
+        $this->actingAs(User::factory()->admin()->create())
+            ->get(route($route))
+            ->assertRedirect(route('admin.index'));
     }
 
     #[DataProvider('investorRoutes')]

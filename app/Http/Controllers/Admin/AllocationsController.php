@@ -9,6 +9,7 @@ use App\Models\Allocation;
 use App\Models\User;
 use App\Support\AllocationData;
 use Illuminate\Container\Attributes\CurrentUser;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -32,6 +33,13 @@ class AllocationsController
         ]);
         $status = AllocationStatus::from($validated['status'] ?? AllocationStatus::Pending->value);
 
+        // The per-status counts double as the paginator's total: no second
+        // count query (each query is a round trip to the remote database).
+        $counts = Allocation::query()
+            ->selectRaw('status, count(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
         $allocations = Allocation::query()
             ->with(['investor:id,name,email', 'project.category', 'decider:id,name'])
             ->where('status', $status)
@@ -40,16 +48,35 @@ class AllocationsController
                 fn ($query) => $query->orderBy('submitted_at')->orderBy('id'),
                 fn ($query) => $query->orderByDesc('decided_at')->orderByDesc('id'),
             )
-            ->paginate(25)
+            ->paginate(25, ['*'], 'page', null, (int) ($counts[$status->value] ?? 0))
             ->withQueryString();
 
         return Inertia::render('admin/allocations/index', [
             'allocations' => $allocations->through(fn (Allocation $allocation): array => AllocationData::forAdmin($allocation)),
             'filters' => ['status' => $status->value],
-            'counts' => Allocation::query()
-                ->selectRaw('status, count(*) as total')
-                ->groupBy('status')
-                ->pluck('total', 'status'),
+            'counts' => $counts,
+        ]);
+    }
+
+    /**
+     * The admin bell's dropdown (JSON): the newest allocations waiting for REM
+     * and how many there are in all.
+     */
+    public function feed(#[CurrentUser] User $admin): JsonResponse
+    {
+        Gate::forUser($admin)->authorize('viewAny', Allocation::class);
+
+        $pending = Allocation::query()
+            ->with(['investor:id,name,email', 'project.category'])
+            ->where('status', AllocationStatus::Pending)
+            ->orderByDesc('submitted_at')
+            ->orderByDesc('id')
+            ->limit(6)
+            ->get();
+
+        return response()->json([
+            'total' => Allocation::query()->where('status', AllocationStatus::Pending)->count(),
+            'allocations' => $pending->map(fn (Allocation $allocation): array => AllocationData::forAdmin($allocation))->values(),
         ]);
     }
 

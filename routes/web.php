@@ -34,13 +34,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
 // Everything with portfolio or project data: approved accounts only.
 // Add new investor pages inside this group.
 //
-// Task 06 stubs: the five destinations of the investor navigation. Each one
-// renders a placeholder page; the feature tasks replace Route::inertia with
-// their own controller and keep the route name, so the navigation keeps working.
-Route::middleware(['auth', 'verified', 'approved'])->group(function () {
+// The investor portal. Admins do not invest: "investor" sends them to the
+// admin area (they manage their password under settings/security).
+Route::middleware(['auth', 'verified', 'approved', 'investor'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
     // Task 18: My Investments. Balance, allocations, payments and the
-    // allocation guide; always the signed-in investor's own data.
+    // allocation screen; always the signed-in investor's own data.
     Route::get('investments', [InvestmentsController::class, 'index'])->name('investments.index');
     Route::get('investments/allocate', [InvestmentsController::class, 'allocate'])->name('investments.allocate');
     Route::post('investments/allocations', [InvestmentsController::class, 'store'])->name('investments.allocations.store');
@@ -59,6 +58,8 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
 
     // Task 18: the bell (in-app notifications) and notification settings.
     Route::get('notifications', [NotificationsController::class, 'index'])->name('notifications.index');
+    Route::get('notifications/feed', [NotificationsController::class, 'feed'])->name('notifications.feed');
+    Route::post('notifications/read', [NotificationsController::class, 'markRead'])->name('notifications.read');
     Route::patch('notifications/settings', [NotificationsController::class, 'updateSettings'])->name('notifications.settings.update');
     Route::post('notifications/push', [NotificationsController::class, 'subscribe'])->middleware('throttle:20,1')->name('notifications.push.subscribe');
     Route::delete('notifications/push', [NotificationsController::class, 'unsubscribe'])->name('notifications.push.unsubscribe');

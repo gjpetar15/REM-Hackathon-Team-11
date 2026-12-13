@@ -43,6 +43,14 @@ class UsersController
         $search = trim($validated['search'] ?? '');
         $status = $validated['status'] ?? '';
 
+        // The per-status counts (for the filter chips) also give the list's
+        // total when there is no search: no separate count query.
+        $counts = User::query()
+            ->selectRaw('account_status, count(*) as total')
+            ->groupBy('account_status')
+            ->pluck('total', 'account_status');
+        $total = $search !== '' ? null : (int) ($status !== '' ? ($counts[$status] ?? 0) : $counts->sum());
+
         $users = User::query()
             ->withBalanceTotals()
             ->when($search !== '', fn ($query) => $query->where(function ($query) use ($search): void {
@@ -53,7 +61,7 @@ class UsersController
             ->when($status !== '', fn ($query) => $query->where('account_status', $status))
             ->orderByDesc('created_at')
             ->orderByDesc('id')
-            ->paginate(20)
+            ->paginate(20, ['*'], 'page', null, $total)
             ->withQueryString();
 
         return Inertia::render('admin/users/index', [
@@ -69,10 +77,7 @@ class UsersController
                 'isSelf' => $user->is($admin),
             ]),
             'filters' => ['search' => $search, 'status' => $status],
-            'counts' => User::query()
-                ->selectRaw('account_status, count(*) as total')
-                ->groupBy('account_status')
-                ->pluck('total', 'account_status'),
+            'counts' => $counts,
         ]);
     }
 
@@ -91,25 +96,33 @@ class UsersController
         // Emails are stored in lower case, so "Ana@x.mk" and "ana@x.mk" are one account.
         $request->merge(['email' => mb_strtolower(trim((string) $request->input('email')))]);
 
+        // An admin only needs a name, an email and the invitation's language;
+        // an investor also brings the first payment.
         $request->validate([
+            'role' => ['required', Rule::enum(Role::class)],
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')],
             'phone' => ['nullable', 'string', 'max:30'],
             'locale' => ['required', Rule::enum(Locale::class)],
-            'amount_eur' => ['required', 'numeric', 'decimal:0,2', 'min:1', 'max:'.self::MAX_EUR],
-            'paid_on' => ['required', 'date', 'before_or_equal:today'],
-            'reference' => ['nullable', 'string', 'max:100'],
+            'amount_eur' => ['exclude_unless:role,investor', 'required', 'numeric', 'decimal:0,2', 'min:1', 'max:'.self::MAX_EUR],
+            'paid_on' => ['exclude_unless:role,investor', 'required', 'date', 'before_or_equal:today'],
+            'reference' => ['exclude_unless:role,investor', 'nullable', 'string', 'max:100'],
         ]);
+        $role = Role::from($request->string('role')->toString());
+        $isInvestor = $role === Role::Investor;
         $result = $invite->handle($admin, [
+            'role' => $role,
             'name' => $request->string('name')->toString(),
             'email' => $request->string('email')->toString(),
-            'phone' => $request->filled('phone') ? $request->string('phone')->toString() : null,
+            'phone' => $isInvestor && $request->filled('phone') ? $request->string('phone')->toString() : null,
             'locale' => $request->string('locale')->toString(),
-            'amount_eur' => $request->string('amount_eur')->toString(),
-            'paid_on' => $request->string('paid_on')->toString(),
-            'reference' => $request->filled('reference') ? $request->string('reference')->toString() : null,
+            'payment' => $isInvestor ? [
+                'amount_eur' => $request->string('amount_eur')->toString(),
+                'paid_on' => $request->string('paid_on')->toString(),
+                'reference' => $request->filled('reference') ? $request->string('reference')->toString() : null,
+            ] : null,
         ]);
-        $this->flashInvitation($result, __('The investor was created.'));
+        $this->flashInvitation($result, $isInvestor ? __('The investor was created.') : __('The admin was created.'));
 
         return to_route('admin.users.show', $result->investor);
     }
@@ -118,7 +131,8 @@ class UsersController
     {
         Gate::forUser($admin)->authorize('view', $user);
 
-        $user->load(['invitedBy:id,name', 'payments.creator:id,name', 'allocations.project.category', 'allocations.decider:id,name']);
+        $user->load(['payments', 'allocations.project.category']);
+        $this->loadPeopleNames($user);
 
         return Inertia::render('admin/users/show', [
             'investor' => [
@@ -185,22 +199,6 @@ class UsersController
         return back();
     }
 
-    public function changeRole(Request $request, User $user, #[CurrentUser] User $admin): RedirectResponse
-    {
-        Gate::forUser($admin)->authorize('changeRole', $user);
-        $validated = $request->validate([
-            'role' => ['required', Rule::in(array_column(Role::cases(), 'value'))],
-        ]);
-        $role = Role::from($validated['role']);
-        $this->ensureAnAdminRemains($user, null, $role);
-
-        DB::transaction(fn () => $user->changeRole($role));
-
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('The user role was updated.')]);
-
-        return back();
-    }
-
     /**
      * The link is shown once on the investor page, to copy when the email
      * does not arrive.
@@ -217,6 +215,25 @@ class UsersController
             : ['type' => 'warning', 'message' => $message.' '.__('The email could not be sent: copy the invitation link instead.')]);
     }
 
+    /**
+     * Who invited the user, recorded each payment and decided each allocation:
+     * one query for all those names instead of three eager loads.
+     */
+    private function loadPeopleNames(User $user): void
+    {
+        $ids = collect([$user->invited_by])
+            ->merge($user->payments->pluck('created_by'))
+            ->merge($user->allocations->pluck('decided_by'))
+            ->filter()
+            ->unique()
+            ->values();
+        $people = $ids->isEmpty() ? collect() : User::query()->whereKey($ids)->get(['id', 'name'])->keyBy('id');
+
+        $user->setRelation('invitedBy', $people->get((int) $user->invited_by));
+        $user->payments->each(fn (Payment $payment) => $payment->setRelation('creator', $people->get((int) $payment->created_by)));
+        $user->allocations->each(fn (Allocation $allocation) => $allocation->setRelation('decider', $people->get((int) $allocation->decided_by)));
+    }
+
     private function balanceFromTotals(User $user): InvestorBalance
     {
         $attributes = $user->getAttributes();
@@ -228,10 +245,9 @@ class UsersController
         );
     }
 
-    private function ensureAnAdminRemains(User $target, ?AccountStatus $status = null, ?Role $role = null): void
+    private function ensureAnAdminRemains(User $target, AccountStatus $status): void
     {
-        $remainsAdmin = ($role ?? $target->role) === Role::Admin
-            && ($status ?? $target->account_status) === AccountStatus::Approved;
+        $remainsAdmin = $target->role === Role::Admin && $status === AccountStatus::Approved;
 
         if ($remainsAdmin || ! $target->isAdmin()) {
             return;

@@ -1,17 +1,14 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ShieldCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { BottomNav } from '@/components/shell/bottom-nav';
-import { DemoBadge } from '@/components/shell/demo-badge';
 import { InvestorHeader } from '@/components/shell/investor-header';
 import { investorNavItems } from '@/components/shell/navigation';
 import { RemLogo } from '@/components/shell/rem-logo';
+import { SidebarAccount } from '@/components/shell/sidebar-account';
 import { SidebarNav } from '@/components/shell/sidebar-nav';
 import { MAIN_CONTENT_ID, SkipLink } from '@/components/shell/skip-link';
-import { useInitials } from '@/hooks/use-initials';
 import { useTranslation } from '@/lib/i18n';
 import { dashboard } from '@/routes';
-import { index as adminIndex } from '@/routes/admin';
 import { show as profile } from '@/routes/profile';
 import type { PageLayoutProps } from '@/types';
 
@@ -19,63 +16,21 @@ type Props = PageLayoutProps & {
     children: ReactNode;
 };
 
-/** Bottom of the desktop sidebar: DEMO note and the signed-in user (Figma). */
+/** Bottom of the desktop sidebar: the signed-in investor with sign-out (Figma). */
 function SidebarFooter() {
-    const { auth, demoMode } = usePage().props;
+    const { auth } = usePage().props;
     const { t } = useTranslation();
-    const getInitials = useInitials();
-    const user = auth.user;
-    const isAdmin =
-        user?.role === 'admin' && user.account_status === 'approved';
 
     return (
-        <div className="mt-auto grid gap-3 px-3">
-            {demoMode && (
-                <div className="grid gap-2 rounded-lg bg-navy-800 p-3">
-                    <DemoBadge tone="dark" withLabel={false} />
-                    <p className="text-xs leading-relaxed text-navy-100">
-                        {t(
-                            'Simulated data for the presentation. No transactions are made.',
-                        )}
-                    </p>
-                </div>
-            )}
-
-            {isAdmin && (
-                <Link
-                    href={adminIndex()}
-                    className="flex min-h-11 items-center gap-3 rounded-md border border-navy-700 px-3 text-sm font-medium text-champagne-300 transition-colors hover:bg-navy-800 focus-visible:ring-2 focus-visible:ring-champagne-500 focus-visible:outline-none"
-                >
-                    <ShieldCheck aria-hidden className="size-4" />
-                    {t('Admin panel')}
-                </Link>
-            )}
-
-            {user && (
-                <Link
-                    href={profile()}
-                    className="flex min-h-11 items-center gap-3 rounded-md border-t border-navy-700 px-1 pt-3 focus-visible:ring-2 focus-visible:ring-champagne-500 focus-visible:outline-none"
-                >
-                    <span
-                        aria-hidden
-                        className="flex size-9 shrink-0 items-center justify-center rounded-full bg-champagne-500 text-xs font-semibold text-navy-900"
-                    >
-                        {getInitials(user.name)}
-                    </span>
-                    <span className="grid min-w-0 leading-tight">
-                        <span className="truncate text-sm font-medium text-ivory-50">
-                            {user.name}
-                        </span>
-                        <span className="truncate text-xs text-navy-100">
-                            {isAdmin
-                                ? t('Administrator')
-                                : user.visibility === 'visible'
-                                  ? t('Visible investor')
-                                  : t('Anonymous investor')}
-                        </span>
-                    </span>
-                </Link>
-            )}
+        <div className="mt-auto px-3">
+            <SidebarAccount
+                href={profile()}
+                subtitle={
+                    auth.user?.visibility === 'visible'
+                        ? t('Visible investor')
+                        : t('Anonymous investor')
+                }
+            />
         </div>
     );
 }

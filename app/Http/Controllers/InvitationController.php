@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\Investors\AcceptInvitation;
 use App\Concerns\PasswordValidationRules;
+use App\Enums\Role;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -29,6 +30,7 @@ class InvitationController extends Controller
             // Only revealed for a valid link: an old link must not confirm an account exists.
             'email' => $invitee?->email,
             'name' => $invitee?->name,
+            'forAdmin' => $invitee?->role === Role::Admin,
             'passwordRules' => Password::defaults()->toPasswordRulesString(),
         ]);
     }
@@ -49,6 +51,6 @@ class InvitationController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Welcome to REM INVEST! Your account is active.')]);
 
-        return to_route('dashboard');
+        return $user->isAdmin() ? to_route('admin.index') : to_route('dashboard');
     }
 }

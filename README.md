@@ -11,7 +11,7 @@ Built during the Brainster Next hackathon for REM Real Estate. Tasks live in the
 | Backend  | Laravel 13 (PHP 8.3+), Fortify auth (sign-up, email verification, password reset, 2FA) |
 | Frontend | React 19 + TypeScript through Inertia, Wayfinder for typed routes                      |
 | Styling  | Tailwind CSS 4 + shadcn/ui components, REM design tokens in `resources/css/app.css`    |
-| Database | Supabase Postgres (EU, eu-west-1 / Ireland), accessed only by Laravel                  |
+| Database | Supabase Postgres (EU, eu-central-1 / Frankfurt), accessed only by Laravel             |
 | Files    | Supabase Storage (bucket `project-images`) through its S3-compatible API               |
 
 ## Prerequisites
@@ -40,23 +40,34 @@ composer dev                  # app on http://localhost:8000
 
 **No database access yet?** Set `DB_CONNECTION=sqlite` in `.env`, run `touch database/database.sqlite` and `php artisan migrate`, and you can work offline.
 
-**Pages feel slow on the shared database?** Every round trip to Supabase (Ireland) costs ~0.2 s, and opening a connection ~0.6 s more. Set `DB_PERSISTENT=true` and an empty `DB_SEARCH_PATH=` in `.env` to keep the connection open between requests (only with the session pooler on port 5432). Local development with Vite is also slower than the built app: the first visit to each page compiles it.
+**Pages feel slow on the shared database?** Almost all of a page's time is waiting for Supabase, so:
 
-## Demo dataset
+1. **Keep `DB_EMULATE_PREPARES` on** (the default): each query is one network round trip instead of a prepare plus an execute (~55 ms instead of ~190 ms per query from Skopje).
+2. **Set `DB_PERSISTENT=true` and an empty `DB_SEARCH_PATH=`** in `.env`: the connection stays open between requests (session pooler on port 5432 only).
+3. **Turn on OPcache** in your `php.ini` (`php --ini` shows which file): uncomment `zend_extension=opcache` and set `opcache.enable=1` and `opcache.enable_cli=1` (`php artisan serve` runs PHP's built-in server). Without it PHP recompiles the framework on every request (~0.12 s each).
+4. For a demo, use the built app (`npm run build`, then stop Vite): with Vite the first visit to each page loads its code module by module.
 
-To load the simulated demo content into a local development database:
+Pages also keep their query count low on purpose: the signed-in user comes with the bell counts (`App\Auth\PortalUserProvider`), categories are loaded once per page, and paginators reuse counts already made.
+
+## Sample dataset
+
+To load the sample content into a local development database:
 
 ```bash
 php artisan migrate:fresh --seed
 ```
 
-This creates six investment categories, 13 projects, project activity, and demo
+This creates six investment categories, 13 projects, project activity, and
 accounts with payments and allocations in every state (confirmed, waiting for
 REM, declined, unallocated money) plus two invitations not accepted yet. Every
-financial figure is explicitly labelled `simulated`. The seed data is
-repeatable with `php artisan db:seed` (payments and allocations are rebuilt).
+financial figure carries its label (actual, historical, target or estimated).
+The seed data is repeatable with `php artisan db:seed` (payments and
+allocations are rebuilt).
 
-All demo accounts use the password `Demo-Only-2026!`:
+The interface presents itself as the real service: there is no demo badge or
+"simulated data" wording anywhere.
+
+All sample accounts use the password `Demo-Only-2026!`:
 
 | Account                                    | Email                                  | State                                          |
 | ------------------------------------------ | -------------------------------------- | ---------------------------------------------- |
@@ -66,7 +77,14 @@ All demo accounts use the password `Demo-Only-2026!`:
 | Investor, confirmed / pending / declined   | `investor.submitted@rem-invest.test`   | 200.000 € paid, 120.000 € confirmed (Figma 18) |
 | Invited, not accepted yet (cannot sign in) | `investor.pending.one@rem-invest.test` | Invitation pending                             |
 
-These are local demo credentials only; never use them in production.
+These are local development credentials only; never use them in production.
+
+**Admins and investors are separate.** Admins work only in the admin area
+(the investor pages send them there) and manage their password under
+Settings → Security. A new account's type (investor or admin) is chosen when it
+is created under Users → New user; an admin needs only a name, an email and
+the invitation's language, an investor also the first payment. Existing
+accounts never change role.
 
 The bundled project photos are from Unsplash under the [Unsplash License](https://unsplash.com/license).
 With `FILESYSTEM_DISK=s3` and valid Supabase S3 credentials configured, seeding
@@ -120,7 +138,7 @@ Macedonian is the default language; the МК | EN switch saves the choice per se
 - Change the schema **only through Laravel migrations** in `database/migrations`, never by hand in the Supabase dashboard.
 - Each new migration is a new file. Don't edit a migration that is already on `main`.
 - **Security is automatic:** the first migration removes the public Supabase Data API's access to our tables, and every migration run switches on row-level security for new tables (`app/Support/SupabaseSecurity.php`). Laravel connects as the database owner, so neither step affects the app. Authorization lives in Laravel (policies, middleware, form requests).
-- Sessions and cache are stored locally (`file`) to avoid extra round trips to the database in Ireland.
+- Sessions and cache are stored locally (`file`) to avoid extra round trips to the database in Frankfurt.
 
 ## Building a page in the app shell
 

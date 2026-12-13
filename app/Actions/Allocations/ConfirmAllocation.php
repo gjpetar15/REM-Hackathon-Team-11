@@ -27,8 +27,8 @@ class ConfirmAllocation
     {
         Gate::forUser($admin)->authorize('confirm', $allocation);
 
-        $confirmed = DB::transaction(function () use ($admin, $allocation): Allocation {
-            $investor = $this->lockInvestor($allocation->investor);
+        [$confirmed, $investor] = DB::transaction(function () use ($admin, $allocation): array {
+            $investor = $this->lockInvestor($allocation->investor_id);
             $fresh = $this->lockPending($allocation);
 
             // Payments must still cover everything the investor allocated.
@@ -46,10 +46,12 @@ class ConfirmAllocation
                 'decline_reason' => null,
             ])->save();
 
-            return $fresh;
+            return [$fresh, $investor];
         });
 
-        Notify::send($confirmed->investor, new AllocationConfirmed($confirmed));
+        // The investor locked above, not a second query.
+        $confirmed->setRelation('investor', $investor);
+        Notify::send($investor, new AllocationConfirmed($confirmed));
 
         return $confirmed;
     }

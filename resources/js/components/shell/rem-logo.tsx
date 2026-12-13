@@ -6,6 +6,8 @@ type Props = {
     tone?: 'light' | 'dark';
     /** Small caps line under the name, e.g. "Private investor portal" (already translated). */
     tagline?: string;
+    /** Classes for the name and tagline, e.g. to hide them on narrow phones. */
+    wordmarkClassName?: string;
     className?: string;
 };
 
@@ -15,7 +17,12 @@ type Props = {
  * wordmark: replace the tile and name with the logo file and every screen
  * picks it up.
  */
-export function RemLogo({ tone = 'dark', tagline, className }: Props) {
+export function RemLogo({
+    tone = 'dark',
+    tagline,
+    wordmarkClassName,
+    className,
+}: Props) {
     const light = tone === 'light';
 
     return (
@@ -34,7 +41,9 @@ export function RemLogo({ tone = 'dark', tagline, className }: Props) {
             >
                 <Landmark className="size-[1.125rem] text-champagne-500" />
             </span>
-            <span className="grid min-w-0 leading-none">
+            <span
+                className={cn('grid min-w-0 leading-none', wordmarkClassName)}
+            >
                 <span
                     className={cn(
                         'font-display text-base font-semibold tracking-wide whitespace-nowrap',

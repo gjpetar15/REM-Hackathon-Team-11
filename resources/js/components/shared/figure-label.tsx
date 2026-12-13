@@ -4,20 +4,22 @@ import { cn } from '@/lib/utils';
 /** Matches App\Enums\FigureType on the server. */
 export type FigureType = 'actual' | 'historical' | 'target' | 'simulated';
 
-/** English source text; the Macedonian is in lang/mk.json. */
-const labels: Record<FigureType, string> = {
+/**
+ * English source text; the Macedonian is in lang/mk.json. "simulated" figures
+ * are projections, so they read as "Estimated" (FigureType::label()).
+ */
+export const figureTypeLabels: Record<FigureType, string> = {
     actual: 'Actual',
     historical: 'Historical',
     target: 'Target',
-    simulated: 'Simulated',
+    simulated: 'Estimated',
 };
 
 const styles: Record<FigureType, string> = {
     actual: 'border-navy-100 bg-navy-100 text-navy-800',
     historical: 'border-champagne-300 bg-champagne-100 text-champagne-700',
     target: 'border-line-strong bg-ivory-100 text-ink-700',
-    simulated:
-        'border-dashed border-warning-600 bg-warning-100 text-warning-600',
+    simulated: 'border-dashed border-line-strong bg-card text-ink-700',
 };
 
 type Props = {
@@ -46,7 +48,7 @@ export function FigureLabel({ type, className }: Props) {
                 className,
             )}
         >
-            {t(labels[type])}
+            {t(figureTypeLabels[type])}
         </span>
     );
 }

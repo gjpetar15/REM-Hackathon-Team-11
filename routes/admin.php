@@ -16,6 +16,7 @@ Route::middleware(['auth', 'verified', 'approved', 'admin'])
         // Task 18: the admin landing page is the confirmations queue.
         Route::get('/', [AllocationsController::class, 'index'])->name('index');
         Route::get('allocations', [AllocationsController::class, 'index'])->name('allocations.index');
+        Route::get('allocations/feed', [AllocationsController::class, 'feed'])->name('allocations.feed');
         // Bookmarks from task 14: access requests and plan reviews are gone.
         Route::redirect('access-requests', '/admin/users');
         Route::redirect('plans', '/admin/allocations');
@@ -29,7 +30,6 @@ Route::middleware(['auth', 'verified', 'approved', 'admin'])
         Route::get('users/{user}', [UsersController::class, 'show'])->name('users.show');
         Route::post('users/{user}/invitation', [UsersController::class, 'resendInvitation'])->name('users.invitation');
         Route::patch('users/{user}/status', [UsersController::class, 'changeStatus'])->name('users.status');
-        Route::patch('users/{user}/role', [UsersController::class, 'changeRole'])->name('users.role');
         Route::post('users/{user}/allocations/confirm', [AllocationsController::class, 'confirmAll'])->name('allocations.confirm-all');
 
         Route::post('users/{user}/payments', [PaymentsController::class, 'store'])->name('payments.store');
@@ -51,8 +51,8 @@ Route::middleware(['auth', 'verified', 'approved', 'admin'])
         Route::patch('projects/{project}/complete', [ProjectsController::class, 'complete'])->name('projects.complete');
 
         Route::get('updates', [ProjectUpdatesController::class, 'index'])->name('updates.index');
+        Route::get('updates/create', [ProjectUpdatesController::class, 'create'])->name('updates.create');
         Route::scopeBindings()->group(function () {
-            Route::get('projects/{project}/updates/create', [ProjectUpdatesController::class, 'create'])->name('updates.create');
             Route::post('projects/{project}/updates', [ProjectUpdatesController::class, 'store'])->name('updates.store');
             Route::get('projects/{project}/updates/{update}/edit', [ProjectUpdatesController::class, 'edit'])->name('updates.edit');
             Route::put('projects/{project}/updates/{update}', [ProjectUpdatesController::class, 'update'])->name('updates.update');

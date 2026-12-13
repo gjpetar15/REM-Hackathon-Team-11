@@ -249,14 +249,6 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     }
 
     /**
-     * Promote or demote the user. Authorize with UserPolicy::changeRole first.
-     */
-    public function changeRole(Role $role): void
-    {
-        $this->forceFill(['role' => $role])->save();
-    }
-
-    /**
      * The only name other investors may ever see: the real name when the
      * investor chose to be visible, otherwise the anonymous alias.
      */

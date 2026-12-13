@@ -126,7 +126,7 @@ class ProjectShowTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->component('projects/not-found'));
     }
 
-    public function test_an_unpublished_project_is_a_404_for_investors_but_visible_to_admins(): void
+    public function test_an_unpublished_project_is_a_404_for_investors_and_admins_stay_in_their_area(): void
     {
         $project = Project::factory()->unpublished()->create();
 
@@ -137,8 +137,7 @@ class ProjectShowTest extends TestCase
 
         $this->actingAs(User::factory()->admin()->create())
             ->get(route('projects.show', $project->slug))
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->where('project.is_published', false));
+            ->assertRedirect(route('admin.index'));
     }
 
     public function test_the_page_is_behind_login_and_the_approval_gate(): void

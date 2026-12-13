@@ -78,11 +78,11 @@ export default function AdminUsersIndex({ users, filters, counts }: Props) {
 
     return (
         <>
-            <Head title={t('Investors')} />
+            <Head title={t('Users')} />
             <section className="grid gap-4">
                 <p className="text-sm text-ink-500">
                     {t(
-                        'Investors join by invitation only. Create the account, record the first payment and REM sends the invitation.',
+                        'Investors and admins join by invitation only. Create the account (an investor starts with their first payment) and REM sends the invitation.',
                     )}
                 </p>
 
@@ -145,7 +145,7 @@ export default function AdminUsersIndex({ users, filters, counts }: Props) {
                     <Button asChild>
                         <Link href={usersCreate()}>
                             <UserPlus aria-hidden />
-                            {t('New investor')}
+                            {t('New user')}
                         </Link>
                     </Button>
                 </div>
@@ -161,11 +161,11 @@ export default function AdminUsersIndex({ users, filters, counts }: Props) {
                 ) : (
                     <>
                         <div className="overflow-x-auto rounded-xl border border-line bg-card">
-                            <table className="w-full min-w-[860px] text-left text-sm">
+                            <table className="stack-table w-full min-w-[860px] text-left text-sm">
                                 <thead className="border-b border-line bg-ivory-50 text-xs font-semibold tracking-wide text-ink-500 uppercase">
                                     <tr>
                                         <th className="px-4 py-3">
-                                            {t('Investor')}
+                                            {t('User')}
                                         </th>
                                         <th className="px-4 py-3">
                                             {t('Account status')}
@@ -205,33 +205,47 @@ export default function AdminUsersIndex({ users, filters, counts }: Props) {
                                                         ` · ${t('Admin')}`}
                                                 </p>
                                             </td>
-                                            <td className="px-4 py-3.5">
-                                                <AccountStatusChip
-                                                    status={user.status}
-                                                />
-                                                {user.status === 'pending' &&
-                                                    user.invitedAt && (
-                                                        <p className="mt-1 text-xs text-ink-500">
-                                                            {t(
-                                                                'Invited on :date',
-                                                                {
-                                                                    date: formatDate(
-                                                                        user.invitedAt,
-                                                                        'short',
-                                                                    ),
-                                                                },
-                                                            )}
-                                                        </p>
-                                                    )}
+                                            <td
+                                                data-label={t('Account status')}
+                                                className="px-4 py-3.5"
+                                            >
+                                                <div>
+                                                    <AccountStatusChip
+                                                        status={user.status}
+                                                    />
+                                                    {user.status ===
+                                                        'pending' &&
+                                                        user.invitedAt && (
+                                                            <p className="mt-1 text-xs text-ink-500">
+                                                                {t(
+                                                                    'Invited on :date',
+                                                                    {
+                                                                        date: formatDate(
+                                                                            user.invitedAt,
+                                                                            'short',
+                                                                        ),
+                                                                    },
+                                                                )}
+                                                            </p>
+                                                        )}
+                                                </div>
                                             </td>
-                                            <td className="px-4 py-3.5 text-right tabular-nums">
+                                            <td
+                                                data-label={t('Paid in')}
+                                                className="px-4 py-3.5 text-right tabular-nums"
+                                            >
                                                 {user.balance
                                                     ? formatEUR(
                                                           user.balance.paidEur,
                                                       )
                                                     : '—'}
                                             </td>
-                                            <td className="px-4 py-3.5 text-right tabular-nums">
+                                            <td
+                                                data-label={t(
+                                                    'Confirmed by REM',
+                                                )}
+                                                className="px-4 py-3.5 text-right tabular-nums"
+                                            >
                                                 {user.balance
                                                     ? formatEUR(
                                                           user.balance
@@ -240,6 +254,7 @@ export default function AdminUsersIndex({ users, filters, counts }: Props) {
                                                     : '—'}
                                             </td>
                                             <td
+                                                data-label={t('Unallocated')}
                                                 className={cn(
                                                     'px-4 py-3.5 text-right tabular-nums',
                                                     user.balance &&
@@ -256,7 +271,10 @@ export default function AdminUsersIndex({ users, filters, counts }: Props) {
                                                       )
                                                     : '—'}
                                             </td>
-                                            <td className="px-4 py-3.5 text-right">
+                                            <td
+                                                data-stack="hide"
+                                                className="px-4 py-3.5 text-right"
+                                            >
                                                 <Link
                                                     href={usersShow(user.id)}
                                                     className="inline-flex size-9 items-center justify-center rounded-full text-ink-500 hover:bg-ivory-100 hover:text-navy-900"
@@ -286,5 +304,5 @@ export default function AdminUsersIndex({ users, filters, counts }: Props) {
 }
 
 AdminUsersIndex.layout = {
-    titleKey: 'Investors',
+    titleKey: 'Users',
 } satisfies PageLayoutProps;

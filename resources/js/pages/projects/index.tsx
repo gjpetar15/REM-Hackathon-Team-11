@@ -187,7 +187,7 @@ export default function ProjectsIndex({
                         id="project-category-filters"
                         role="group"
                         aria-label={t('Filter by category')}
-                        className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
+                        className="flex flex-wrap gap-2"
                     >
                         <Link
                             href={projectsUrl(filters.status, filters.q, '')}
@@ -195,7 +195,7 @@ export default function ProjectsIndex({
                             onFinish={() => setLoading(false)}
                             aria-current={!category ? 'page' : undefined}
                             className={cn(
-                                'shrink-0 rounded-full border px-4 py-2 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-champagne-500 focus-visible:outline-none',
+                                'max-w-full rounded-full border px-4 py-2 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-champagne-500 focus-visible:outline-none',
                                 !category
                                     ? 'border-navy-900 bg-navy-900 text-white'
                                     : 'hover:border-navy-300 border-line bg-card text-ink-700',
@@ -218,7 +218,7 @@ export default function ProjectsIndex({
                                     onFinish={() => setLoading(false)}
                                     aria-current={selected ? 'page' : undefined}
                                     className={cn(
-                                        'shrink-0 rounded-full border px-4 py-2 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-champagne-500 focus-visible:outline-none',
+                                        'max-w-full rounded-full border px-4 py-2 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-champagne-500 focus-visible:outline-none',
                                         selected
                                             ? 'border-navy-900 bg-navy-900 text-white'
                                             : 'hover:border-navy-300 border-line bg-card text-ink-700',

@@ -5,9 +5,12 @@ namespace App\Http\Middleware;
 use App\Enums\AllocationStatus;
 use App\Models\Allocation;
 use App\Support\Translations;
+use Closure;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Middleware;
+use Symfony\Component\HttpFoundation\Response;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -28,6 +31,22 @@ class HandleInertiaRequests extends Middleware
     public function version(Request $request): ?string
     {
         return parent::version($request);
+    }
+
+    /**
+     * Inertia's page JSON is sent with Cyrillic as real UTF-8 instead of
+     * "\u0441" escapes: the Macedonian strings and texts are a third of the
+     * size (the translations alone shrink from ~140 KB to ~50 KB).
+     */
+    public function handle(Request $request, Closure $next): Response
+    {
+        $response = parent::handle($request, $next);
+
+        if ($response instanceof JsonResponse && $request->header('X-Inertia')) {
+            $response->setEncodingOptions($response->getEncodingOptions() | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        }
+
+        return $response;
     }
 
     /**
@@ -65,15 +84,16 @@ class HandleInertiaRequests extends Middleware
             'translations' => Inertia::once(fn (): array => Translations::for(app()->getLocale()))
                 ->as('translations.'.app()->getLocale()),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
-            // Task 06: the "DEMO · Simulated data" badge.
-            'demoMode' => (bool) config('app.demo_mode'),
             // Badge counts for the admin sidebar, only on admin pages.
+            // Read from the user query when possible (App\Auth\PortalUserProvider).
             'adminNav' => fn () => $request->routeIs('admin.*') && $request->user()?->isAdmin()
-                ? ['pendingAllocations' => Allocation::query()->where('status', AllocationStatus::Pending)->count()]
+                ? ['pendingAllocations' => (int) ($request->user()->getAttribute('pending_allocations_count')
+                    ?? Allocation::query()->where('status', AllocationStatus::Pending)->count())]
                 : null,
-            // Task 18: the dot on the bell.
-            'notificationsUnread' => fn (): int => $request->user()?->isApproved()
-                ? $request->user()->unreadNotifications()->count()
+            // Task 18: the dot on the investor's bell (admins get no investor notifications).
+            'notificationsUnread' => fn (): int => $request->user()?->isApprovedInvestor()
+                ? (int) ($request->user()->getAttribute('unread_notifications_count')
+                    ?? $request->user()->unreadNotifications()->count())
                 : 0,
         ];
     }
