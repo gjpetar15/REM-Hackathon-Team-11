@@ -40,9 +40,15 @@ class IndexController extends Controller
                 fn (Builder $query) => $query->where('slug', $categorySlug),
             ));
 
+        // One grouped count for both tabs; the paginator reuses it as its
+        // total instead of counting again (each query is a round trip).
+        $totals = (clone $query)
+            ->selectRaw('status, count(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
         $counts = [
-            ProjectStatus::Active->value => (clone $query)->where('status', ProjectStatus::Active)->count(),
-            ProjectStatus::Completed->value => (clone $query)->where('status', ProjectStatus::Completed)->count(),
+            ProjectStatus::Active->value => (int) ($totals[ProjectStatus::Active->value] ?? 0),
+            ProjectStatus::Completed->value => (int) ($totals[ProjectStatus::Completed->value] ?? 0),
         ];
 
         $locale = app()->getLocale();
@@ -50,7 +56,7 @@ class IndexController extends Controller
             ->where('status', $status)
             ->orderByDesc('updated_at')
             ->orderByDesc('id')
-            ->paginate(4)
+            ->paginate(4, ['*'], 'page', null, $counts[$status])
             ->withQueryString()
             ->through(fn (Project $project): array => ProjectCard::data($project));
 
