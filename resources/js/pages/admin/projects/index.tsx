@@ -176,7 +176,7 @@ export default function AdminProjectsIndex({
                 ) : (
                     <>
                         <div className="overflow-x-auto rounded-xl border border-line bg-card">
-                            <table className="w-full min-w-[980px] text-left text-sm">
+                            <table className="stack-table w-full min-w-[980px] text-left text-sm">
                                 <thead className="border-b border-line bg-ivory-50 text-xs font-semibold tracking-wide text-ink-500 uppercase">
                                     <tr>
                                         <th className="px-4 py-3">
@@ -228,28 +228,42 @@ export default function AdminProjectsIndex({
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td className="px-4 py-3">
+                                            <td
+                                                data-label={t('Category')}
+                                                className="px-4 py-3"
+                                            >
                                                 {project.category}
                                             </td>
-                                            <td className="px-4 py-3">
+                                            <td
+                                                data-label={t('Status')}
+                                                className="px-4 py-3"
+                                            >
                                                 {t(
                                                     project.status === 'active'
                                                         ? 'Active'
                                                         : 'Completed',
                                                 )}
                                             </td>
-                                            <td className="px-4 py-3">
+                                            <td
+                                                data-label={t('Progress')}
+                                                className="px-4 py-3"
+                                            >
                                                 {formatPercent(
                                                     project.progressPct,
                                                 )}
                                             </td>
-                                            <td className="px-4 py-3">
+                                            <td
+                                                data-label={t(
+                                                    'Publication status',
+                                                )}
+                                                className="px-4 py-3"
+                                            >
                                                 {project.isPublished
                                                     ? t('Published')
                                                     : t('Unpublished')}
                                             </td>
                                             <td className="px-4 py-3">
-                                                <div className="flex flex-wrap gap-2">
+                                                <div className="flex flex-wrap gap-2 pt-1 md:pt-0">
                                                     <Button
                                                         asChild
                                                         size="sm"
@@ -275,9 +289,12 @@ export default function AdminProjectsIndex({
                                                     >
                                                         <Link
                                                             href={
-                                                                createUpdate(
-                                                                    project.id,
-                                                                ).url
+                                                                createUpdate({
+                                                                    query: {
+                                                                        project_id:
+                                                                            project.id,
+                                                                    },
+                                                                }).url
                                                             }
                                                         >
                                                             {t('Add update')}

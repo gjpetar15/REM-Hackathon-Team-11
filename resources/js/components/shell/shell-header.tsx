@@ -1,14 +1,12 @@
 import { Link, usePage } from '@inertiajs/react';
 import type { InertiaLinkProps } from '@inertiajs/react';
-import { Bell } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { ConfirmationsMenu } from '@/components/notifications/confirmations-menu';
 import { DemoBadge } from '@/components/shell/demo-badge';
 import LanguageSwitch from '@/components/language-switch';
 import { RemLogo } from '@/components/shell/rem-logo';
 import { useInitials } from '@/hooks/use-initials';
 import { useTranslation } from '@/lib/i18n';
-import { cn } from '@/lib/utils';
-import { index as allocationsIndex } from '@/routes/admin/allocations';
 import { show as profile } from '@/routes/profile';
 
 type Props = {
@@ -20,17 +18,13 @@ type Props = {
     leading?: ReactNode;
 };
 
-const iconButton =
-    'inline-flex size-11 items-center justify-center rounded-full text-ink-700 transition-colors hover:bg-ivory-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
-
 /**
  * Top bar of the investor and admin layouts: logo slot (mobile; the sidebar
  * shows it on desktop), portal name, DEMO badge, language switch,
  * bell (allocations waiting for REM) and avatar → Profile.
  */
 export function ShellHeader({ subtitle, homeHref, leading }: Props) {
-    const { auth, adminNav } = usePage().props;
-    const pending = adminNav?.pendingAllocations ?? 0;
+    const { auth } = usePage().props;
     const { t } = useTranslation();
     const getInitials = useInitials();
 
@@ -56,24 +50,8 @@ export function ShellHeader({ subtitle, homeHref, leading }: Props) {
                 <div className="ml-auto flex items-center gap-1 sm:gap-2">
                     <LanguageSwitch tone="light" />
 
-                    {/* Task 18: for admins the bell is the confirmations queue. */}
-                    <Link
-                        href={allocationsIndex()}
-                        className={cn(iconButton, 'relative')}
-                    >
-                        <Bell aria-hidden className="size-5" />
-                        {pending > 0 && (
-                            <span
-                                aria-hidden
-                                className="absolute top-2 right-2 size-2.5 rounded-full border-2 border-ivory-50 bg-champagne-500"
-                            />
-                        )}
-                        <span className="sr-only">
-                            {pending > 0
-                                ? t(':count pending', { count: pending })
-                                : t('Confirmations')}
-                        </span>
-                    </Link>
+                    {/* Task 18: for admins the bell lists allocations waiting for REM. */}
+                    <ConfirmationsMenu />
 
                     {auth.user && (
                         <Link

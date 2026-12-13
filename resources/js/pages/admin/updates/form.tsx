@@ -22,6 +22,7 @@ type Update = {
 };
 type Kind = { value: string; label: string };
 type Data = {
+    project_id: string;
     title_mk: string;
     title_en: string;
     body_mk: string;
@@ -30,17 +31,27 @@ type Data = {
     published_at: string;
 };
 
+/**
+ * Create or edit a project update (news). A new update starts with a choice
+ * of project, filled in when the list was filtered to one; an existing
+ * update stays on its project.
+ */
 export default function AdminProjectUpdateForm({
     project,
+    projects,
     update,
     kinds,
 }: {
-    project: Project;
+    /** The update's project, or the one the list was filtered to (create). */
+    project: Project | null;
+    /** Every project, to choose from when creating. */
+    projects: Project[];
     update: Update | null;
     kinds: Kind[];
 }) {
     const { t } = useTranslation();
     const form = useForm<Data>({
+        project_id: project ? String(project.id) : '',
         title_mk: update?.title_mk ?? '',
         title_en: update?.title_en ?? '',
         body_mk: update?.body_mk ?? '',
@@ -51,21 +62,25 @@ export default function AdminProjectUpdateForm({
 
     const submit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        if (update) {
+        if (update && project) {
             form.put(
                 updateUpdate({ project: project.id, update: update.id }).url,
             );
-        } else {
-            form.post(storeUpdate(project.id).url);
+        } else if (form.data.project_id !== '') {
+            form.post(storeUpdate(Number(form.data.project_id)).url);
         }
     };
+
+    const backProjectId = update ? project?.id : form.data.project_id;
 
     return (
         <>
             <Head title={t(update ? 'Edit update' : 'Create update')} />
             <section className="mx-auto grid w-full max-w-4xl gap-5">
                 <div>
-                    <p className="text-sm text-ink-500">{project.name}</p>
+                    {update && project && (
+                        <p className="text-sm text-ink-500">{project.name}</p>
+                    )}
                     <h1 className="mt-1 text-2xl font-semibold text-navy-900">
                         {t(update ? 'Edit update' : 'Create update')}
                     </h1>
@@ -74,6 +89,35 @@ export default function AdminProjectUpdateForm({
                     onSubmit={submit}
                     className="grid gap-5 rounded-xl border border-line bg-card p-5 sm:p-7"
                 >
+                    {!update && (
+                        <AdminFormField
+                            id="project_id"
+                            label={t('Project')}
+                            error={form.errors.project_id}
+                        >
+                            <select
+                                id="project_id"
+                                value={form.data.project_id}
+                                onChange={(event) =>
+                                    form.setData(
+                                        'project_id',
+                                        event.target.value,
+                                    )
+                                }
+                                required
+                                className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm sm:h-9"
+                            >
+                                <option value="" disabled>
+                                    {t('Choose a project')}
+                                </option>
+                                {projects.map((item) => (
+                                    <option key={item.id} value={item.id}>
+                                        {item.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </AdminFormField>
+                    )}
                     <div className="grid gap-4 sm:grid-cols-2">
                         <AdminFormField
                             id="title_mk"
@@ -185,14 +229,22 @@ export default function AdminProjectUpdateForm({
                             <Link
                                 href={
                                     updatesIndex({
-                                        query: { project_id: project.id },
+                                        query: backProjectId
+                                            ? { project_id: backProjectId }
+                                            : {},
                                     }).url
                                 }
                             >
                                 {t('Cancel')}
                             </Link>
                         </Button>
-                        <Button type="submit" disabled={form.processing}>
+                        <Button
+                            type="submit"
+                            disabled={
+                                form.processing ||
+                                (!update && form.data.project_id === '')
+                            }
+                        >
                             {t('Save update')}
                         </Button>
                     </div>

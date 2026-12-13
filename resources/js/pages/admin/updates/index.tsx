@@ -100,19 +100,20 @@ export default function AdminUpdatesIndex({
                     </Button>
                 </form>
                 <div className="flex justify-end">
-                    {projectId ? (
-                        <Button asChild>
-                            <Link href={createUpdate(Number(projectId)).url}>
-                                <Plus aria-hidden />
-                                {t('Create update')}
-                            </Link>
-                        </Button>
-                    ) : (
-                        <Button type="button" disabled>
+                    <Button asChild>
+                        <Link
+                            href={
+                                createUpdate({
+                                    query: projectId
+                                        ? { project_id: projectId }
+                                        : {},
+                                }).url
+                            }
+                        >
                             <Plus aria-hidden />
                             {t('Create update')}
-                        </Button>
-                    )}
+                        </Link>
+                    </Button>
                 </div>
 
                 {updates.data.length === 0 ? (
@@ -121,13 +122,15 @@ export default function AdminUpdatesIndex({
                             {t('No updates found')}
                         </h2>
                         <p className="mt-1 text-sm text-ink-500">
-                            {t('Choose a project to create its first update.')}
+                            {t(
+                                'Create the first update with the button above.',
+                            )}
                         </p>
                     </div>
                 ) : (
                     <>
                         <div className="overflow-x-auto rounded-xl border border-line bg-card">
-                            <table className="w-full min-w-[880px] text-left text-sm">
+                            <table className="stack-table w-full min-w-[880px] text-left text-sm">
                                 <thead className="border-b border-line bg-ivory-50 text-xs font-semibold tracking-wide text-ink-500 uppercase">
                                     <tr>
                                         <th className="px-4 py-3">
@@ -153,10 +156,14 @@ export default function AdminUpdatesIndex({
                                             key={update.id}
                                             className="align-top"
                                         >
-                                            <td className="px-4 py-4 font-medium text-navy-900">
+                                            <td
+                                                data-label={t('Project')}
+                                                className="px-4 py-4 font-medium text-navy-900"
+                                            >
                                                 {update.projectName}
                                             </td>
-                                            <td className="px-4 py-4">
+                                            {/* Phones: the title heads the card. */}
+                                            <td className="px-4 py-4 max-md:order-first">
                                                 <p className="font-medium">
                                                     {update.titleMk}
                                                 </p>
@@ -166,10 +173,16 @@ export default function AdminUpdatesIndex({
                                                     </p>
                                                 )}
                                             </td>
-                                            <td className="px-4 py-4">
+                                            <td
+                                                data-label={t('Update type')}
+                                                className="px-4 py-4"
+                                            >
                                                 {t(update.kind)}
                                             </td>
-                                            <td className="px-4 py-4 whitespace-nowrap">
+                                            <td
+                                                data-label={t('Publish date')}
+                                                className="px-4 py-4 whitespace-nowrap"
+                                            >
                                                 {update.publishedAt
                                                     ? formatDate(
                                                           update.publishedAt,
@@ -177,7 +190,7 @@ export default function AdminUpdatesIndex({
                                                       )
                                                     : t('Unpublished')}
                                             </td>
-                                            <td className="px-4 py-4">
+                                            <td className="px-4 py-4 max-md:pt-1">
                                                 <div className="flex gap-2">
                                                     <Button
                                                         asChild

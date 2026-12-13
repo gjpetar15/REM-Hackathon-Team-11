@@ -59,6 +59,8 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
 
     // Task 18: the bell (in-app notifications) and notification settings.
     Route::get('notifications', [NotificationsController::class, 'index'])->name('notifications.index');
+    Route::get('notifications/feed', [NotificationsController::class, 'feed'])->name('notifications.feed');
+    Route::post('notifications/read', [NotificationsController::class, 'markRead'])->name('notifications.read');
     Route::patch('notifications/settings', [NotificationsController::class, 'updateSettings'])->name('notifications.settings.update');
     Route::post('notifications/push', [NotificationsController::class, 'subscribe'])->middleware('throttle:20,1')->name('notifications.push.subscribe');
     Route::delete('notifications/push', [NotificationsController::class, 'unsubscribe'])->name('notifications.push.unsubscribe');

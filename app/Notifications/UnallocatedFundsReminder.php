@@ -50,7 +50,7 @@ class UnallocatedFundsReminder extends Notification
             ->subject(__('You have :amount to allocate', ['amount' => $this->amount()]))
             ->greeting(__('Hello :name,', ['name' => $notifiable->name]))
             ->line(__('You have :amount that is not allocated to any project yet.', ['amount' => $this->amount()]))
-            ->line(__('It only takes a few steps: choose a category, pick projects and send your allocation to REM.'))
+            ->line(__('It all happens on one screen: open a category, set the amounts with the sliders and send your allocation to REM.'))
             ->action(__('Allocate now'), route('investments.allocate'))
             ->line(__('You can turn these reminders off in your notification settings.'));
     }
@@ -59,7 +59,7 @@ class UnallocatedFundsReminder extends Notification
     {
         return (new WebPushMessage)
             ->title(__('You have :amount to allocate', ['amount' => $this->amount()]))
-            ->body(__('Choose projects for it in a few steps.'))
+            ->body(__('Choose the projects for it on one screen.'))
             ->icon('/apple-touch-icon.png')
             ->data(['url' => route('investments.allocate')]);
     }

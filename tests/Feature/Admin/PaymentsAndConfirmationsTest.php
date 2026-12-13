@@ -166,4 +166,24 @@ class PaymentsAndConfirmationsTest extends TestCase
                 ->where('can.recordPayments', true)
                 ->where('can.changeStatus', true));
     }
+
+    public function test_the_admin_bell_lists_the_newest_allocations_waiting_for_rem(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $investor = User::factory()->create(['name' => 'Elena Petrova']);
+        Allocation::factory()->for($investor, 'investor')->count(7)->create();
+        Allocation::factory()->for($investor, 'investor')->confirmed()->create();
+
+        $this->actingAs($admin)
+            ->getJson(route('admin.allocations.feed'))
+            ->assertOk()
+            ->assertJsonPath('total', 7)
+            ->assertJsonCount(6, 'allocations')
+            ->assertJsonPath('allocations.0.investor.name', 'Elena Petrova')
+            ->assertJsonPath('allocations.0.status', 'pending');
+
+        $this->actingAs($investor)
+            ->getJson(route('admin.allocations.feed'))
+            ->assertForbidden();
+    }
 }

@@ -102,7 +102,7 @@ export default function AdminAllocationsIndex({
                 ) : (
                     <>
                         <div className="overflow-x-auto rounded-xl border border-line bg-card">
-                            <table className="w-full min-w-[880px] text-left text-sm">
+                            <table className="stack-table w-full min-w-[880px] text-left text-sm">
                                 <thead className="border-b border-line bg-ivory-50 text-xs font-semibold tracking-wide text-ink-500 uppercase">
                                     <tr>
                                         <th className="px-4 py-3">
@@ -161,43 +161,72 @@ export default function AdminAllocationsIndex({
                                                     </>
                                                 )}
                                             </td>
-                                            <td className="px-4 py-3.5">
-                                                <p className="font-medium text-ink-900">
-                                                    {allocation.projectName}
-                                                </p>
-                                                <p className="text-xs text-ink-500">
-                                                    {allocation.categoryName}
-                                                </p>
-                                                {allocation.declineReason && (
-                                                    <p className="mt-1 text-xs text-danger-600">
-                                                        {t('Reason: :reason', {
-                                                            reason: allocation.declineReason,
-                                                        })}
+                                            <td
+                                                data-label={t('Project')}
+                                                className="px-4 py-3.5"
+                                            >
+                                                <div>
+                                                    <p className="font-medium text-ink-900">
+                                                        {allocation.projectName}
                                                     </p>
-                                                )}
+                                                    <p className="text-xs text-ink-500">
+                                                        {
+                                                            allocation.categoryName
+                                                        }
+                                                    </p>
+                                                    {allocation.declineReason && (
+                                                        <p className="mt-1 text-xs text-danger-600">
+                                                            {t(
+                                                                'Reason: :reason',
+                                                                {
+                                                                    reason: allocation.declineReason,
+                                                                },
+                                                            )}
+                                                        </p>
+                                                    )}
+                                                </div>
                                             </td>
-                                            <td className="px-4 py-3.5 text-right font-semibold tabular-nums">
+                                            <td
+                                                data-label={t('Amount')}
+                                                className="px-4 py-3.5 text-right font-semibold tabular-nums"
+                                            >
                                                 {formatEUR(
                                                     allocation.amountEur,
                                                 )}
                                             </td>
-                                            <td className="px-4 py-3.5 whitespace-nowrap text-ink-700">
-                                                {formatDate(
+                                            <td
+                                                data-label={
                                                     pending
-                                                        ? allocation.submittedAt
-                                                        : allocation.decidedAt,
-                                                    'short',
-                                                )}
-                                                {!pending &&
-                                                    allocation.decidedBy && (
-                                                        <p className="text-xs text-ink-500">
-                                                            {
-                                                                allocation.decidedBy
-                                                            }
-                                                        </p>
+                                                        ? t('Sent')
+                                                        : t('Decided')
+                                                }
+                                                className="px-4 py-3.5 whitespace-nowrap text-ink-700"
+                                            >
+                                                <div>
+                                                    {formatDate(
+                                                        pending
+                                                            ? allocation.submittedAt
+                                                            : allocation.decidedAt,
+                                                        'short',
                                                     )}
+                                                    {!pending &&
+                                                        allocation.decidedBy && (
+                                                            <p className="text-xs text-ink-500">
+                                                                {
+                                                                    allocation.decidedBy
+                                                                }
+                                                            </p>
+                                                        )}
+                                                </div>
                                             </td>
-                                            <td className="px-4 py-3.5">
+                                            <td
+                                                data-label={
+                                                    pending
+                                                        ? undefined
+                                                        : t('Status')
+                                                }
+                                                className="px-4 py-3.5"
+                                            >
                                                 {pending ? (
                                                     <AllocationActions
                                                         allocation={{

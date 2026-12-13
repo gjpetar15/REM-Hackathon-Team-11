@@ -12,8 +12,8 @@ one browser and an admin session in a second browser or private window.
 | 1:20–2:30 | Click "Allocate now": open Construction, slide Urban Living Development to about €75,000, open Renovation, "All remaining" on Diamond Residence 18, send. | One screen: categories open into their projects with sliders, the live "left to allocate", the lock explanation; allocations show "Waiting for REM". |
 | 2:30–3:00 | Change the amount of one pending allocation, then switch the portal language to English.                                                                  | Pending allocations stay editable; MK / EN.                                                                                                          |
 | 3:00–3:50 | In the admin browser, open Confirmations: confirm one allocation and decline the other with a reason.                                                     | The queue, the lock on confirmed allocations, the reason the investor will see.                                                                      |
-| 3:50–4:30 | Back in the investor browser: open the bell, then My Investments.                                                                                         | Confirmed (locked) and declined allocations, the reason, the money back to unallocated.                                                              |
-| 4:30–5:00 | Open Analytics and Profile → Notifications.                                                                                                               | Weighted return of the allocated money; reminder emails and push settings.                                                                           |
+| 3:50–4:30 | Back in the investor browser: open the bell (a dropdown), then My Investments.                                                                            | Confirmed (locked) and declined allocations, the reason, the money back to unallocated.                                                              |
+| 4:30–5:00 | Open Analytics, then the notification settings on Profile.                                                                                                | Weighted return of the allocated money; reminder emails and push settings.                                                                           |
 
 For a shorter run, use the seeded accounts in the README: `investor.submitted@`
 already has confirmed, pending and declined allocations.
@@ -32,7 +32,8 @@ already has confirmed, pending and declined allocations.
 - [ ] Investor can open a published project and its project updates; "Allocate to this project" opens the allocation screen at that project.
 - [ ] Investor privacy toggle saves.
 - [ ] An unpublished project is absent from the investor Projects page and its detail URL.
-- [ ] Payments, allocations, invitations, category, project and update changes appear in Audit log.
+- [ ] Payments, allocations, invitations, category, project and update changes appear in Audit log, in plain words (names, amounts, old → new).
+- [ ] On a phone (390px): no page scrolls sideways, admin tables show as cards, the top bar stays visible while scrolling.
 - [ ] Check the full journey in Macedonian and English on desktop Chrome and Firefox, iOS Safari, and Android Chrome.
 - [ ] Check browser console/network errors and confirm no storage credentials or service-role keys are in JavaScript or Inertia props.
 - [ ] With only the Supabase publishable key, confirm the Data API returns no application rows.

@@ -156,22 +156,46 @@ class AdminWorkflowsTest extends TestCase
         $this->assertSame(0, AuditLog::where('actor_id', $investor->id)->count());
     }
 
-    public function test_audit_log_screen_shows_admin_actions(): void
+    public function test_audit_log_screen_shows_admin_actions_in_plain_words(): void
     {
-        $admin = User::factory()->admin()->create();
-        $investor = User::factory()->create();
+        $admin = User::factory()->admin()->create(['locale' => 'en']);
+        $investor = User::factory()->create(['name' => 'Ana Dimitrova']);
 
         $this->actingAs($admin)
             ->patch(route('admin.users.status', $investor), ['status' => 'deactivated'])
             ->assertRedirect();
 
+        // No raw attribute names or JSON: labels, names and translated values.
         $this->get(route('admin.audit-log.index'))
             ->assertInertia(fn (Assert $page) => $page
                 ->component('admin/audit-log/index')
                 ->where('entries.data.0.actor', $admin->name)
-                ->where('entries.data.0.table', 'users')
-                ->where('entries.data.0.action', 'updated')
-                ->where('entries.data.0.oldValues.account_status', 'approved')
-                ->where('entries.data.0.newValues.account_status', 'deactivated'));
+                ->where('entries.data.0.action', 'Updated')
+                ->where('entries.data.0.actionKind', 'updated')
+                ->where('entries.data.0.subject', 'Investor')
+                ->where('entries.data.0.subjectName', 'Ana Dimitrova')
+                ->has('entries.data.0.changes', 1)
+                ->where('entries.data.0.changes.0.field', 'Account status')
+                ->where('entries.data.0.changes.0.from', ['kind' => 'text', 'value' => 'Active'])
+                ->where('entries.data.0.changes.0.to', ['kind' => 'text', 'value' => 'Deactivated'])
+                ->missing('entries.data.0.oldValues'));
+    }
+
+    public function test_audit_log_names_the_people_and_projects_behind_ids(): void
+    {
+        $admin = User::factory()->admin()->create(['locale' => 'en']);
+        $investor = User::factory()->create(['name' => 'Marko Petrov']);
+        $this->actingAs($admin);
+
+        $this->post(route('admin.payments.store', $investor), ['amount_eur' => 25000, 'paid_on' => '2026-12-01'])->assertRedirect();
+
+        $this->get(route('admin.audit-log.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('entries.data.0.subject', 'Payment')
+                ->where('entries.data.0.subjectName', 'Marko Petrov')
+                ->where('entries.data.0.action', 'Created')
+                ->where('entries.data.0.changes', fn ($changes) => collect($changes)->contains(fn (array $change): bool => $change['field'] === 'Investor' && $change['to'] === ['kind' => 'text', 'value' => 'Marko Petrov'])
+                    && collect($changes)->contains(fn (array $change): bool => $change['field'] === 'Amount' && $change['to'] == ['kind' => 'money', 'value' => 25000])
+                    && collect($changes)->contains(fn (array $change): bool => $change['field'] === 'Paid on' && $change['to'] === ['kind' => 'date', 'value' => '2026-12-01'])));
     }
 }

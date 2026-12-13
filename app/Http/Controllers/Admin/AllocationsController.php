@@ -9,6 +9,7 @@ use App\Models\Allocation;
 use App\Models\User;
 use App\Support\AllocationData;
 use Illuminate\Container\Attributes\CurrentUser;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -50,6 +51,28 @@ class AllocationsController
                 ->selectRaw('status, count(*) as total')
                 ->groupBy('status')
                 ->pluck('total', 'status'),
+        ]);
+    }
+
+    /**
+     * The admin bell's dropdown (JSON): the newest allocations waiting for REM
+     * and how many there are in all.
+     */
+    public function feed(#[CurrentUser] User $admin): JsonResponse
+    {
+        Gate::forUser($admin)->authorize('viewAny', Allocation::class);
+
+        $pending = Allocation::query()
+            ->with(['investor:id,name,email', 'project.category'])
+            ->where('status', AllocationStatus::Pending)
+            ->orderByDesc('submitted_at')
+            ->orderByDesc('id')
+            ->limit(6)
+            ->get();
+
+        return response()->json([
+            'total' => Allocation::query()->where('status', AllocationStatus::Pending)->count(),
+            'allocations' => $pending->map(fn (Allocation $allocation): array => AllocationData::forAdmin($allocation))->values(),
         ]);
     }
 

@@ -177,3 +177,68 @@
         @apply bg-background text-foreground;
     }
 }
+
+/*
+ * Admin tables on phones: below 768px each row becomes a card. Every cell
+ * with a data-label shows that label on the left and its value on the right;
+ * cells without one (the row's title, its actions) span the card.
+ *
+ *   <table className="stack-table ..."><td data-label={t('Amount')}>...</td>
+ *
+ * Unlayered on purpose, so it wins over the cells' Tailwind utilities.
+ */
+@media (width < 48rem) {
+    table.stack-table {
+        display: block;
+        min-width: 0;
+    }
+
+    .stack-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .stack-table tbody {
+        display: block;
+    }
+
+    .stack-table tbody tr {
+        display: grid;
+        gap: 0.375rem;
+        padding: 0.875rem 1rem;
+    }
+
+    .stack-table td {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+        min-width: 0;
+        padding: 0;
+        text-align: right;
+        white-space: normal;
+    }
+
+    .stack-table td[data-label]::before {
+        content: attr(data-label);
+        flex-shrink: 0;
+        font-size: 0.75rem;
+        font-weight: 400;
+        color: var(--color-ink-500);
+        text-align: left;
+    }
+
+    .stack-table td:not([data-label]) {
+        display: block;
+        text-align: left;
+    }
+
+    .stack-table td:empty,
+    .stack-table td[data-stack='hide'] {
+        display: none;
+    }
+}

@@ -31,6 +31,8 @@ class InvestorProfileController extends Controller
             'publicAlias' => $user->public_alias,
             // What PublicInvestorResource returns for this investor right now.
             'publicDisplayName' => $user->publicDisplayName(),
+            // Reminder emails and push on this device (task 18).
+            'notifications' => NotificationsController::settingsFor($user),
         ]);
     }
 

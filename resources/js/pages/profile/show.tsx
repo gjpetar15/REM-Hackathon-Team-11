@@ -1,6 +1,5 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import {
-    Bell,
     ChevronRight,
     KeyRound,
     Languages,
@@ -14,6 +13,8 @@ import type { FormEvent, ReactNode } from 'react';
 import { useState } from 'react';
 import InputError from '@/components/input-error';
 import LanguageSwitch from '@/components/language-switch';
+import { NotificationSettings } from '@/components/notifications/notification-settings';
+import type { NotificationSettingsData } from '@/components/notifications/notification-settings';
 import { PrivacySetting } from '@/components/profile/privacy-setting';
 import { VisibilityBadge } from '@/components/profile/visibility-badge';
 import { BrainsterCredit } from '@/components/shell/brainster-credit';
@@ -30,7 +31,6 @@ import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { logout } from '@/routes';
 import { index as adminIndex } from '@/routes/admin';
-import { index as notificationsIndex } from '@/routes/notifications';
 import { update as updateName } from '@/routes/profile/name';
 import { update as updateVisibility } from '@/routes/profile/visibility';
 import { edit as editSecurity } from '@/routes/security';
@@ -43,6 +43,8 @@ type Props = {
     publicAlias: string | null;
     /** What PublicInvestorResource returns for this investor right now. */
     publicDisplayName: string;
+    /** Reminder emails and push on this device (task 18). */
+    notifications: NotificationSettingsData;
 };
 
 const row =
@@ -81,7 +83,11 @@ function SettingsList({ children }: { children: ReactNode }) {
  * identity card, name, privacy setting with live preview, then language,
  * email, privacy policy and sign-out.
  */
-export default function ProfileShow({ publicAlias, publicDisplayName }: Props) {
+export default function ProfileShow({
+    publicAlias,
+    publicDisplayName,
+    notifications,
+}: Props) {
     const { auth } = usePage().props;
     const { t } = useTranslation();
     const getInitials = useInitials();
@@ -183,6 +189,9 @@ export default function ProfileShow({ publicAlias, publicDisplayName }: Props) {
                     disabled={savingVisibility}
                 />
 
+                {/* Investors only: admins get no investor notifications. */}
+                {!isAdmin && <NotificationSettings {...notifications} />}
+
                 <SettingsList>
                     <div className={cn(row, 'flex-wrap')}>
                         <RowLabel icon={Languages} label={t('Language')} />
@@ -195,14 +204,6 @@ export default function ProfileShow({ publicAlias, publicDisplayName }: Props) {
                             {user.email}
                         </span>
                     </div>
-
-                    <Link
-                        href={notificationsIndex()}
-                        className={cn(row, 'hover:bg-ivory-50')}
-                    >
-                        <RowLabel icon={Bell} label={t('Notifications')} />
-                        <Chevron className="ml-auto" />
-                    </Link>
 
                     <Link
                         href={editSecurity()}

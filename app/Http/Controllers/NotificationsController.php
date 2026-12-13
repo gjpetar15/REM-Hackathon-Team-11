@@ -5,46 +5,70 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Notifications\Concerns\SendsPushWhenEnabled;
 use Illuminate\Container\Attributes\CurrentUser;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\DatabaseNotification;
 use Inertia\Inertia;
-use Inertia\Response;
 
 /**
- * The bell (task 18): the investor's in-app notifications and their
- * notification settings (reminder emails, push on this device). Opening the
- * page marks everything as read.
+ * The bell (task 18): the investor's in-app notifications, loaded by the
+ * dropdown under the bell, and the notification settings on the profile
+ * page (reminder emails, push on this device).
  */
 class NotificationsController extends Controller
 {
     use SendsPushWhenEnabled;
 
-    private const SHOWN = 50;
+    private const SHOWN = 20;
 
-    public function index(#[CurrentUser] User $user): Response
+    /** The old notifications page: the list now opens under the bell. */
+    public function index(): RedirectResponse
+    {
+        return to_route('dashboard');
+    }
+
+    /**
+     * The newest notifications for the bell's dropdown (JSON). Reading them
+     * does not mark them read: the dropdown calls markRead() once shown.
+     */
+    public function feed(#[CurrentUser] User $user): JsonResponse
     {
         $notifications = $user->notifications()->latest()->limit(self::SHOWN)->get();
 
-        $page = Inertia::render('notifications/index', [
+        return response()->json([
             'notifications' => $notifications->map(fn (DatabaseNotification $notification): array => [
                 'id' => $notification->id,
                 'data' => $notification->data,
                 'unread' => $notification->read_at === null,
                 'createdAt' => $notification->created_at?->toIso8601String(),
             ])->values(),
-            'settings' => [
-                'emailReminders' => $user->email_reminders,
-            ],
-            'push' => [
-                'available' => self::pushConfigured(),
-                'publicKey' => self::pushConfigured() ? config('webpush.vapid.public_key') : null,
-            ],
         ]);
+    }
 
+    public function markRead(#[CurrentUser] User $user): JsonResponse
+    {
         $user->unreadNotifications()->update(['read_at' => now()]);
 
-        return $page;
+        return response()->json(['unread' => 0]);
+    }
+
+    /**
+     * The settings block on the profile page.
+     *
+     * @return array{settings: array{emailReminders: bool}, push: array{available: bool, publicKey: string|null}}
+     */
+    public static function settingsFor(User $user): array
+    {
+        $publicKey = config('webpush.vapid.public_key');
+
+        return [
+            'settings' => ['emailReminders' => $user->email_reminders],
+            'push' => [
+                'available' => self::pushConfigured(),
+                'publicKey' => self::pushConfigured() && is_string($publicKey) ? $publicKey : null,
+            ],
+        ];
     }
 
     public function updateSettings(Request $request, #[CurrentUser] User $user): RedirectResponse

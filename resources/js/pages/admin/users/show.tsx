@@ -75,8 +75,8 @@ function InvitationLink() {
         <section
             className={
                 invitation.emailSent
-                    ? 'grid gap-2 rounded-2xl border border-emerald-300 bg-emerald-100 p-4'
-                    : 'grid gap-2 rounded-2xl border border-champagne-300 bg-warning-100 p-4'
+                    ? 'grid grid-cols-[minmax(0,1fr)] gap-2 rounded-2xl border border-emerald-300 bg-emerald-100 p-4'
+                    : 'grid grid-cols-[minmax(0,1fr)] gap-2 rounded-2xl border border-champagne-300 bg-warning-100 p-4'
             }
         >
             <p className="flex items-center gap-2 text-sm font-semibold text-navy-900">
@@ -407,7 +407,7 @@ export default function AdminUserShow({
                         </p>
                     ) : (
                         <div className="overflow-x-auto">
-                            <table className="w-full min-w-[720px] text-left text-sm">
+                            <table className="stack-table w-full min-w-[720px] text-left text-sm">
                                 <thead className="bg-ivory-50 text-xs text-ink-500">
                                     <tr>
                                         <th className="px-5 py-3">
@@ -451,20 +451,32 @@ export default function AdminUserShow({
                                                     </p>
                                                 )}
                                             </td>
-                                            <td className="px-5 py-3 text-right font-semibold tabular-nums">
+                                            <td
+                                                data-label={t('Amount')}
+                                                className="px-5 py-3 text-right font-semibold tabular-nums"
+                                            >
                                                 {formatEUR(
                                                     allocation.amountEur,
                                                 )}
                                             </td>
-                                            <td className="px-5 py-3">
-                                                <AllocationStatusChip
-                                                    status={allocation.status}
-                                                />
-                                                {allocation.decidedBy && (
-                                                    <p className="mt-1 text-xs text-ink-500">
-                                                        {allocation.decidedBy}
-                                                    </p>
-                                                )}
+                                            <td
+                                                data-label={t('Status')}
+                                                className="px-5 py-3"
+                                            >
+                                                <div>
+                                                    <AllocationStatusChip
+                                                        status={
+                                                            allocation.status
+                                                        }
+                                                    />
+                                                    {allocation.decidedBy && (
+                                                        <p className="mt-1 text-xs text-ink-500">
+                                                            {
+                                                                allocation.decidedBy
+                                                            }
+                                                        </p>
+                                                    )}
+                                                </div>
                                             </td>
                                             <td className="px-5 py-3">
                                                 {allocation.status ===

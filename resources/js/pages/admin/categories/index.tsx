@@ -57,7 +57,7 @@ export default function AdminCategoriesIndex({
                 ) : (
                     <>
                         <div className="overflow-x-auto rounded-xl border border-line bg-card">
-                            <table className="w-full min-w-[820px] text-left text-sm">
+                            <table className="stack-table w-full min-w-[820px] text-left text-sm">
                                 <thead className="border-b border-line bg-ivory-50 text-xs font-semibold tracking-wide text-ink-500 uppercase">
                                     <tr>
                                         <th className="px-4 py-3">
@@ -100,36 +100,55 @@ export default function AdminCategoriesIndex({
                                                     {category.slug}
                                                 </p>
                                             </td>
-                                            <td className="px-4 py-4">
-                                                {category.historicalReturnPct ===
-                                                null
-                                                    ? t('Not available')
-                                                    : formatPercent(
-                                                          category.historicalReturnPct,
-                                                      )}
-                                                {category.returnPeriodLabel && (
-                                                    <p className="text-xs text-ink-500">
-                                                        {
-                                                            category.returnPeriodLabel
-                                                        }
-                                                    </p>
+                                            <td
+                                                data-label={t(
+                                                    'Historical return',
                                                 )}
+                                                className="px-4 py-4"
+                                            >
+                                                <div>
+                                                    {category.historicalReturnPct ===
+                                                    null
+                                                        ? t('Not available')
+                                                        : formatPercent(
+                                                              category.historicalReturnPct,
+                                                          )}
+                                                    {category.returnPeriodLabel && (
+                                                        <p className="text-xs text-ink-500">
+                                                            {
+                                                                category.returnPeriodLabel
+                                                            }
+                                                        </p>
+                                                    )}
+                                                </div>
                                             </td>
-                                            <td className="px-4 py-4">
+                                            <td
+                                                data-label={t('Figure type')}
+                                                className="px-4 py-4"
+                                            >
                                                 {t(category.returnFigureType)}
                                             </td>
-                                            <td className="px-4 py-4">
+                                            <td
+                                                data-label={t('Sort order')}
+                                                className="px-4 py-4"
+                                            >
                                                 {category.sortOrder}
                                             </td>
-                                            <td className="px-4 py-4">
+                                            <td
+                                                data-label={t('Projects')}
+                                                className="px-4 py-4"
+                                            >
                                                 {category.projectsCount}
                                             </td>
-                                            <td className="px-4 py-4">
+                                            <td
+                                                data-label={t('Status')}
+                                                className="px-4 py-4"
+                                            >
                                                 {category.isActive
                                                     ? t('Active')
                                                     : t('Inactive')}
                                             </td>
-                                            <td className="px-4 py-4">
+                                            <td className="px-4 py-4 max-md:pt-1">
                                                 <Button
                                                     asChild
                                                     size="sm"
